@@ -31,15 +31,25 @@ export const STEP_LABELS: Record<Step, string> = {
 export const AnswerType = {
   CODE: "code",
   TEXT: "text",
-  MATH: "math"
+  MATH: "math",
+  // One or more labelled links, such as a deployed app and its source repository.
+  LINK: "link"
 } as const;
 export type AnswerType = typeof AnswerType[keyof typeof AnswerType];
 
 export const ANSWER_TYPE_LABELS: Record<AnswerType, string> = {
   [AnswerType.CODE]: "Code",
   [AnswerType.TEXT]: "Written",
-  [AnswerType.MATH]: "Math"
+  [AnswerType.MATH]: "Math",
+  [AnswerType.LINK]: "Links"
 };
+
+/** The links a new link question asks for, which the professor can rename. */
+export const DEFAULT_LINK_LABELS = ["Deployed app", "Source repository"] as const;
+/** The backend's limits for link questions (MAX_LINKS_PER_QUESTION, MAX_LINK_LABEL_CHARS, MAX_URL_CHARS). */
+export const MAX_LINKS_PER_QUESTION = 5;
+export const MAX_LINK_LABEL_CHARS = 60;
+export const MAX_URL_CHARS = 2000;
 
 export const AIPolicy = {
   PROHIBITED: "prohibited",

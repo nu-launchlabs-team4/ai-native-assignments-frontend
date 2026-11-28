@@ -148,7 +148,8 @@
         "enum": [
           "code",
           "text",
-          "math"
+          "math",
+          "link"
         ],
         "title": "AnswerType",
         "type": "string"
@@ -383,6 +384,58 @@
           "file"
         ],
         "title": "Body_upload_assignment_pdf_assignments__assignment_id__pdf_post",
+        "type": "object"
+      },
+      "ChatHistoryOut": {
+        "description": "A submission's conversation with the AI tutor, oldest first.",
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessageOut"
+            },
+            "title": "Messages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "messages"
+        ],
+        "title": "ChatHistoryOut",
+        "type": "object"
+      },
+      "ChatMessageOut": {
+        "description": "One saved message: the student's, or the tutor's reply.",
+        "properties": {
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "student",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "content",
+          "created_at"
+        ],
+        "title": "ChatMessageOut",
         "type": "object"
       },
       "ChatRequest": {
@@ -691,6 +744,23 @@
             ],
             "title": "Language"
           },
+          "link_labels": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Labels"
+          },
           "prompt": {
             "maxLength": 10000,
             "minLength": 1,
@@ -738,6 +808,20 @@
             ],
             "title": "Language"
           },
+          "link_labels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Labels"
+          },
           "position": {
             "title": "Position",
             "type": "integer"
@@ -764,9 +848,26 @@
           "prompt",
           "answer_type",
           "language",
-          "starter_code"
+          "starter_code",
+          "link_labels"
         ],
         "title": "QuestionOut",
+        "type": "object"
+      },
+      "ResendConfirmationIn": {
+        "properties": {
+          "email": {
+            "maxLength": 320,
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "ResendConfirmationIn",
         "type": "object"
       },
       "ResetPasswordIn": {
@@ -1340,6 +1441,53 @@
   "openapi": "3.1.0",
   "paths": {
     "/ai/submissions/{submission_id}/chat": {
+      "get": {
+        "description": "The conversation so far, so the tutor panel can show it after a reload.",
+        "operationId": "chat_history_ai_submissions__submission_id__chat_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatHistoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Chat History",
+        "tags": [
+          "ai"
+        ]
+      },
       "post": {
         "description": "Send a message to the AI tutor for the student's submission.",
         "operationId": "chat_ai_submissions__submission_id__chat_post",
@@ -1891,6 +2039,40 @@
           }
         },
         "summary": "Refresh",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/resend-confirmation": {
+      "post": {
+        "operationId": "resend_confirmation_auth_resend_confirmation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendConfirmationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resend Confirmation",
         "tags": [
           "auth"
         ]

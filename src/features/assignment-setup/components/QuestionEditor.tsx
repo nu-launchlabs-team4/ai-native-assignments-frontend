@@ -3,8 +3,9 @@ import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ANSWER_TYPE_LABELS, AnswerType, CODE_LANGUAGES } from "@/lib/constants";
 
-import { isPromptMissing, withAnswerType } from "../questions";
+import { isPromptMissing, linkLabelsProblem, withAnswerType } from "../questions";
 import type { SetupQuestion } from "../types";
+import { LinkLabelsEditor } from "./LinkLabelsEditor";
 
 interface QuestionEditorProps {
   question: SetupQuestion;
@@ -22,7 +23,7 @@ const TEXT_AREA_CLASS = `${FIELD_BASE} px-3 py-2 text-body`;
 // As tall as the segmented control beside it, and 44 px on touch screens.
 const SELECT_CLASS = `${FIELD_BASE} h-8 px-2 text-callout pointer-coarse:min-h-11`;
 
-/** Lets the professor correct one detected question: its text, answer type and language. */
+/** Lets the professor correct one detected question: its text, answer type, language and links. */
 export function QuestionEditor({ question, questionNumber, onChange, onRemove }: QuestionEditorProps) {
   const idPrefix = `question-${question.id}`;
   const promptMissing = isPromptMissing(question);
@@ -90,6 +91,15 @@ export function QuestionEditor({ question, questionNumber, onChange, onRemove }:
               ))}
             </select>
           </div>
+        )}
+
+        {question.answer_type === AnswerType.LINK && (
+          <LinkLabelsEditor
+            idPrefix={idPrefix}
+            labels={question.link_labels ?? []}
+            problem={linkLabelsProblem(question)}
+            onChange={(linkLabels) => onChange({ ...question, link_labels: linkLabels })}
+          />
         )}
       </div>
     </article>

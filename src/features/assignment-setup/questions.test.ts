@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { AnswerType, DEFAULT_CODE_LANGUAGE } from "@/lib/constants";
+import { AnswerType, DEFAULT_CODE_LANGUAGE, DEFAULT_LINK_LABELS } from "@/lib/constants";
 
-import { draftProblem, isPromptMissing, newQuestion, withAnswerType } from "./questions";
+import { draftProblem, isPromptMissing, linkLabelsProblem, newQuestion, withAnswerType } from "./questions";
 import type { SetupQuestion } from "./types";
 
 const TEXT_QUESTION: SetupQuestion = {
@@ -12,6 +12,7 @@ const TEXT_QUESTION: SetupQuestion = {
   answer_type: AnswerType.TEXT,
   language: null,
   starter_code: null,
+  link_labels: null,
 };
 
 describe("withAnswerType", () => {
@@ -63,5 +64,29 @@ describe("newQuestion", () => {
 
     expect(first).toMatchObject({ position: 3, prompt: "", answer_type: "text", language: null, starter_code: null });
     expect(first.id).not.toBe(newQuestion(3).id);
+  });
+});
+
+describe("link questions", () => {
+  const links = withAnswerType(TEXT_QUESTION, AnswerType.LINK);
+
+  it("start with the default links and no language", () => {
+    expect(links.link_labels).toEqual([...DEFAULT_LINK_LABELS]);
+    expect(links.language).toBeNull();
+  });
+
+  it("drop their links when switched to another type", () => {
+    expect(withAnswerType(links, AnswerType.TEXT).link_labels).toBeNull();
+    expect(withAnswerType(links, AnswerType.CODE).link_labels).toBeNull();
+  });
+
+  it("need named, different links before the draft can be saved", () => {
+    expect(linkLabelsProblem(links)).toBeNull();
+    expect(linkLabelsProblem({ ...links, link_labels: [] })).toBe("Add at least one link, such as Deployed app.");
+    expect(linkLabelsProblem({ ...links, link_labels: ["App", " "] })).toBe("Name every link.");
+    expect(linkLabelsProblem({ ...links, link_labels: ["App", "app "] })).toBe("Give each link a different name.");
+    expect(draftProblem({ title: "A3", questions: [{ ...links, link_labels: [] }] })).toBe(
+      "Name every link a question asks for, each one different.",
+    );
   });
 });

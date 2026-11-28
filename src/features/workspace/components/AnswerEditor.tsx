@@ -2,6 +2,7 @@ import { AnswerType } from "@/lib/constants";
 
 import type { WorkspaceQuestion } from "../types";
 import { CodeEditor } from "./CodeEditor";
+import { LinkAnswer } from "./LinkAnswer";
 import { MathAnswer } from "./MathAnswer";
 import { TextAnswer } from "./TextAnswer";
 
@@ -31,5 +32,15 @@ export function AnswerEditor({ question, value, ariaLabel, onChange, readOnly = 
       return <TextAnswer value={value} ariaLabel={ariaLabel} onChange={onChange} readOnly={readOnly} />;
     case AnswerType.MATH:
       return <MathAnswer value={value} ariaLabel={ariaLabel} onChange={onChange} readOnly={readOnly} />;
+    case AnswerType.LINK:
+      return (
+        <LinkAnswer
+          labels={question.linkLabels}
+          value={value}
+          ariaLabel={ariaLabel}
+          onChange={onChange}
+          readOnly={readOnly}
+        />
+      );
   }
 }

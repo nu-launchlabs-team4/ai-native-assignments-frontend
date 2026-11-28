@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError, apiFetch } from "@/lib/api";
+import { AnswerType } from "@/lib/constants";
 
 import { apiAssignmentClient, assignmentClientFor, toUpdateBody } from "./assignment-client";
 import { MOCK_DRAFT } from "./mock-draft";
@@ -22,8 +23,17 @@ describe("toUpdateBody", () => {
       answer_type: "code",
       language: "python",
       starter_code: MOCK_DRAFT.questions[0].starter_code,
+      link_labels: null,
     });
     expect(body.questions.map((question) => question.answer_type)).toEqual(["code", "text", "math"]);
+  });
+
+  it("sends a link question's trimmed link names", () => {
+    const links = { ...MOCK_DRAFT.questions[1], answer_type: AnswerType.LINK, link_labels: [" Deployed app ", "Repo"] };
+
+    const body = toUpdateBody({ ...MOCK_DRAFT, questions: [links] });
+
+    expect(body.questions[0]).toMatchObject({ answer_type: "link", link_labels: ["Deployed app", "Repo"] });
   });
 });
 

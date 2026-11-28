@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { parseLinks } from "@/features/workspace/links";
 import { AnswerType, ChatRole, CONFIDENCE_MAX, EVALUATION_VERDICT_LABELS, Step, STEP_LABELS } from "@/lib/constants";
 
 import { type TrailAnswer, type TrailEntry, TrailEntryKind } from "../types";
@@ -87,11 +88,43 @@ function Answer({ answer }: { answer: TrailAnswer }) {
   return (
     <figure className="flex flex-col gap-1">
       <figcaption className="text-footnote font-medium text-muted">Question {answer.question_number}</figcaption>
-      {answer.answer_type === AnswerType.TEXT ? (
+      {answer.answer_type === AnswerType.LINK ? (
+        <TrailLinks content={answer.content} />
+      ) : answer.answer_type === AnswerType.TEXT ? (
         <p className="whitespace-pre-wrap">{answer.content}</p>
       ) : (
         <pre className="overflow-x-auto rounded-lg border border-line bg-surface-muted p-3 font-mono text-footnote">{answer.content}</pre>
       )}
     </figure>
+  );
+}
+
+/** A link answer for the professor: each label with its link, opening in a new tab. */
+function TrailLinks({ content }: { content: string }) {
+  const links = Object.entries(parseLinks(content));
+  if (links.length === 0) return <p className="text-muted">No links given.</p>;
+  return (
+    <dl className="flex flex-col gap-1">
+      {links.map(([label, url]) => (
+        <div key={label} className="flex flex-wrap gap-x-2">
+          <dt className="font-medium">{label}:</dt>
+          <dd className="min-w-0 break-all">
+            {url ? (
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground underline underline-offset-4 hover:text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                {url}{" "}
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            ) : (
+              <span className="text-muted">Not given</span>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

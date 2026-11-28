@@ -3,6 +3,7 @@ import type { ClipboardEvent, ReactNode } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { ANSWER_TYPE_LABELS, AnswerType } from "@/lib/constants";
 
+import { parseLinks } from "../links";
 import type { WorkspaceQuestion } from "../types";
 import { AnswerEditor } from "./AnswerEditor";
 
@@ -33,6 +34,11 @@ function headerMeta(question: WorkspaceQuestion, answer: string): string {
     }
     case AnswerType.MATH:
       return ANSWER_TYPE_LABELS[AnswerType.MATH];
+    case AnswerType.LINK: {
+      const links = parseLinks(answer);
+      const given = question.linkLabels.filter((label) => (links[label] ?? "") !== "").length;
+      return `${given} of ${question.linkLabels.length} ${question.linkLabels.length === 1 ? "link" : "links"}`;
+    }
   }
 }
 

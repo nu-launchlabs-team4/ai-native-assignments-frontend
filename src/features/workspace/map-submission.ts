@@ -1,6 +1,7 @@
 import type { AnswerMap, QuestionOut, SubmissionOut } from "@/lib/api-types";
 import { AnswerType, Step } from "@/lib/constants";
 
+import { allLinksGiven } from "./links";
 import type { Answers, WorkspaceAssignment, WorkspaceQuestion } from "./types";
 
 // The backend doesn't store a file name, so the editor tab is named from the language.
@@ -35,6 +36,9 @@ function toWorkspaceQuestion(question: QuestionOut): WorkspaceQuestion {
   if (question.answer_type === AnswerType.CODE) {
     const language = question.language ?? "plaintext";
     return { ...base, answerType: AnswerType.CODE, language, fileName: fileNameFor(language) };
+  }
+  if (question.answer_type === AnswerType.LINK) {
+    return { ...base, answerType: AnswerType.LINK, linkLabels: question.link_labels ?? [] };
   }
   return { ...base, answerType: question.answer_type };
 }
@@ -90,9 +94,13 @@ export function hasText(answer: string | undefined): boolean {
 }
 
 /**
- * Whether the student has answered a question. Untouched starter code doesn't
- * count, so Submit only enables once every question holds the student's own work.
+ * Whether the student has answered a question, by the backend's rules. Untouched starter
+ * code doesn't count, so Submit only enables once every question holds the student's own
+ * work. A link question needs every link.
  */
-export function isAnswered(answer: string | undefined, starterAnswer = ""): boolean {
-  return hasText(answer) && (answer ?? "").trim() !== starterAnswer.trim();
+export function isAnswered(question: WorkspaceQuestion, answer: string | undefined): boolean {
+  if (question.answerType === AnswerType.LINK) {
+    return allLinksGiven(question.linkLabels, answer ?? "");
+  }
+  return hasText(answer) && (answer ?? "").trim() !== question.starterAnswer.trim();
 }

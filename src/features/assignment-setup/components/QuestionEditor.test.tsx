@@ -13,6 +13,7 @@ const CODE_QUESTION: SetupQuestion = {
   answer_type: AnswerType.CODE,
   language: "python",
   starter_code: null,
+  link_labels: null,
 };
 
 function renderEditor(question: SetupQuestion = CODE_QUESTION) {
@@ -74,5 +75,35 @@ describe("QuestionEditor", () => {
     const textArea = screen.getByLabelText("Question text");
     expect(textArea.getAttribute("aria-invalid")).toBe("true");
     expect(screen.getByText("Question text is required.")).toBeDefined();
+  });
+
+  it("offers links and lets the professor name, add and remove them", () => {
+    const links = { ...CODE_QUESTION, answer_type: AnswerType.LINK, language: null, link_labels: ["Deployed app", "Source repository"] };
+    const onChange = renderEditor(links);
+
+    fireEvent.change(screen.getByLabelText("Link 1 name"), { target: { value: "Vercel app" } });
+    expect(onChange).toHaveBeenLastCalledWith({ ...links, link_labels: ["Vercel app", "Source repository"] });
+
+    fireEvent.click(screen.getByRole("button", { name: "Add a link" }));
+    expect(onChange).toHaveBeenLastCalledWith({ ...links, link_labels: ["Deployed app", "Source repository", ""] });
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove link 2, Source repository" }));
+    expect(onChange).toHaveBeenLastCalledWith({ ...links, link_labels: ["Deployed app"] });
+  });
+
+  it("switching to links fills in the default links", () => {
+    const onChange = renderEditor();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Links" }));
+
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ answer_type: AnswerType.LINK, language: null, link_labels: ["Deployed app", "Source repository"] }),
+    );
+  });
+
+  it("flags links without a name", () => {
+    renderEditor({ ...CODE_QUESTION, answer_type: AnswerType.LINK, language: null, link_labels: [""] });
+
+    expect(screen.getByText("Name every link.")).toBeDefined();
   });
 });
