@@ -625,6 +625,11 @@ export interface components {
             instructions: string;
             /** Questions */
             questions: components["schemas"]["QuestionCreate"][];
+            /**
+             * Rubric Points Visible
+             * @default false
+             */
+            rubric_points_visible: boolean;
             /** Title */
             title: string;
         };
@@ -654,6 +659,8 @@ export interface components {
             published_at: string | null;
             /** Questions */
             questions: components["schemas"]["QuestionOut"][];
+            /** Rubric Points Visible */
+            rubric_points_visible: boolean;
             /** Source Pdf */
             source_pdf: string | null;
             /** Title */
@@ -677,6 +684,11 @@ export interface components {
             instructions: string;
             /** Questions */
             questions: components["schemas"]["QuestionCreate"][];
+            /**
+             * Rubric Points Visible
+             * @default false
+             */
+            rubric_points_visible: boolean;
             /** Title */
             title: string;
         };
@@ -884,6 +896,8 @@ export interface components {
             link_labels?: string[] | null;
             /** Prompt */
             prompt: string;
+            /** Rubric */
+            rubric?: components["schemas"]["RubricCriterion"][] | null;
             /** Starter Code */
             starter_code?: string | null;
         };
@@ -903,6 +917,8 @@ export interface components {
             position: number;
             /** Prompt */
             prompt: string;
+            /** Rubric */
+            rubric: components["schemas"]["RubricCriterionOut"][] | null;
             /** Starter Code */
             starter_code: string | null;
         };
@@ -923,6 +939,30 @@ export interface components {
          * @enum {string}
          */
         Role: "student" | "professor";
+        /**
+         * RubricCriterion
+         * @description One thing the professor grades, such as "Precedence graph correct", and its points.
+         */
+        RubricCriterion: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Points */
+            points: number;
+            /** Title */
+            title: string;
+        };
+        /** RubricCriterionOut */
+        RubricCriterionOut: {
+            /** Description */
+            description: string;
+            /** Points */
+            points: number | null;
+            /** Title */
+            title: string;
+        };
         /** SignupIn */
         SignupIn: {
             /** Email */

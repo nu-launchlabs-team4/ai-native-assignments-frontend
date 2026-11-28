@@ -212,6 +212,11 @@
             "title": "Questions",
             "type": "array"
           },
+          "rubric_points_visible": {
+            "default": false,
+            "title": "Rubric Points Visible",
+            "type": "boolean"
+          },
           "title": {
             "maxLength": 200,
             "minLength": 1,
@@ -276,6 +281,10 @@
             "title": "Questions",
             "type": "array"
           },
+          "rubric_points_visible": {
+            "title": "Rubric Points Visible",
+            "type": "boolean"
+          },
           "source_pdf": {
             "anyOf": [
               {
@@ -301,6 +310,7 @@
           "ai_policy",
           "help_level",
           "final_check",
+          "rubric_points_visible",
           "published_at",
           "created_at",
           "questions"
@@ -337,6 +347,11 @@
             "minItems": 1,
             "title": "Questions",
             "type": "array"
+          },
+          "rubric_points_visible": {
+            "default": false,
+            "title": "Rubric Points Visible",
+            "type": "boolean"
           },
           "title": {
             "maxLength": 200,
@@ -808,6 +823,21 @@
             "title": "Prompt",
             "type": "string"
           },
+          "rubric": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RubricCriterion"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rubric"
+          },
           "starter_code": {
             "anyOf": [
               {
@@ -871,6 +901,20 @@
             "title": "Prompt",
             "type": "string"
           },
+          "rubric": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RubricCriterionOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rubric"
+          },
           "starter_code": {
             "anyOf": [
               {
@@ -890,7 +934,8 @@
           "answer_type",
           "language",
           "starter_code",
-          "link_labels"
+          "link_labels",
+          "rubric"
         ],
         "title": "QuestionOut",
         "type": "object"
@@ -940,6 +985,65 @@
         ],
         "title": "Role",
         "type": "string"
+      },
+      "RubricCriterion": {
+        "description": "One thing the professor grades, such as \"Precedence graph correct\", and its points.",
+        "properties": {
+          "description": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Description",
+            "type": "string"
+          },
+          "points": {
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Points",
+            "type": "integer"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "points"
+        ],
+        "title": "RubricCriterion",
+        "type": "object"
+      },
+      "RubricCriterionOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "points"
+        ],
+        "title": "RubricCriterionOut",
+        "type": "object"
       },
       "SignupIn": {
         "properties": {

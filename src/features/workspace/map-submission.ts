@@ -34,6 +34,7 @@ function toWorkspaceQuestion(question: QuestionOut): WorkspaceQuestion {
     id: question.id,
     prompt: toParagraphs(question.prompt),
     starterAnswer: question.starter_code ?? "",
+    rubric: question.rubric ?? [],
   };
   if (question.answer_type === AnswerType.CODE) {
     const language = question.language ?? "plaintext";

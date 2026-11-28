@@ -14,6 +14,7 @@ const CODE_QUESTION: SetupQuestion = {
   language: "python",
   starter_code: null,
   link_labels: null,
+  rubric: null,
 };
 
 function renderEditor(question: SetupQuestion = CODE_QUESTION) {
@@ -105,5 +106,38 @@ describe("QuestionEditor", () => {
     renderEditor({ ...CODE_QUESTION, answer_type: AnswerType.LINK, language: null, link_labels: [""] });
 
     expect(screen.getByText("Name every link.")).toBeDefined();
+  });
+
+  it("builds a rubric: add, fill in, reorder and remove criteria", () => {
+    const rubric = [
+      { title: "Graph correct", description: "", points: 4 },
+      { title: "Justified", description: "", points: 3 },
+    ];
+    const onChange = renderEditor({ ...CODE_QUESTION, rubric });
+
+    expect(screen.getByText("7 points")).toBeDefined();
+
+    fireEvent.change(screen.getByLabelText("Criterion 1"), { target: { value: "Precedence graph correct" } });
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ rubric: [{ ...rubric[0], title: "Precedence graph correct" }, rubric[1]] }));
+
+    fireEvent.change(screen.getAllByLabelText("Points")[1], { target: { value: "5" } });
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ rubric: [rubric[0], { ...rubric[1], points: 5 }] }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Move Justified up" }));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ rubric: [rubric[1], rubric[0]] }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove Graph correct" }));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ rubric: [rubric[1]] }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Add a criterion" }));
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ rubric: [...rubric, { title: "", description: "", points: 1 }] }),
+    );
+  });
+
+  it("flags a criterion without a title", () => {
+    renderEditor({ ...CODE_QUESTION, rubric: [{ title: "", description: "", points: 2 }] });
+
+    expect(screen.getByText("Give every criterion a title.")).toBeDefined();
   });
 });

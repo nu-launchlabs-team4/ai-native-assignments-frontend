@@ -64,6 +64,11 @@ export const MAX_GRAPH_NODES = 26;
 export const MAX_GRAPH_EDGES = 100;
 export const MAX_GRAPH_NODE_LABEL_CHARS = 20;
 export const MAX_GRAPH_EDGE_LABEL_CHARS = 40;
+/** The backend's limits for a question's rubric (MAX_RUBRIC_*). */
+export const MAX_RUBRIC_CRITERIA = 20;
+export const MAX_RUBRIC_TITLE_CHARS = 120;
+export const MAX_RUBRIC_DESCRIPTION_CHARS = 1000;
+export const MAX_RUBRIC_POINTS = 1000;
 /** What the file picker offers. The backend checks the file's content, not this. */
 export const ANSWER_FILE_ACCEPT = "application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg";
 

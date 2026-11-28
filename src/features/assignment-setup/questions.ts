@@ -1,4 +1,4 @@
-import { AnswerType, DEFAULT_CODE_LANGUAGE, DEFAULT_LINK_LABELS } from "@/lib/constants";
+import { AnswerType, DEFAULT_CODE_LANGUAGE, DEFAULT_LINK_LABELS, MAX_RUBRIC_POINTS } from "@/lib/constants";
 
 import type { SetupQuestion } from "./types";
 
@@ -50,6 +50,7 @@ export function newQuestion(position: number): SetupQuestion {
     language: null,
     starter_code: null,
     link_labels: null,
+    rubric: null,
   };
 }
 
@@ -66,6 +67,21 @@ export function draftProblem(assignment: { title: string; questions: readonly Se
   }
   if (assignment.questions.some((question) => linkLabelsProblem(question) !== null)) {
     return "Name every link a question asks for, each one different.";
+  }
+  if (assignment.questions.some((question) => rubricProblem(question) !== null)) {
+    return "Give every rubric criterion a title and whole points from 0 to 1000.";
+  }
+  return null;
+}
+
+/** What's wrong with a question's rubric, in words for the professor, or `null`. */
+export function rubricProblem(question: SetupQuestion): string | null {
+  for (const criterion of question.rubric ?? []) {
+    if (criterion.title.trim() === "") return "Give every criterion a title.";
+    const points = criterion.points;
+    if (points === null || !Number.isInteger(points) || points < 0 || points > MAX_RUBRIC_POINTS) {
+      return `Points are whole numbers from 0 to ${MAX_RUBRIC_POINTS}.`;
+    }
   }
   return null;
 }

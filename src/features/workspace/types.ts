@@ -6,6 +6,14 @@ interface QuestionBase {
   prompt: readonly string[];
   /** Pre-filled answer, such as starter code. Usually empty. */
   starterAnswer: string;
+  /** What the professor grades. Points are null when the professor hides them. */
+  rubric?: readonly RubricCriterion[];
+}
+
+export interface RubricCriterion {
+  title: string;
+  description: string;
+  points: number | null;
 }
 
 export interface CodeQuestion extends QuestionBase {

@@ -16,6 +16,7 @@ export const MOCK_DRAFT: SetupAssignment = {
   ai_policy: AIPolicy.PERMITTED,
   help_level: HelpLevel.HINTS,
   final_check: FinalCheck.AI_INTERVIEW,
+  rubric_points_visible: false,
   published_at: null,
   created_at: "2026-11-22T00:00:00Z",
   questions: [
@@ -28,6 +29,7 @@ export const MOCK_DRAFT: SetupAssignment = {
       language: "python",
       starter_code: "def count_vowels(text):\n    pass\n",
       link_labels: null,
+      rubric: null,
     },
     {
       id: "q2",
@@ -37,6 +39,7 @@ export const MOCK_DRAFT: SetupAssignment = {
       language: null,
       starter_code: null,
       link_labels: null,
+      rubric: null,
     },
     {
       id: "q3",
@@ -46,6 +49,7 @@ export const MOCK_DRAFT: SetupAssignment = {
       language: null,
       starter_code: null,
       link_labels: null,
+      rubric: null,
     },
   ],
 };

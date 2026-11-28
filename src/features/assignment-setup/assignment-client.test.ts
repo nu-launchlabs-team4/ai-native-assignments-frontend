@@ -17,15 +17,37 @@ describe("toUpdateBody", () => {
   it("sends only the editable fields, with questions in order and no ids", () => {
     const body = toUpdateBody(MOCK_DRAFT);
 
-    expect(Object.keys(body)).toEqual(["title", "instructions", "ai_policy", "help_level", "final_check", "questions"]);
+    expect(Object.keys(body)).toEqual([
+      "title",
+      "instructions",
+      "ai_policy",
+      "help_level",
+      "final_check",
+      "rubric_points_visible",
+      "questions",
+    ]);
     expect(body.questions[0]).toEqual({
       prompt: MOCK_DRAFT.questions[0].prompt,
       answer_type: "code",
       language: "python",
       starter_code: MOCK_DRAFT.questions[0].starter_code,
       link_labels: null,
+      rubric: null,
     });
     expect(body.questions.map((question) => question.answer_type)).toEqual(["code", "text", "math"]);
+  });
+
+  it("sends a trimmed rubric, and none for an empty one", () => {
+    const graded = {
+      ...MOCK_DRAFT.questions[1],
+      rubric: [{ title: " Graph correct ", description: " Every conflict ", points: 4 }],
+    };
+    const empty = { ...MOCK_DRAFT.questions[1], rubric: [] };
+
+    const body = toUpdateBody({ ...MOCK_DRAFT, questions: [graded, empty] });
+
+    expect(body.questions[0].rubric).toEqual([{ title: "Graph correct", description: "Every conflict", points: 4 }]);
+    expect(body.questions[1].rubric).toBeNull();
   });
 
   it("sends a link question's trimmed link names", () => {

@@ -16,7 +16,10 @@ export type QuestionOut = Schemas["QuestionOut"];
 export type AssignmentOut = Schemas["AssignmentOut"];
 
 /** The three AI settings a professor chooses for an assignment. */
-export type AssignmentSettings = Pick<AssignmentOut, "ai_policy" | "help_level" | "final_check">;
+export type AssignmentSettings = Pick<AssignmentOut, "ai_policy" | "help_level" | "final_check" | "rubric_points_visible">;
+
+/** One rubric criterion. `points` is null for students when the professor hides points. */
+export type RubricCriterionOut = Schemas["RubricCriterionOut"];
 
 /** One follow-up question and the student's answer (step 5). */
 export type InterviewAnswer = Schemas["InterviewAnswer"];
