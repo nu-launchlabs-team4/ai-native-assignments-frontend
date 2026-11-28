@@ -14,6 +14,7 @@ const CODE_QUESTION: SetupQuestion = {
   language: "python",
   starter_code: null,
   link_labels: null,
+  starter_files: null,
   rubric: null,
 };
 

@@ -3,10 +3,11 @@ import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ANSWER_TYPE_LABELS, AnswerType, CODE_LANGUAGES } from "@/lib/constants";
 
-import { isPromptMissing, linkLabelsProblem, rubricProblem, withAnswerType } from "../questions";
+import { isPromptMissing, linkLabelsProblem, rubricProblem, starterFilesProblem, withAnswerType } from "../questions";
 import type { SetupQuestion } from "../types";
 import { LinkLabelsEditor } from "./LinkLabelsEditor";
 import { RubricEditor } from "./RubricEditor";
+import { StarterFilesEditor } from "./StarterFilesEditor";
 
 interface QuestionEditorProps {
   question: SetupQuestion;
@@ -68,10 +69,10 @@ export function QuestionEditor({ question, questionNumber, onChange, onRemove }:
           segments={ANSWER_TYPE_SEGMENTS}
           value={question.answer_type}
           onChange={(answerType) => onChange(withAnswerType(question, answerType))}
-          className="w-full max-w-lg"
+          className="w-full max-w-2xl"
         />
 
-        {question.answer_type === AnswerType.CODE && (
+        {(question.answer_type === AnswerType.CODE || question.answer_type === AnswerType.CODE_PROJECT) && (
           <div className="flex flex-col gap-2">
             <label htmlFor={`${idPrefix}-language`} className="text-footnote font-semibold">
               Language
@@ -92,6 +93,15 @@ export function QuestionEditor({ question, questionNumber, onChange, onRemove }:
               ))}
             </select>
           </div>
+        )}
+
+        {question.answer_type === AnswerType.CODE_PROJECT && (
+          <StarterFilesEditor
+            idPrefix={idPrefix}
+            files={question.starter_files ?? []}
+            problem={starterFilesProblem(question)}
+            onChange={(starterFiles) => onChange({ ...question, starter_files: starterFiles })}
+          />
         )}
 
         {question.answer_type === AnswerType.LINK && (

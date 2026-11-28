@@ -37,7 +37,9 @@ export const AnswerType = {
   // Files the student attaches: a photo of a diagram, a PDF of their working, a screenshot.
   FILE: "file",
   // A directed graph drawn in the browser: a precedence graph or a waits-for graph.
-  GRAPH: "graph"
+  GRAPH: "graph",
+  // Several code files in one answer, such as a package of classes and their tests.
+  CODE_PROJECT: "code_project"
 } as const;
 export type AnswerType = typeof AnswerType[keyof typeof AnswerType];
 
@@ -47,7 +49,8 @@ export const ANSWER_TYPE_LABELS: Record<AnswerType, string> = {
   [AnswerType.MATH]: "Math",
   [AnswerType.LINK]: "Links",
   [AnswerType.FILE]: "Files",
-  [AnswerType.GRAPH]: "Graph"
+  [AnswerType.GRAPH]: "Graph",
+  [AnswerType.CODE_PROJECT]: "Project"
 };
 
 /** The links a new link question asks for, which the professor can rename. */
@@ -64,6 +67,11 @@ export const MAX_GRAPH_NODES = 26;
 export const MAX_GRAPH_EDGES = 100;
 export const MAX_GRAPH_NODE_LABEL_CHARS = 20;
 export const MAX_GRAPH_EDGE_LABEL_CHARS = 40;
+/** The backend's limits for code projects (MAX_PROJECT_FILES, MAX_PROJECT_PATH_CHARS). */
+export const MAX_PROJECT_FILES = 50;
+export const MAX_PROJECT_PATH_CHARS = 200;
+/** The backend's PROJECT_PATH_PATTERN: names of letters, digits, - and _ joined by single dots, / between folders. */
+export const PROJECT_PATH_PATTERN = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*(?:\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)*$/;
 /** The backend's limits for a question's rubric (MAX_RUBRIC_*). */
 export const MAX_RUBRIC_CRITERIA = 20;
 export const MAX_RUBRIC_TITLE_CHARS = 120;

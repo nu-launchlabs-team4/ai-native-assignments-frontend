@@ -32,6 +32,7 @@ describe("toUpdateBody", () => {
       language: "python",
       starter_code: MOCK_DRAFT.questions[0].starter_code,
       link_labels: null,
+      starter_files: null,
       rubric: null,
     });
     expect(body.questions.map((question) => question.answer_type)).toEqual(["code", "text", "math"]);

@@ -1,3 +1,4 @@
+import { pathProblem } from "@/features/workspace/project";
 import { AnswerType, DEFAULT_CODE_LANGUAGE, DEFAULT_LINK_LABELS, MAX_RUBRIC_POINTS } from "@/lib/constants";
 
 import type { SetupQuestion } from "./types";
@@ -9,15 +10,18 @@ import type { SetupQuestion } from "./types";
 export function withAnswerType(question: SetupQuestion, answerType: AnswerType): SetupQuestion {
   // Only link questions have link labels, so they're set or cleared to match too.
   const linkLabels = answerType === AnswerType.LINK ? (question.link_labels ?? [...DEFAULT_LINK_LABELS]) : null;
-  if (answerType === AnswerType.CODE) {
+  // Only code projects have starter files.
+  const starterFiles = answerType === AnswerType.CODE_PROJECT ? (question.starter_files ?? []) : null;
+  if (answerType === AnswerType.CODE || answerType === AnswerType.CODE_PROJECT) {
     return {
       ...question,
       answer_type: answerType,
       language: question.language ?? DEFAULT_CODE_LANGUAGE,
       link_labels: linkLabels,
+      starter_files: starterFiles,
     };
   }
-  return { ...question, answer_type: answerType, language: null, link_labels: linkLabels };
+  return { ...question, answer_type: answerType, language: null, link_labels: linkLabels, starter_files: starterFiles };
 }
 
 /** What's wrong with a link question's labels, in words for the professor, or `null`. */
@@ -50,6 +54,7 @@ export function newQuestion(position: number): SetupQuestion {
     language: null,
     starter_code: null,
     link_labels: null,
+    starter_files: null,
     rubric: null,
   };
 }
@@ -68,6 +73,9 @@ export function draftProblem(assignment: { title: string; questions: readonly Se
   if (assignment.questions.some((question) => linkLabelsProblem(question) !== null)) {
     return "Name every link a question asks for, each one different.";
   }
+  if (assignment.questions.some((question) => starterFilesProblem(question) !== null)) {
+    return "Give every starter file a different path, such as jsontree/JsonNode.java.";
+  }
   if (assignment.questions.some((question) => rubricProblem(question) !== null)) {
     return "Give every rubric criterion a title and whole points from 0 to 1000.";
   }
@@ -82,6 +90,17 @@ export function rubricProblem(question: SetupQuestion): string | null {
     if (points === null || !Number.isInteger(points) || points < 0 || points > MAX_RUBRIC_POINTS) {
       return `Points are whole numbers from 0 to ${MAX_RUBRIC_POINTS}.`;
     }
+  }
+  return null;
+}
+
+/** What's wrong with a code project's starter files, in words for the professor, or `null`. */
+export function starterFilesProblem(question: SetupQuestion): string | null {
+  const seen: Record<string, string> = {};
+  for (const file of question.starter_files ?? []) {
+    const problem = pathProblem(seen, file.path);
+    if (problem) return problem;
+    seen[file.path.trim()] = "";
   }
   return null;
 }

@@ -32,6 +32,7 @@ const MOCK_ASSIGNMENT: AssignmentOut = {
       language: "python",
       starter_code: 'def count_vowels(text):\n    # Your code here\n    pass\n\n\nprint(count_vowels("Hello World"))\n',
       link_labels: null,
+      starter_files: null,
       rubric: null,
     },
     {
@@ -44,6 +45,7 @@ const MOCK_ASSIGNMENT: AssignmentOut = {
       language: null,
       starter_code: null,
       link_labels: null,
+      starter_files: null,
       rubric: null,
     },
     {
@@ -56,6 +58,7 @@ const MOCK_ASSIGNMENT: AssignmentOut = {
       language: null,
       starter_code: null,
       link_labels: null,
+      starter_files: null,
       rubric: null,
     },
   ],

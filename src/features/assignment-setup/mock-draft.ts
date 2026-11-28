@@ -29,6 +29,7 @@ export const MOCK_DRAFT: SetupAssignment = {
       language: "python",
       starter_code: "def count_vowels(text):\n    pass\n",
       link_labels: null,
+      starter_files: null,
       rubric: null,
     },
     {
@@ -39,6 +40,7 @@ export const MOCK_DRAFT: SetupAssignment = {
       language: null,
       starter_code: null,
       link_labels: null,
+      starter_files: null,
       rubric: null,
     },
     {
@@ -49,6 +51,7 @@ export const MOCK_DRAFT: SetupAssignment = {
       language: null,
       starter_code: null,
       link_labels: null,
+      starter_files: null,
       rubric: null,
     },
   ],
