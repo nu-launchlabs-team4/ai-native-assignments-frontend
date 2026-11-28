@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { parseFiles } from "@/features/workspace/files";
 import { parseLinks } from "@/features/workspace/links";
 import { AnswerType, ChatRole, CONFIDENCE_MAX, EVALUATION_VERDICT_LABELS, Step, STEP_LABELS } from "@/lib/constants";
 
@@ -90,6 +91,8 @@ function Answer({ answer }: { answer: TrailAnswer }) {
       <figcaption className="text-footnote font-medium text-muted">Question {answer.question_number}</figcaption>
       {answer.answer_type === AnswerType.LINK ? (
         <TrailLinks content={answer.content} />
+      ) : answer.answer_type === AnswerType.FILE ? (
+        <TrailFiles content={answer.content} />
       ) : answer.answer_type === AnswerType.TEXT ? (
         <p className="whitespace-pre-wrap">{answer.content}</p>
       ) : (
@@ -126,5 +129,21 @@ function TrailLinks({ content }: { content: string }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/** A file answer for the professor: each file's name and the student's caption. */
+function TrailFiles({ content }: { content: string }) {
+  const files = parseFiles(content);
+  if (files.length === 0) return <p className="text-muted">No files attached.</p>;
+  return (
+    <ul className="flex flex-col gap-1">
+      {files.map((file) => (
+        <li key={file.path}>
+          <span className="font-medium">{file.name}</span>
+          {file.caption && <span className="text-muted">: {file.caption}</span>}
+        </li>
+      ))}
+    </ul>
   );
 }

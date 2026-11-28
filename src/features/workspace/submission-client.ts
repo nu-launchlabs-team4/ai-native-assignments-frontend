@@ -1,7 +1,7 @@
 import { loadChatHistory } from "@/features/chat/api";
 import type { ChatMessage } from "@/features/chat/types";
 import { apiFetch } from "@/lib/api";
-import type { AnswerMap, InterviewAnswer, SubmissionOut } from "@/lib/api-types";
+import type { AnswerMap, FileLinkOut, InterviewAnswer, SubmissionOut, UploadedFileOut } from "@/lib/api-types";
 import { API_PATHS, type EvaluationVerdict } from "@/lib/constants";
 
 import { MOCK_ASSIGNMENT_ID } from "./mock-assignment";
@@ -41,6 +41,10 @@ export interface SubmissionClient {
   finishRevision(submissionId: string): Promise<SubmissionOut>;
   /** The conversation with the AI tutor so far, oldest first. */
   getChatHistory(submissionId: string): Promise<ChatMessage[]>;
+  /** Store a PDF, PNG or JPEG for a file question. The answer lists it afterwards. */
+  uploadAnswerFile(submissionId: string, questionId: string, file: File): Promise<UploadedFileOut>;
+  /** A link that opens one of the submission's files for a few minutes. */
+  getFileLink(submissionId: string, path: string): Promise<string>;
   /** Step 5's follow-up questions, generated from the student's own work. */
   getInterviewQuestions(submissionId: string): Promise<string[]>;
   /** Answer the follow-up questions and declare AI use. This submits the submission for good. */
@@ -78,6 +82,14 @@ export const apiSubmissionClient: SubmissionClient = {
   finishRevision: (submissionId) =>
     apiFetch<SubmissionOut>(submissionPath(submissionId, "revision"), { method: "POST" }),
   getChatHistory: loadChatHistory,
+  uploadAnswerFile: (submissionId, questionId, file) => {
+    const form = new FormData();
+    form.append("question_id", questionId);
+    form.append("file", file);
+    return apiFetch<UploadedFileOut>(submissionPath(submissionId, "files"), { method: "POST", body: form });
+  },
+  getFileLink: async (submissionId, path) =>
+    (await apiFetch<FileLinkOut>(`${submissionPath(submissionId, "files", "link")}?path=${encodeURIComponent(path)}`)).url,
   // TODO(akashshetty1997): confirm this path and shape with backend #11 (interview questions).
   getInterviewQuestions: async (submissionId) =>
     (await apiFetch<{ questions: string[] }>(submissionPath(submissionId, "interview-questions"))).questions,

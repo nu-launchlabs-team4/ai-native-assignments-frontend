@@ -32,7 +32,18 @@ export interface LinkQuestion extends QuestionBase {
   linkLabels: readonly string[];
 }
 
-export type WorkspaceQuestion = CodeQuestion | TextQuestion | MathQuestion | LinkQuestion;
+/** File answers are a JSON list of uploaded files: [{"path", "name", "caption"}]. */
+export interface FileQuestion extends QuestionBase {
+  answerType: typeof AnswerType.FILE;
+}
+
+export type WorkspaceQuestion = CodeQuestion | TextQuestion | MathQuestion | LinkQuestion | FileQuestion;
+
+/** What a file answer needs from the workspace: storing a file, and a link to open one. */
+export interface AnswerFileActions {
+  upload: (questionId: string, file: File) => Promise<{ path: string; name: string }>;
+  link: (path: string) => Promise<string>;
+}
 
 /** What the workspace panes show. Built from the backend's SubmissionOut by map-submission.ts. */
 export interface WorkspaceAssignment {

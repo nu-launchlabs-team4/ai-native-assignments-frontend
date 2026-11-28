@@ -439,6 +439,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/submissions/{submission_id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Answer File
+         * @description Store a PDF, PNG or JPEG for a file question. Then list it in the saved answer.
+         */
+        post: operations["upload_answer_file_submissions__submission_id__files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/submissions/{submission_id}/files/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Answer File Link
+         * @description A link to one of the submission's files, for its student or the course's professor.
+         */
+        get: operations["answer_file_link_submissions__submission_id__files_link_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/submissions/{submission_id}/revision": {
         parameters: {
             query?: never;
@@ -554,7 +594,7 @@ export interface components {
          * @description How a question is answered. The frontend mirrors this in lib/constants.ts.
          * @enum {string}
          */
-        AnswerType: "code" | "text" | "math" | "link";
+        AnswerType: "code" | "text" | "math" | "link" | "file";
         /**
          * AnswersSave
          * @description A draft save. Only the questions sent are changed, so autosave can send just one.
@@ -646,6 +686,16 @@ export interface components {
             approach_note: string;
             /** Confidence */
             confidence: number;
+        };
+        /** Body_upload_answer_file_submissions__submission_id__files_post */
+        Body_upload_answer_file_submissions__submission_id__files_post: {
+            /** File */
+            file: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
         };
         /** Body_upload_assignment_pdf_assignments__assignment_id__pdf_post */
         Body_upload_assignment_pdf_assignments__assignment_id__pdf_post: {
@@ -770,6 +820,16 @@ export interface components {
             ai_declaration: string;
             /** Interview Answers */
             interview_answers: components["schemas"]["InterviewAnswer"][];
+        };
+        /**
+         * FileLinkOut
+         * @description A link that opens a private answer file for a few minutes.
+         */
+        FileLinkOut: {
+            /** Expires In */
+            expires_in: number;
+            /** Url */
+            url: string;
         };
         /**
          * FinalCheck
@@ -1000,6 +1060,20 @@ export interface components {
          * @enum {string}
          */
         SubmissionStatus: "in_progress" | "submitted";
+        /**
+         * UploadedFileOut
+         * @description A file just stored for a file question. Add it to the answer to keep it.
+         */
+        UploadedFileOut: {
+            /** Content Type */
+            content_type: string;
+            /** Name */
+            name: string;
+            /** Path */
+            path: string;
+            /** Size */
+            size: number;
+        };
         /** UserOut */
         UserOut: {
             /** Email */
@@ -1961,6 +2035,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_answer_file_submissions__submission_id__files_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_answer_file_submissions__submission_id__files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadedFileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_file_link_submissions__submission_id__files_link_get: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileLinkOut"];
                 };
             };
             /** @description Validation Error */

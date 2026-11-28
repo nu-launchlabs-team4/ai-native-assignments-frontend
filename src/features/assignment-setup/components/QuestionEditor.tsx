@@ -67,7 +67,7 @@ export function QuestionEditor({ question, questionNumber, onChange, onRemove }:
           segments={ANSWER_TYPE_SEGMENTS}
           value={question.answer_type}
           onChange={(answerType) => onChange(withAnswerType(question, answerType))}
-          className="w-full max-w-xs"
+          className="w-full max-w-md"
         />
 
         {question.answer_type === AnswerType.CODE && (

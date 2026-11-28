@@ -90,3 +90,27 @@ describe("submissionClientFor", () => {
     expect(submissionClientFor("3f2a8c1e-0000-4000-8000-000000000000")).toBe(apiSubmissionClient);
   });
 });
+
+describe("answer files", () => {
+  it("uploads a file for a question as multipart form data", async () => {
+    const file = new File(["%PDF-"], "work.pdf", { type: "application/pdf" });
+
+    await apiSubmissionClient.uploadAnswerFile("s-1", "q-1", file);
+
+    const [path, init] = vi.mocked(apiFetch).mock.calls.at(-1) ?? [];
+    expect(path).toBe("/submissions/s-1/files");
+    expect(init?.method).toBe("POST");
+    const form = init?.body as FormData;
+    expect(form.get("question_id")).toBe("q-1");
+    expect((form.get("file") as File).name).toBe("work.pdf");
+  });
+
+  it("asks for a short-lived link to a file by its path", async () => {
+    vi.mocked(apiFetch).mockResolvedValueOnce({ url: "https://storage.test/signed", expires_in: 600 });
+
+    const url = await apiSubmissionClient.getFileLink("s-1", "s-1/q-1/a b.png");
+
+    expect(apiFetch).toHaveBeenLastCalledWith("/submissions/s-1/files/link?path=s-1%2Fq-1%2Fa%20b.png");
+    expect(url).toBe("https://storage.test/signed");
+  });
+});

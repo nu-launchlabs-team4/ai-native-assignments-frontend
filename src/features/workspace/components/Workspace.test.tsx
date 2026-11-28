@@ -53,6 +53,8 @@ function fakeClient(): SubmissionClient {
     saveRevisionAnswers: vi.fn(),
     finishRevision: vi.fn(),
     getChatHistory: vi.fn().mockResolvedValue([]),
+    uploadAnswerFile: vi.fn(),
+    getFileLink: vi.fn(),
     getInterviewQuestions: vi.fn().mockResolvedValue(QUESTIONS),
     saveExplanation: vi.fn(),
   };

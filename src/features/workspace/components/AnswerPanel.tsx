@@ -3,8 +3,9 @@ import type { ClipboardEvent, ReactNode } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { ANSWER_TYPE_LABELS, AnswerType } from "@/lib/constants";
 
+import { parseFiles } from "../files";
 import { parseLinks } from "../links";
-import type { WorkspaceQuestion } from "../types";
+import type { AnswerFileActions, WorkspaceQuestion } from "../types";
 import { AnswerEditor } from "./AnswerEditor";
 
 interface AnswerPanelProps {
@@ -17,6 +18,8 @@ interface AnswerPanelProps {
   toolbar?: ReactNode;
   /** Called with the size of each paste into the editor. The text itself is never read on. */
   onPaste?: (characters: number) => void;
+  /** Storing and opening files, for file questions. */
+  fileActions?: AnswerFileActions;
 }
 
 function countWords(text: string): number {
@@ -39,6 +42,10 @@ function headerMeta(question: WorkspaceQuestion, answer: string): string {
       const given = question.linkLabels.filter((label) => (links[label] ?? "") !== "").length;
       return `${given} of ${question.linkLabels.length} ${question.linkLabels.length === 1 ? "link" : "links"}`;
     }
+    case AnswerType.FILE: {
+      const count = parseFiles(answer).length;
+      return `${count} ${count === 1 ? "file" : "files"}`;
+    }
   }
 }
 
@@ -51,6 +58,7 @@ export function AnswerPanel({
   readOnly = false,
   toolbar,
   onPaste,
+  fileActions,
 }: AnswerPanelProps) {
   function handlePaste(event: ClipboardEvent<HTMLDivElement>) {
     if (!readOnly) onPaste?.(event.clipboardData.getData("text/plain").length);
@@ -81,6 +89,7 @@ export function AnswerPanel({
           ariaLabel={`Your answer to question ${questionNumber}`}
           onChange={onAnswerChange}
           readOnly={readOnly}
+          fileActions={fileActions}
         />
       </div>
     </Panel>

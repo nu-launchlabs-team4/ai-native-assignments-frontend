@@ -56,6 +56,13 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
   const submissionId = submission.id;
   const loadInterviewQuestions = useCallback(() => client.getInterviewQuestions(submissionId), [client, submissionId]);
   const loadChatHistory = useCallback(() => client.getChatHistory(submissionId), [client, submissionId]);
+  const fileActions = useMemo(
+    () => ({
+      upload: (questionId: string, file: File) => client.uploadAnswerFile(submissionId, questionId, file),
+      link: (path: string) => client.getFileLink(submissionId, path),
+    }),
+    [client, submissionId],
+  );
   const [showActivityNotice, setShowActivityNotice] = useState(true);
 
   const step = submission.current_step;
@@ -188,6 +195,7 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
           onAnswerChange={(value) => work.setAnswer(question.id, value)}
           readOnly={!isEditable}
           onPaste={recordPaste}
+          fileActions={fileActions}
           toolbar={
             hasRevision && (
               <SegmentedControl
