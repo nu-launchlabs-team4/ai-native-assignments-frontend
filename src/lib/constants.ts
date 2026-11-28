@@ -35,7 +35,9 @@ export const AnswerType = {
   // One or more labelled links, such as a deployed app and its source repository.
   LINK: "link",
   // Files the student attaches: a photo of a diagram, a PDF of their working, a screenshot.
-  FILE: "file"
+  FILE: "file",
+  // A directed graph drawn in the browser: a precedence graph or a waits-for graph.
+  GRAPH: "graph"
 } as const;
 export type AnswerType = typeof AnswerType[keyof typeof AnswerType];
 
@@ -44,7 +46,8 @@ export const ANSWER_TYPE_LABELS: Record<AnswerType, string> = {
   [AnswerType.TEXT]: "Written",
   [AnswerType.MATH]: "Math",
   [AnswerType.LINK]: "Links",
-  [AnswerType.FILE]: "Files"
+  [AnswerType.FILE]: "Files",
+  [AnswerType.GRAPH]: "Graph"
 };
 
 /** The links a new link question asks for, which the professor can rename. */
@@ -56,6 +59,11 @@ export const MAX_URL_CHARS = 2000;
 /** The backend's limits for file questions (MAX_FILES_PER_ANSWER, MAX_FILE_CAPTION_CHARS); each file up to MAX_PDF_MB. */
 export const MAX_FILES_PER_ANSWER = 5;
 export const MAX_FILE_CAPTION_CHARS = 300;
+/** The backend's limits for graph questions (MAX_GRAPH_NODES, MAX_GRAPH_EDGES and the label lengths). */
+export const MAX_GRAPH_NODES = 26;
+export const MAX_GRAPH_EDGES = 100;
+export const MAX_GRAPH_NODE_LABEL_CHARS = 20;
+export const MAX_GRAPH_EDGE_LABEL_CHARS = 40;
 /** What the file picker offers. The backend checks the file's content, not this. */
 export const ANSWER_FILE_ACCEPT = "application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg";
 

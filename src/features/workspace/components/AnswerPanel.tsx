@@ -4,6 +4,7 @@ import { Panel } from "@/components/ui/Panel";
 import { ANSWER_TYPE_LABELS, AnswerType } from "@/lib/constants";
 
 import { parseFiles } from "../files";
+import { parseGraph } from "../graph";
 import { parseLinks } from "../links";
 import type { AnswerFileActions, WorkspaceQuestion } from "../types";
 import { AnswerEditor } from "./AnswerEditor";
@@ -45,6 +46,10 @@ function headerMeta(question: WorkspaceQuestion, answer: string): string {
     case AnswerType.FILE: {
       const count = parseFiles(answer).length;
       return `${count} ${count === 1 ? "file" : "files"}`;
+    }
+    case AnswerType.GRAPH: {
+      const { nodes, edges } = parseGraph(answer);
+      return `${nodes.length} ${nodes.length === 1 ? "node" : "nodes"}, ${edges.length} ${edges.length === 1 ? "arrow" : "arrows"}`;
     }
   }
 }

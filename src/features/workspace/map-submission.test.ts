@@ -96,6 +96,12 @@ describe("isAnswered", () => {
     expect(isAnswered(files, JSON.stringify([{ path: "s/q/a.png", name: "a.png", caption: "" }]))).toBe(true);
   });
 
+  it("needs a node for a graph question", () => {
+    const graph: WorkspaceQuestion = { id: "q", prompt: [], starterAnswer: "", answerType: AnswerType.GRAPH };
+    expect(isAnswered(graph, JSON.stringify({ nodes: [], edges: [] }))).toBe(false);
+    expect(isAnswered(graph, JSON.stringify({ nodes: [{ id: "a", label: "T1" }], edges: [] }))).toBe(true);
+  });
+
   it("needs every link of a link question", () => {
     expect(isAnswered(links, JSON.stringify({ "Deployed app": "https://a.vercel.app" }))).toBe(false);
     expect(

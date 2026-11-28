@@ -2,6 +2,7 @@ import type { AnswerMap, QuestionOut, SubmissionOut } from "@/lib/api-types";
 import { AnswerType, Step } from "@/lib/constants";
 
 import { parseFiles } from "./files";
+import { parseGraph } from "./graph";
 import { allLinksGiven } from "./links";
 import type { Answers, WorkspaceAssignment, WorkspaceQuestion } from "./types";
 
@@ -97,7 +98,7 @@ export function hasText(answer: string | undefined): boolean {
 /**
  * Whether the student has answered a question, by the backend's rules. Untouched starter
  * code doesn't count, so Submit only enables once every question holds the student's own
- * work. A link question needs every link; a file question needs a file.
+ * work. A link question needs every link, a file question a file, a graph question a node.
  */
 export function isAnswered(question: WorkspaceQuestion, answer: string | undefined): boolean {
   if (question.answerType === AnswerType.LINK) {
@@ -105,6 +106,9 @@ export function isAnswered(question: WorkspaceQuestion, answer: string | undefin
   }
   if (question.answerType === AnswerType.FILE) {
     return parseFiles(answer ?? "").length > 0;
+  }
+  if (question.answerType === AnswerType.GRAPH) {
+    return parseGraph(answer ?? "").nodes.length > 0;
   }
   return hasText(answer) && (answer ?? "").trim() !== question.starterAnswer.trim();
 }

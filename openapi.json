@@ -150,7 +150,8 @@
           "text",
           "math",
           "link",
-          "file"
+          "file",
+          "graph"
         ],
         "title": "AnswerType",
         "type": "string"

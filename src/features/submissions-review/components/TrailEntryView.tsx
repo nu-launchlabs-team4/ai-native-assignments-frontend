@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
+import { GraphDrawing } from "@/features/workspace/components/GraphDrawing";
 import { parseFiles } from "@/features/workspace/files";
+import { parseGraph } from "@/features/workspace/graph";
 import { parseLinks } from "@/features/workspace/links";
 import { AnswerType, ChatRole, CONFIDENCE_MAX, EVALUATION_VERDICT_LABELS, Step, STEP_LABELS } from "@/lib/constants";
 
@@ -93,6 +95,8 @@ function Answer({ answer }: { answer: TrailAnswer }) {
         <TrailLinks content={answer.content} />
       ) : answer.answer_type === AnswerType.FILE ? (
         <TrailFiles content={answer.content} />
+      ) : answer.answer_type === AnswerType.GRAPH ? (
+        <GraphDrawing graph={parseGraph(answer.content)} />
       ) : answer.answer_type === AnswerType.TEXT ? (
         <p className="whitespace-pre-wrap">{answer.content}</p>
       ) : (

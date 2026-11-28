@@ -37,7 +37,12 @@ export interface FileQuestion extends QuestionBase {
   answerType: typeof AnswerType.FILE;
 }
 
-export type WorkspaceQuestion = CodeQuestion | TextQuestion | MathQuestion | LinkQuestion | FileQuestion;
+/** Graph answers are a directed graph: {"nodes": [{"id", "label"}], "edges": [{"from", "to", "label"}]}. */
+export interface GraphQuestion extends QuestionBase {
+  answerType: typeof AnswerType.GRAPH;
+}
+
+export type WorkspaceQuestion = CodeQuestion | TextQuestion | MathQuestion | LinkQuestion | FileQuestion | GraphQuestion;
 
 /** What a file answer needs from the workspace: storing a file, and a link to open one. */
 export interface AnswerFileActions {
