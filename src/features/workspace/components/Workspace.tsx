@@ -24,6 +24,7 @@ import { FinishRevisionPanel } from "./FinishRevisionPanel";
 import { InterviewPanel } from "./InterviewPanel";
 import { PauseButton } from "./PauseButton";
 import { isResuming, ResumeBanner } from "./ResumeBanner";
+import { StartedFromNote } from "./StartedFromNote";
 import { StatusBar } from "./StatusBar";
 import { StepStepper } from "./StepStepper";
 import { SubmittedSummary } from "./SubmittedSummary";
@@ -64,6 +65,7 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
     [client, submissionId],
   );
   const [showActivityNotice, setShowActivityNotice] = useState(true);
+  const [showStartedFrom, setShowStartedFrom] = useState(true);
 
   const step = submission.current_step;
   const isAttemptStep = step === Step.ATTEMPT;
@@ -99,6 +101,9 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
   const questionNumber = questionIndex + 1;
   const shownAnswer = showingAttempt ? originalAnswers[question.id] : answers[question.id];
 
+  // Answers carried over from the previous assignment aren't a return visit, so during the
+  // attempt the "Picking up" note says so instead of "Welcome back".
+  const startedFromInAttempt = Boolean(submission.started_from_submission_id) && step === Step.ATTEMPT;
   const tracking = !isSubmitted;
   const { recordPaste } = useActivityTracking({
     client: activityClient,
@@ -168,8 +173,11 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
       }
       notice={
         <>
-          {showResumeBanner && !isSubmitted && (
+          {showResumeBanner && !startedFromInAttempt && !isSubmitted && (
             <ResumeBanner submission={initialSubmission} onDismiss={() => setShowResumeBanner(false)} />
+          )}
+          {showStartedFrom && startedFromInAttempt && (
+            <StartedFromNote onDismiss={() => setShowStartedFrom(false)} />
           )}
           {tracking && showActivityNotice && <ActivityNotice onDismiss={() => setShowActivityNotice(false)} />}
         </>

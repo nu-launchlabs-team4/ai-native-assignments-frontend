@@ -623,6 +623,8 @@ export interface components {
              * @default
              */
             instructions: string;
+            /** Previous Assignment Id */
+            previous_assignment_id?: string | null;
             /** Questions */
             questions: components["schemas"]["QuestionCreate"][];
             /**
@@ -655,6 +657,8 @@ export interface components {
             id: string;
             /** Instructions */
             instructions: string;
+            /** Previous Assignment Id */
+            previous_assignment_id: string | null;
             /** Published At */
             published_at: string | null;
             /** Questions */
@@ -682,6 +686,8 @@ export interface components {
              * @default
              */
             instructions: string;
+            /** Previous Assignment Id */
+            previous_assignment_id?: string | null;
             /** Questions */
             questions: components["schemas"]["QuestionCreate"][];
             /**
@@ -1086,6 +1092,8 @@ export interface components {
             revision_answers: {
                 [key: string]: string;
             };
+            /** Started From Submission Id */
+            started_from_submission_id?: string | null;
             status: components["schemas"]["SubmissionStatus"];
             /** Submitted At */
             submitted_at: string | null;

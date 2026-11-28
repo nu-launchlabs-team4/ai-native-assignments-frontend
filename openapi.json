@@ -204,6 +204,18 @@
             "title": "Instructions",
             "type": "string"
           },
+          "previous_assignment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Assignment Id"
+          },
           "questions": {
             "items": {
               "$ref": "#/components/schemas/QuestionCreate"
@@ -263,6 +275,18 @@
             "title": "Instructions",
             "type": "string"
           },
+          "previous_assignment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Assignment Id"
+          },
           "published_at": {
             "anyOf": [
               {
@@ -312,6 +336,7 @@
           "help_level",
           "final_check",
           "rubric_points_visible",
+          "previous_assignment_id",
           "published_at",
           "created_at",
           "questions"
@@ -339,6 +364,18 @@
             "maxLength": 20000,
             "title": "Instructions",
             "type": "string"
+          },
+          "previous_assignment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Assignment Id"
           },
           "questions": {
             "items": {
@@ -1380,6 +1417,18 @@
             },
             "title": "Revision Answers",
             "type": "object"
+          },
+          "started_from_submission_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started From Submission Id"
           },
           "status": {
             "$ref": "#/components/schemas/SubmissionStatus"
