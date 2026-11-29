@@ -10,6 +10,7 @@ import { isUnsaved } from "../new-draft";
 import { draftProblem, newQuestion } from "../questions";
 import type { AssignmentSettings, SetupAssignment, SetupQuestion } from "../types";
 import { AssignmentSettingsForm } from "./AssignmentSettingsForm";
+import { PreviousAssignmentPicker } from "./PreviousAssignmentPicker";
 import { QuestionReviewList } from "./QuestionReviewList";
 import { type SetupAction, SetupActions } from "./SetupActions";
 import { SetupTopBar } from "./SetupTopBar";
@@ -182,9 +183,19 @@ export function AssignmentSetup({ initialAssignment, pdf }: AssignmentSetupProps
             className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5"
           >
             <h2 id="settings-heading" className="text-title">
-              AI settings
+              Settings
             </h2>
             <AssignmentSettingsForm settings={assignment} onChange={updateSettings} />
+            <PreviousAssignmentPicker
+              client={client}
+              courseId={assignment.course_id}
+              assignmentId={assignment.id}
+              value={assignment.previous_assignment_id}
+              onChange={(previousAssignmentId) =>
+                edit((current) => ({ ...current, previous_assignment_id: previousAssignmentId }))
+              }
+              disabled={published}
+            />
           </section>
 
           <section aria-labelledby="questions-heading" className="flex flex-col gap-3">

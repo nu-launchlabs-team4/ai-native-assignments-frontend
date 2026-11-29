@@ -18,6 +18,7 @@ const MOCK_ASSIGNMENT: AssignmentOut = {
   help_level: HelpLevel.HINTS,
   final_check: FinalCheck.AI_INTERVIEW,
   rubric_points_visible: false,
+  previous_assignment_id: null,
   published_at: "2026-11-20T00:00:00Z",
   created_at: "2026-11-20T00:00:00Z",
   questions: [

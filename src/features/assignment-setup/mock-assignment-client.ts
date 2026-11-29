@@ -30,6 +30,11 @@ export function createMockAssignmentClient(initial: SetupAssignment): Assignment
       saved = assignment;
       return saved;
     },
+    // The sample course has no other assignments to build on.
+    async listCourseAssignments() {
+      await wait();
+      return [];
+    },
     async attachPdf(_assignmentId, file) {
       await wait();
       saved = { ...saved, source_pdf: file.name };

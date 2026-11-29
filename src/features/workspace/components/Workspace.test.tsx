@@ -275,4 +275,16 @@ describe("Workspace", () => {
 
     expect(screen.queryByRole("complementary", { name: /Welcome back/ })).toBeNull();
   });
+
+  it("says when the answers start from the student's earlier assignment", () => {
+    const carried = buildSubmission({ started_from_submission_id: "sub-a2", attempt_answers: { [Q2]: "Carried over." } });
+    render(<Workspace client={fakeClient()} activityClient={fakeActivityClient()} initialSubmission={carried} />);
+
+    // Carried-over answers aren't a return visit.
+    expect(screen.queryByRole("complementary", { name: /Welcome back/ })).toBeNull();
+    const note = screen.getByRole("complementary", { name: /Picking up from your last assignment/ });
+    expect(note.textContent).toContain("your submitted answers are filled in");
+    fireEvent.click(within(note).getByRole("button", { name: "Got it" }));
+    expect(screen.queryByRole("complementary", { name: /Picking up/ })).toBeNull();
+  });
 });

@@ -24,6 +24,7 @@ describe("toUpdateBody", () => {
       "help_level",
       "final_check",
       "rubric_points_visible",
+      "previous_assignment_id",
       "questions",
     ]);
     expect(body.questions[0]).toEqual({
@@ -109,5 +110,15 @@ describe("assignmentClientFor", () => {
     expect(apiFetch).not.toHaveBeenCalled();
     await expect(client.save(MOCK_DRAFT)).rejects.toBeInstanceOf(ApiError);
     await expect(client.publish(MOCK_DRAFT.id)).rejects.toMatchObject({ status: 409 });
+  });
+});
+
+describe("listCourseAssignments", () => {
+  it("lists a course's assignments", async () => {
+    vi.mocked(apiFetch).mockResolvedValueOnce([]);
+
+    await apiAssignmentClient.listCourseAssignments("c 1");
+
+    expect(apiFetch).toHaveBeenLastCalledWith("/assignments?course_id=c%201");
   });
 });

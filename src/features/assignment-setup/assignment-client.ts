@@ -15,6 +15,8 @@ export interface AssignmentClient {
   save(assignment: SetupAssignment): Promise<SetupAssignment>;
   /** Publish the draft so students can see it. */
   publish(assignmentId: string): Promise<SetupAssignment>;
+  /** The course's assignments, for choosing one this assignment builds on. */
+  listCourseAssignments(courseId: string): Promise<SetupAssignment[]>;
 }
 
 /** The editable fields, as PATCH /assignments/{id} takes them (POST /assignments adds course_id). */
@@ -26,6 +28,7 @@ export function toUpdateBody(assignment: SetupAssignment) {
     help_level: assignment.help_level,
     final_check: assignment.final_check,
     rubric_points_visible: assignment.rubric_points_visible,
+    previous_assignment_id: assignment.previous_assignment_id,
     questions: assignment.questions.map(({ prompt, answer_type, language, starter_code, link_labels, starter_files, rubric }) => ({
       prompt,
       answer_type,
@@ -67,6 +70,8 @@ export const apiAssignmentClient: AssignmentClient = {
     }),
   publish: (assignmentId) =>
     apiFetch<SetupAssignment>(assignmentPath(assignmentId, "publish"), { method: "POST" }),
+  listCourseAssignments: (courseId) =>
+    apiFetch<SetupAssignment[]>(`${API_PATHS.ASSIGNMENTS}?course_id=${encodeURIComponent(courseId)}`),
 };
 
 /** The sample draft stays in the browser. Every real assignment uses the backend. */
