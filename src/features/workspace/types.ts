@@ -1,3 +1,4 @@
+import type { TestRunOut } from "@/lib/api-types";
 import type { AnswerType, Step } from "@/lib/constants";
 
 import type { StarterFile } from "./project";
@@ -59,6 +60,8 @@ export interface CodeProjectQuestion extends QuestionBase {
   language: string;
   /** The files the project starts with. Read-only ones can't be edited, renamed or deleted. */
   starterFiles: readonly StarterFile[];
+  /** Whether the student can run the project's tests: on for the assignment, and Java or Python. */
+  canRunTests: boolean;
 }
 
 export type WorkspaceQuestion =
@@ -74,6 +77,14 @@ export type WorkspaceQuestion =
 export interface AnswerFileActions {
   upload: (questionId: string, file: File) => Promise<{ path: string; name: string }>;
   link: (path: string) => Promise<string>;
+}
+
+/** What a code project needs from the workspace to run its tests. */
+export interface AnswerTestActions {
+  /** Save the answer, then run its tests. Rejects with a message to show. */
+  run: (questionId: string) => Promise<TestRunOut>;
+  /** The question's most recent run, or null if its tests haven't run yet. */
+  latest: (questionId: string) => Promise<TestRunOut | null>;
 }
 
 /** What the workspace panes show. Built from the backend's SubmissionOut by map-submission.ts. */

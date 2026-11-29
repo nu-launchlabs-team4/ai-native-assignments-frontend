@@ -15,8 +15,11 @@ export type QuestionOut = Schemas["QuestionOut"];
 /** An assignment with its questions. `published_at` is null while it's a draft. */
 export type AssignmentOut = Schemas["AssignmentOut"];
 
-/** The three AI settings a professor chooses for an assignment. */
-export type AssignmentSettings = Pick<AssignmentOut, "ai_policy" | "help_level" | "final_check" | "rubric_points_visible">;
+/** The settings a professor chooses for an assignment: AI use, rubric points and running tests. */
+export type AssignmentSettings = Pick<
+  AssignmentOut,
+  "ai_policy" | "help_level" | "final_check" | "rubric_points_visible" | "test_runs_enabled"
+>;
 
 /** One rubric criterion. `points` is null for students when the professor hides points. */
 export type RubricCriterionOut = Schemas["RubricCriterionOut"];
@@ -47,3 +50,9 @@ export type UploadedFileOut = Schemas["UploadedFileOut"];
 
 /** A link that opens a private answer file for a few minutes. */
 export type FileLinkOut = Schemas["FileLinkOut"];
+
+/** One run of a code project's tests in the sandbox: each test's outcome and the output. */
+export type TestRunOut = Schemas["TestRunOut"];
+
+/** One test in a run, such as "JsonStringTest.equalStringsAreEqual()". */
+export type CaseResultOut = Schemas["CaseResultOut"];

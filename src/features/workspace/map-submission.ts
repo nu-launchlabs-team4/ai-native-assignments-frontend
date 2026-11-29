@@ -1,5 +1,5 @@
 import type { AnswerMap, QuestionOut, SubmissionOut } from "@/lib/api-types";
-import { AnswerType, Step } from "@/lib/constants";
+import { AnswerType, Step, TEST_RUN_LANGUAGES } from "@/lib/constants";
 
 import { parseFiles } from "./files";
 import { parseGraph } from "./graph";
@@ -46,7 +46,7 @@ function starterAnswerOf(question: QuestionOut): string {
     : (question.starter_code ?? "");
 }
 
-function toWorkspaceQuestion(question: QuestionOut): WorkspaceQuestion {
+function toWorkspaceQuestion(question: QuestionOut, testRunsEnabled: boolean): WorkspaceQuestion {
   const base = {
     id: question.id,
     prompt: toParagraphs(question.prompt),
@@ -66,6 +66,7 @@ function toWorkspaceQuestion(question: QuestionOut): WorkspaceQuestion {
       answerType: AnswerType.CODE_PROJECT,
       language: question.language ?? "plaintext",
       starterFiles: starterFilesOf(question),
+      canRunTests: testRunsEnabled && TEST_RUN_LANGUAGES.includes(question.language ?? ""),
     };
   }
   return { ...base, answerType: question.answer_type };
@@ -80,7 +81,7 @@ export function toWorkspaceAssignment(submission: SubmissionOut): WorkspaceAssig
     instructions: toParagraphs(assignment.instructions),
     questions: [...assignment.questions]
       .sort((a, b) => a.position - b.position)
-      .map(toWorkspaceQuestion),
+      .map((question) => toWorkspaceQuestion(question, assignment.test_runs_enabled)),
     currentStep: submission.current_step,
   };
 }

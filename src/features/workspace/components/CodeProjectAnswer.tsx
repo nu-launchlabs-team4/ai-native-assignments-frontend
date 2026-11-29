@@ -7,7 +7,9 @@ import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { MAX_PROJECT_PATH_CHARS } from "@/lib/constants";
 
 import { languageForPath, parseProject, pathProblem, serializeProject, type StarterFile } from "../project";
+import type { AnswerTestActions } from "../types";
 import { CodeEditor } from "./CodeEditor";
+import { TestRunPanel } from "./TestRunPanel";
 
 const FIELD =
   "min-w-0 flex-1 rounded-md border border-field bg-surface px-2 py-1 font-mono text-xs text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11";
@@ -21,13 +23,23 @@ interface CodeProjectAnswerProps {
   language: string;
   starterFiles: readonly StarterFile[];
   readOnly?: boolean;
+  /** Running the project's tests, when the assignment allows it. */
+  tests?: { questionId: string; actions: AnswerTestActions };
 }
 
 /**
  * Several files in one answer: a list of files beside an editor for the open one. Files the
  * assignment provides as read-only can be read but not edited, renamed or deleted.
  */
-export function CodeProjectAnswer({ value, ariaLabel, onChange, language, starterFiles, readOnly = false }: CodeProjectAnswerProps) {
+export function CodeProjectAnswer({
+  value,
+  ariaLabel,
+  onChange,
+  language,
+  starterFiles,
+  readOnly = false,
+  tests,
+}: CodeProjectAnswerProps) {
   const files = parseProject(value);
   const paths = Object.keys(files).sort();
   const locked = new Set(starterFiles.filter((file) => file.readOnly).map((file) => file.path));
@@ -86,6 +98,7 @@ export function CodeProjectAnswer({ value, ariaLabel, onChange, language, starte
             </div>
           </>
         )}
+        {tests && <TestRunPanel questionId={tests.questionId} actions={tests.actions} />}
       </div>
     </fieldset>
   );

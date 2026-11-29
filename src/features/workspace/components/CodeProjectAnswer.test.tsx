@@ -94,4 +94,20 @@ describe("CodeProjectAnswer", () => {
     expect(screen.queryByRole("button", { name: /^Delete/ })).toBeNull();
     expect((screen.getByLabelText("jsontree/JsonString.java, Your answer to question 1") as HTMLTextAreaElement).readOnly).toBe(true);
   });
+
+  it("shows Run tests only when the project's tests can run", () => {
+    const value = serializeProject({ "jsontree/JsonString.java": "" });
+    const tests = { questionId: "q1", actions: { run: vi.fn(), latest: vi.fn().mockResolvedValue(null) } };
+    const { rerender } = render(
+      <CodeProjectAnswer value={value} ariaLabel="Answer" onChange={vi.fn()} language="java" starterFiles={[]} />,
+    );
+    expect(screen.queryByRole("button", { name: "Run tests" })).toBeNull();
+
+    rerender(
+      <CodeProjectAnswer value={value} ariaLabel="Answer" onChange={vi.fn()} language="java" starterFiles={[]} tests={tests} />,
+    );
+
+    expect(screen.getByRole("button", { name: "Run tests" })).toBeDefined();
+    expect(tests.actions.latest).toHaveBeenCalledWith("q1");
+  });
 });

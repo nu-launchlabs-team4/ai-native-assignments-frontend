@@ -85,6 +85,21 @@ describe("apiSubmissionClient", () => {
 });
 
 describe("submissionClientFor", () => {
+  it("runs a question's tests with POST /submissions/{id}/test-runs", async () => {
+    await apiSubmissionClient.runTests("s-1", "q1");
+
+    expect(apiFetch).toHaveBeenCalledWith("/submissions/s-1/test-runs", {
+      method: "POST",
+      body: { question_id: "q1" },
+    });
+  });
+
+  it("lists the test runs", async () => {
+    await apiSubmissionClient.listTestRuns("s-1");
+
+    expect(apiFetch).toHaveBeenCalledWith("/submissions/s-1/test-runs");
+  });
+
   it("uses the in-browser mock only for the demo assignment", () => {
     expect(submissionClientFor(MOCK_ASSIGNMENT_ID)).toBe(mockSubmissionClient);
     expect(submissionClientFor("3f2a8c1e-0000-4000-8000-000000000000")).toBe(apiSubmissionClient);

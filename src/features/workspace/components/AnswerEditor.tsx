@@ -1,6 +1,6 @@
 import { AnswerType } from "@/lib/constants";
 
-import type { AnswerFileActions, WorkspaceQuestion } from "../types";
+import type { AnswerFileActions, AnswerTestActions, WorkspaceQuestion } from "../types";
 import { CodeEditor } from "./CodeEditor";
 import { CodeProjectAnswer } from "./CodeProjectAnswer";
 import { FileAnswer } from "./FileAnswer";
@@ -18,10 +18,20 @@ interface AnswerEditorProps {
   readOnly?: boolean;
   /** Storing and opening files, for file questions. */
   fileActions?: AnswerFileActions;
+  /** Running a code project's tests. Left out where tests can't run, such as after submitting. */
+  testActions?: AnswerTestActions;
 }
 
 /** Shows the right editor for the question's answer type. */
-export function AnswerEditor({ question, value, ariaLabel, onChange, readOnly = false, fileActions }: AnswerEditorProps) {
+export function AnswerEditor({
+  question,
+  value,
+  ariaLabel,
+  onChange,
+  readOnly = false,
+  fileActions,
+  testActions,
+}: AnswerEditorProps) {
   switch (question.answerType) {
     case AnswerType.CODE:
       return (
@@ -69,6 +79,7 @@ export function AnswerEditor({ question, value, ariaLabel, onChange, readOnly = 
           language={question.language}
           starterFiles={question.starterFiles}
           readOnly={readOnly}
+          tests={question.canRunTests && testActions ? { questionId: question.id, actions: testActions } : undefined}
         />
       );
   }

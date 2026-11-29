@@ -42,7 +42,12 @@ const RUBRIC_POINTS_SEGMENTS = [
   { value: "shown", label: "Shown to students" },
 ] as const;
 
-/** The professor's settings for the assignment: AI policy, help level, final check and rubric points. */
+const TEST_RUN_SEGMENTS = [
+  { value: "off", label: "Off" },
+  { value: "on", label: "Students can run tests" },
+] as const;
+
+/** The professor's settings for the assignment: AI policy, help level, final check, rubric points and tests. */
 export function AssignmentSettingsForm({ settings, onChange }: AssignmentSettingsFormProps) {
   return (
     <div className="flex flex-col gap-5">
@@ -76,6 +81,17 @@ export function AssignmentSettingsForm({ settings, onChange }: AssignmentSetting
           settings.rubric_points_visible
             ? "Students see each criterion and its points."
             : "Students see what's graded, but not the points."
+        }
+      />
+      <SegmentedControl
+        legend="Running tests"
+        segments={TEST_RUN_SEGMENTS}
+        value={settings.test_runs_enabled ? "on" : "off"}
+        onChange={(choice) => onChange({ ...settings, test_runs_enabled: choice === "on" })}
+        hint={
+          settings.test_runs_enabled
+            ? "Students run their Java and Python projects' tests, and yours, in a sandbox. Each run shows in their trail."
+            : "Students can't run tests from the workspace."
         }
       />
     </div>
