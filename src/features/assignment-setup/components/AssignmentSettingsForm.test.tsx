@@ -10,6 +10,7 @@ const SETTINGS: AssignmentSettings = {
   ai_policy: AIPolicy.PERMITTED,
   help_level: HelpLevel.HINTS,
   final_check: FinalCheck.AI_INTERVIEW,
+  rubric_points_visible: false,
 };
 
 describe("AssignmentSettingsForm", () => {
@@ -31,5 +32,15 @@ describe("AssignmentSettingsForm", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Fixed questionnaire" }));
 
     expect(onChange).toHaveBeenCalledWith({ ...SETTINGS, final_check: FinalCheck.QUESTIONNAIRE });
+  });
+
+  it("hides rubric points from students unless the professor shows them", () => {
+    const onChange = vi.fn();
+    render(<AssignmentSettingsForm settings={SETTINGS} onChange={onChange} />);
+
+    expect(screen.getByText("Students see what's graded, but not the points.")).toBeDefined();
+    fireEvent.click(screen.getByRole("radio", { name: "Shown to students" }));
+
+    expect(onChange).toHaveBeenCalledWith({ ...SETTINGS, rubric_points_visible: true });
   });
 });

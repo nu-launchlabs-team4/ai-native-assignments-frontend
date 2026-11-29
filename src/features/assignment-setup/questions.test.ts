@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { AnswerType, DEFAULT_CODE_LANGUAGE, DEFAULT_LINK_LABELS } from "@/lib/constants";
 
-import { draftProblem, isPromptMissing, linkLabelsProblem, newQuestion, withAnswerType } from "./questions";
+import { draftProblem, isPromptMissing, linkLabelsProblem, newQuestion, rubricProblem, withAnswerType } from "./questions";
 import type { SetupQuestion } from "./types";
 
 const TEXT_QUESTION: SetupQuestion = {
@@ -13,6 +13,7 @@ const TEXT_QUESTION: SetupQuestion = {
   language: null,
   starter_code: null,
   link_labels: null,
+  rubric: null,
 };
 
 describe("withAnswerType", () => {
@@ -87,6 +88,25 @@ describe("link questions", () => {
     expect(linkLabelsProblem({ ...links, link_labels: ["App", "app "] })).toBe("Give each link a different name.");
     expect(draftProblem({ title: "A3", questions: [{ ...links, link_labels: [] }] })).toBe(
       "Name every link a question asks for, each one different.",
+    );
+  });
+});
+
+describe("rubricProblem", () => {
+  const graded = (title: string, points: number | null) => ({ ...TEXT_QUESTION, rubric: [{ title, description: "", points }] });
+
+  it("accepts no rubric and a complete one", () => {
+    expect(rubricProblem(TEXT_QUESTION)).toBeNull();
+    expect(rubricProblem(graded("Graph correct", 4))).toBeNull();
+  });
+
+  it("needs a title and whole points from 0 to 1000", () => {
+    expect(rubricProblem(graded(" ", 4))).toBe("Give every criterion a title.");
+    expect(rubricProblem(graded("Graph", null))).toBe("Points are whole numbers from 0 to 1000.");
+    expect(rubricProblem(graded("Graph", 2.5))).toBe("Points are whole numbers from 0 to 1000.");
+    expect(rubricProblem(graded("Graph", 1001))).toBe("Points are whole numbers from 0 to 1000.");
+    expect(draftProblem({ title: "HW 10", questions: [graded("", 1)] })).toBe(
+      "Give every rubric criterion a title and whole points from 0 to 1000.",
     );
   });
 });

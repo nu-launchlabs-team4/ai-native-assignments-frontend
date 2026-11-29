@@ -8,6 +8,7 @@ import { parseGraph } from "../graph";
 import { parseLinks } from "../links";
 import type { AnswerFileActions, WorkspaceQuestion } from "../types";
 import { AnswerEditor } from "./AnswerEditor";
+import { RubricList } from "./RubricList";
 
 interface AnswerPanelProps {
   question: WorkspaceQuestion;
@@ -84,6 +85,7 @@ export function AnswerPanel({
             {paragraph}
           </p>
         ))}
+        {question.rubric && question.rubric.length > 0 && <RubricList rubric={question.rubric} />}
       </div>
       {toolbar && <div className="border-b border-line px-4 py-2">{toolbar}</div>}
       {/* Capture, so pastes into Monaco's and MathLive's own inputs are seen too. */}

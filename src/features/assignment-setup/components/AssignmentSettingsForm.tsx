@@ -37,7 +37,12 @@ const FINAL_CHECK_OPTIONS: readonly Option<FinalCheck>[] = [
   { value: FinalCheck.QUESTIONNAIRE, description: "The same questions, written by you, for every student." },
 ];
 
-/** The professor's AI settings for the assignment: policy, help level and final check. */
+const RUBRIC_POINTS_SEGMENTS = [
+  { value: "hidden", label: "Hidden" },
+  { value: "shown", label: "Shown to students" },
+] as const;
+
+/** The professor's settings for the assignment: AI policy, help level, final check and rubric points. */
 export function AssignmentSettingsForm({ settings, onChange }: AssignmentSettingsFormProps) {
   return (
     <div className="flex flex-col gap-5">
@@ -61,6 +66,17 @@ export function AssignmentSettingsForm({ settings, onChange }: AssignmentSetting
         labels={FINAL_CHECK_LABELS}
         value={settings.final_check}
         onChange={(final_check) => onChange({ ...settings, final_check })}
+      />
+      <SegmentedControl
+        legend="Rubric points"
+        segments={RUBRIC_POINTS_SEGMENTS}
+        value={settings.rubric_points_visible ? "shown" : "hidden"}
+        onChange={(choice) => onChange({ ...settings, rubric_points_visible: choice === "shown" })}
+        hint={
+          settings.rubric_points_visible
+            ? "Students see each criterion and its points."
+            : "Students see what's graded, but not the points."
+        }
       />
     </div>
   );

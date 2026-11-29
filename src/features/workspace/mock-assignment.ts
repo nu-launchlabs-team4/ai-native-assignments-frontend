@@ -17,6 +17,7 @@ const MOCK_ASSIGNMENT: AssignmentOut = {
   ai_policy: AIPolicy.PERMITTED,
   help_level: HelpLevel.HINTS,
   final_check: FinalCheck.AI_INTERVIEW,
+  rubric_points_visible: false,
   published_at: "2026-11-20T00:00:00Z",
   created_at: "2026-11-20T00:00:00Z",
   questions: [
@@ -31,6 +32,7 @@ const MOCK_ASSIGNMENT: AssignmentOut = {
       language: "python",
       starter_code: 'def count_vowels(text):\n    # Your code here\n    pass\n\n\nprint(count_vowels("Hello World"))\n',
       link_labels: null,
+      rubric: null,
     },
     {
       id: "q2",
@@ -42,6 +44,7 @@ const MOCK_ASSIGNMENT: AssignmentOut = {
       language: null,
       starter_code: null,
       link_labels: null,
+      rubric: null,
     },
     {
       id: "q3",
@@ -53,6 +56,7 @@ const MOCK_ASSIGNMENT: AssignmentOut = {
       language: null,
       starter_code: null,
       link_labels: null,
+      rubric: null,
     },
   ],
 };

@@ -36,6 +36,7 @@ export function blankDraft(courseId: string, file: File): SetupAssignment {
     ai_policy: AIPolicy.PERMITTED,
     help_level: HelpLevel.HINTS,
     final_check: FinalCheck.AI_INTERVIEW,
+    rubric_points_visible: false,
     published_at: null,
     created_at: new Date().toISOString(),
     questions: [newQuestion(1)],

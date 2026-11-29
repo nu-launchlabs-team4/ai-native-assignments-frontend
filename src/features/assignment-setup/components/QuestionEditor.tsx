@@ -3,9 +3,10 @@ import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ANSWER_TYPE_LABELS, AnswerType, CODE_LANGUAGES } from "@/lib/constants";
 
-import { isPromptMissing, linkLabelsProblem, withAnswerType } from "../questions";
+import { isPromptMissing, linkLabelsProblem, rubricProblem, withAnswerType } from "../questions";
 import type { SetupQuestion } from "../types";
 import { LinkLabelsEditor } from "./LinkLabelsEditor";
+import { RubricEditor } from "./RubricEditor";
 
 interface QuestionEditorProps {
   question: SetupQuestion;
@@ -23,7 +24,7 @@ const TEXT_AREA_CLASS = `${FIELD_BASE} px-3 py-2 text-body`;
 // As tall as the segmented control beside it, and 44 px on touch screens.
 const SELECT_CLASS = `${FIELD_BASE} h-8 px-2 text-callout pointer-coarse:min-h-11`;
 
-/** Lets the professor correct one detected question: its text, answer type, language and links. */
+/** Lets the professor correct one detected question: its text, answer type, language, links and rubric. */
 export function QuestionEditor({ question, questionNumber, onChange, onRemove }: QuestionEditorProps) {
   const idPrefix = `question-${question.id}`;
   const promptMissing = isPromptMissing(question);
@@ -102,6 +103,13 @@ export function QuestionEditor({ question, questionNumber, onChange, onRemove }:
           />
         )}
       </div>
+
+      <RubricEditor
+        idPrefix={idPrefix}
+        rubric={question.rubric ?? []}
+        problem={rubricProblem(question)}
+        onChange={(rubric) => onChange({ ...question, rubric })}
+      />
     </article>
   );
 }
