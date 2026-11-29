@@ -18,6 +18,8 @@ function fakeClient(overrides: Partial<SubmissionClient> = {}): SubmissionClient
     saveRevisionAnswers: vi.fn().mockResolvedValue(buildSubmission({ current_step: Step.REVISE })),
     finishRevision: vi.fn().mockResolvedValue(buildSubmission({ current_step: Step.EXPLAIN })),
     getChatHistory: vi.fn().mockResolvedValue([]),
+    uploadAnswerFile: vi.fn(),
+    getFileLink: vi.fn(),
     getInterviewQuestions: vi.fn().mockResolvedValue([]),
     saveExplanation: vi.fn(),
     ...overrides,

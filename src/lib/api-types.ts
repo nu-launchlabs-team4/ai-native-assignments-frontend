@@ -38,3 +38,9 @@ export type UserOut = Schemas["UserOut"];
 
 /** The sign-up result. `user` is null while the email waits to be confirmed. */
 export type SignupOut = Schemas["SignupOut"];
+
+/** A file just uploaded for a file question. Add it to the answer to keep it. */
+export type UploadedFileOut = Schemas["UploadedFileOut"];
+
+/** A link that opens a private answer file for a few minutes. */
+export type FileLinkOut = Schemas["FileLinkOut"];

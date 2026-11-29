@@ -33,7 +33,9 @@ export const AnswerType = {
   TEXT: "text",
   MATH: "math",
   // One or more labelled links, such as a deployed app and its source repository.
-  LINK: "link"
+  LINK: "link",
+  // Files the student attaches: a photo of a diagram, a PDF of their working, a screenshot.
+  FILE: "file"
 } as const;
 export type AnswerType = typeof AnswerType[keyof typeof AnswerType];
 
@@ -41,7 +43,8 @@ export const ANSWER_TYPE_LABELS: Record<AnswerType, string> = {
   [AnswerType.CODE]: "Code",
   [AnswerType.TEXT]: "Written",
   [AnswerType.MATH]: "Math",
-  [AnswerType.LINK]: "Links"
+  [AnswerType.LINK]: "Links",
+  [AnswerType.FILE]: "Files"
 };
 
 /** The links a new link question asks for, which the professor can rename. */
@@ -50,6 +53,11 @@ export const DEFAULT_LINK_LABELS = ["Deployed app", "Source repository"] as cons
 export const MAX_LINKS_PER_QUESTION = 5;
 export const MAX_LINK_LABEL_CHARS = 60;
 export const MAX_URL_CHARS = 2000;
+/** The backend's limits for file questions (MAX_FILES_PER_ANSWER, MAX_FILE_CAPTION_CHARS); each file up to MAX_PDF_MB. */
+export const MAX_FILES_PER_ANSWER = 5;
+export const MAX_FILE_CAPTION_CHARS = 300;
+/** What the file picker offers. The backend checks the file's content, not this. */
+export const ANSWER_FILE_ACCEPT = "application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg";
 
 export const AIPolicy = {
   PROHIBITED: "prohibited",

@@ -24,6 +24,9 @@ const MOCK_DELAY_MS = 300;
 
 /** Kept for the browser tab's lifetime, like a real submission between page visits. */
 const submissions = new Map<string, SubmissionOut>();
+/** The sample's attached files: path to a browser-only object URL. */
+const sampleFiles = new Map<string, string>();
+let sampleFileCount = 0;
 
 function delay(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, MOCK_DELAY_MS));
@@ -160,6 +163,23 @@ export const mockSubmissionClient: SubmissionClient = {
     getOwned(submissionId);
     // The sample's tutor replies aren't kept, so every visit starts a new conversation.
     return [];
+  },
+
+  // The sample keeps attached files in the browser, so it works without the backend.
+  async uploadAnswerFile(submissionId, questionId, file) {
+    await delay();
+    getOwned(submissionId);
+    const extension = file.type === "application/pdf" ? "pdf" : file.type === "image/png" ? "png" : "jpg";
+    const path = `${submissionId}/${questionId}/sample-${++sampleFileCount}.${extension}`;
+    sampleFiles.set(path, typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : "");
+    return { path, name: file.name, content_type: file.type || "application/octet-stream", size: file.size };
+  },
+
+  async getFileLink(submissionId, path) {
+    getOwned(submissionId);
+    const url = sampleFiles.get(path);
+    if (!url) throw new ApiError("File not found", 404, "not_found", null);
+    return url;
   },
 
   async getInterviewQuestions(submissionId) {

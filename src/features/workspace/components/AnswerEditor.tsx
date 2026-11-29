@@ -1,7 +1,8 @@
 import { AnswerType } from "@/lib/constants";
 
-import type { WorkspaceQuestion } from "../types";
+import type { AnswerFileActions, WorkspaceQuestion } from "../types";
 import { CodeEditor } from "./CodeEditor";
+import { FileAnswer } from "./FileAnswer";
 import { LinkAnswer } from "./LinkAnswer";
 import { MathAnswer } from "./MathAnswer";
 import { TextAnswer } from "./TextAnswer";
@@ -13,10 +14,12 @@ interface AnswerEditorProps {
   onChange: (value: string) => void;
   /** After the attempt is submitted, answers can be read but not changed. */
   readOnly?: boolean;
+  /** Storing and opening files, for file questions. */
+  fileActions?: AnswerFileActions;
 }
 
 /** Shows the right editor for the question's answer type. */
-export function AnswerEditor({ question, value, ariaLabel, onChange, readOnly = false }: AnswerEditorProps) {
+export function AnswerEditor({ question, value, ariaLabel, onChange, readOnly = false, fileActions }: AnswerEditorProps) {
   switch (question.answerType) {
     case AnswerType.CODE:
       return (
@@ -42,5 +45,16 @@ export function AnswerEditor({ question, value, ariaLabel, onChange, readOnly = 
           readOnly={readOnly}
         />
       );
+    case AnswerType.FILE:
+      return fileActions ? (
+        <FileAnswer
+          questionId={question.id}
+          value={value}
+          ariaLabel={ariaLabel}
+          onChange={onChange}
+          actions={fileActions}
+          readOnly={readOnly}
+        />
+      ) : null;
   }
 }

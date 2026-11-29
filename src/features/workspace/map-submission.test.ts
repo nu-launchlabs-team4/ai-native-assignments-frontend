@@ -90,6 +90,12 @@ describe("isAnswered", () => {
     expect(isAnswered(code, "def f():\n  return 1")).toBe(true);
   });
 
+  it("needs a file for a file question", () => {
+    const files: WorkspaceQuestion = { id: "q", prompt: [], starterAnswer: "", answerType: AnswerType.FILE };
+    expect(isAnswered(files, "[]")).toBe(false);
+    expect(isAnswered(files, JSON.stringify([{ path: "s/q/a.png", name: "a.png", caption: "" }]))).toBe(true);
+  });
+
   it("needs every link of a link question", () => {
     expect(isAnswered(links, JSON.stringify({ "Deployed app": "https://a.vercel.app" }))).toBe(false);
     expect(

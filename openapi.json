@@ -149,7 +149,8 @@
           "code",
           "text",
           "math",
-          "link"
+          "link",
+          "file"
         ],
         "title": "AnswerType",
         "type": "string"
@@ -370,6 +371,26 @@
           "approach_note"
         ],
         "title": "AttemptFinish",
+        "type": "object"
+      },
+      "Body_upload_answer_file_submissions__submission_id__files_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "file"
+        ],
+        "title": "Body_upload_answer_file_submissions__submission_id__files_post",
         "type": "object"
       },
       "Body_upload_assignment_pdf_assignments__assignment_id__pdf_post": {
@@ -603,6 +624,25 @@
           "ai_declaration"
         ],
         "title": "ExplanationSave",
+        "type": "object"
+      },
+      "FileLinkOut": {
+        "description": "A link that opens a private answer file for a few minutes.",
+        "properties": {
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expires_in"
+        ],
+        "title": "FileLinkOut",
         "type": "object"
       },
       "FinalCheck": {
@@ -1273,6 +1313,35 @@
         ],
         "title": "SubmissionStatus",
         "type": "string"
+      },
+      "UploadedFileOut": {
+        "description": "A file just stored for a file question. Add it to the answer to keep it.",
+        "properties": {
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "name",
+          "content_type",
+          "size"
+        ],
+        "title": "UploadedFileOut",
+        "type": "object"
       },
       "UserOut": {
         "properties": {
@@ -2742,6 +2811,124 @@
           }
         ],
         "summary": "Save Explanation",
+        "tags": [
+          "submissions"
+        ]
+      }
+    },
+    "/submissions/{submission_id}/files": {
+      "post": {
+        "description": "Store a PDF, PNG or JPEG for a file question. Then list it in the saved answer.",
+        "operationId": "upload_answer_file_submissions__submission_id__files_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_answer_file_submissions__submission_id__files_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadedFileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Upload Answer File",
+        "tags": [
+          "submissions"
+        ]
+      }
+    },
+    "/submissions/{submission_id}/files/link": {
+      "get": {
+        "description": "A link to one of the submission's files, for its student or the course's professor.",
+        "operationId": "answer_file_link_submissions__submission_id__files_link_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "maxLength": 300,
+              "title": "Path",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Answer File Link",
         "tags": [
           "submissions"
         ]
