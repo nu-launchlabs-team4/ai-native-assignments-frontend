@@ -1,30 +1,35 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { assignmentSetupRoute } from "@/lib/constants";
+
 import { MOCK_COURSE_ID } from "../mock-draft";
-import { blankDraft } from "../new-draft";
 import type { SetupAssignment } from "../types";
 import { uploadPdf } from "../upload-pdf";
 import { AssignmentSetup } from "./AssignmentSetup";
 import { PdfUpload } from "./PdfUpload";
 import { SetupTopBar } from "./SetupTopBar";
 
-interface Draft {
-  assignment: SetupAssignment;
-  /** Set for a real course: the PDF waits in the browser until the first save. */
-  pdf?: File;
-}
-
-/** Setting up a new assignment: choose the PDF, then review and save the draft. */
+/** Setting up a new assignment: choose the PDF, then review the draft made from it. */
 export function NewAssignment({ courseId }: { courseId: string }) {
-  const [draft, setDraft] = useState<Draft | null>(null);
-  // The sample course runs the demo parse in the browser. A real course starts an empty
-  // draft, because the backend can't read questions from a PDF yet (backend #8).
-  const isSample = courseId === MOCK_COURSE_ID;
+  const router = useRouter();
+  // The sample course's draft stays in the browser; a real one already exists on the backend.
+  const [sampleDraft, setSampleDraft] = useState<SetupAssignment | null>(null);
 
-  if (draft) {
-    return <AssignmentSetup initialAssignment={draft.assignment} pdf={draft.pdf} />;
+  if (sampleDraft) {
+    return <AssignmentSetup initialAssignment={sampleDraft} />;
+  }
+
+  async function upload(file: File) {
+    const draft = await uploadPdf(courseId, file);
+    if (courseId === MOCK_COURSE_ID) {
+      setSampleDraft(draft);
+    } else {
+      // The draft has its own address, so a reload or a bookmark finds it.
+      router.replace(assignmentSetupRoute(draft.id));
+    }
   }
 
   return (
@@ -34,21 +39,10 @@ export function NewAssignment({ courseId }: { courseId: string }) {
         <p className="text-callout text-muted">Set up assignment</p>
         <h1 className="text-large-title">Upload your assignment PDF</h1>
         <p className="text-body text-muted">
-          {isSample
-            ? "We find each question and its answer type. You review and edit everything before students see it."
-            : "Students see your PDF with the assignment. Next, you add the questions and choose the AI settings."}
+          We find each question and its answer type. You review and edit everything before students see it.
         </p>
       </header>
-      {isSample ? (
-        <PdfUpload onUpload={async (file) => setDraft({ assignment: await uploadPdf(courseId, file) })} />
-      ) : (
-        <PdfUpload
-          submitLabel="Continue"
-          pendingLabel="Continuing…"
-          pendingStatus=""
-          onUpload={async (file) => setDraft({ assignment: blankDraft(courseId, file), pdf: file })}
-        />
-      )}
+      <PdfUpload onUpload={upload} />
     </main>
   );
 }

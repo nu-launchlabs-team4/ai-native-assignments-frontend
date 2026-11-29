@@ -24,21 +24,10 @@ export function createMockAssignmentClient(initial: SetupAssignment): Assignment
   }
 
   return {
-    // The sample draft already exists, so these only hand back what the page has.
-    async create(assignment) {
-      await wait();
-      saved = assignment;
-      return saved;
-    },
     // The sample course has no other assignments to build on.
     async listCourseAssignments() {
       await wait();
       return [];
-    },
-    async attachPdf(_assignmentId, file) {
-      await wait();
-      saved = { ...saved, source_pdf: file.name };
-      return saved;
     },
     async save(assignment) {
       await wait();
