@@ -56,3 +56,16 @@ export type TestRunOut = Schemas["TestRunOut"];
 
 /** One test in a run, such as "JsonStringTest.equalStringsAreEqual()". */
 export type CaseResultOut = Schemas["CaseResultOut"];
+
+/** The submissions to one of the professor's assignments, for the review table. */
+export type AssignmentSubmissionsOut = Schemas["AssignmentSubmissionsOut"];
+
+/** One submission for its professor, with the reasoning summary once it's written. */
+export type SubmissionReviewOut = Schemas["SubmissionReviewOut"];
+
+/** Everything a student did on a submission, oldest first. */
+export type SubmissionTrailOut = Schemas["SubmissionTrailOut"];
+
+/** The one-screen reasoning summary: a review priority with reasons, never a score. */
+export type ReasoningSummaryOut = Schemas["ReasoningSummary"];
+

@@ -1,7 +1,10 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
+"use client";
 
-import { buttonClassName } from "@/components/ui/Button";
+import Link from "next/link";
+import { type ReactNode, useState } from "react";
+
+import { Button, buttonClassName } from "@/components/ui/Button";
+import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { CONFIDENCE_MAX, submissionSessionsRoute, submissionTrailRoute } from "@/lib/constants";
 
 import { type ReasoningSummary, SUGGESTION_JUDGMENT_LABELS } from "../types";
@@ -11,6 +14,8 @@ interface ReasoningSummaryViewProps {
   submissionId: string;
   studentName: string;
   summary: ReasoningSummary | null;
+  /** Set once the student has submitted: writes the summary, such as when the model was down. */
+  onWriteSummary?: () => Promise<void>;
 }
 
 // The summary's lists are fixed once generated and may repeat text, so items are keyed by position.
@@ -19,8 +24,7 @@ interface ReasoningSummaryViewProps {
  * The one-screen summary of how a student reasoned. Review priority and its reasons come
  * first so the professor can decide where to focus. It points; the professor decides.
  */
-// TODO(dineshbachchani1234): link each line to its place in the trail once #12 exists (#11).
-export function ReasoningSummaryView({ submissionId, studentName, summary }: ReasoningSummaryViewProps) {
+export function ReasoningSummaryView({ submissionId, studentName, summary, onWriteSummary }: ReasoningSummaryViewProps) {
   const reviewLinks = (
     <div className="flex flex-wrap gap-3">
       <Link
@@ -41,7 +45,11 @@ export function ReasoningSummaryView({ submissionId, studentName, summary }: Rea
   if (!summary) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="text-body text-muted">The summary appears after {studentName} submits the assignment.</p>
+        {onWriteSummary ? (
+          <WriteSummary onWrite={onWriteSummary} />
+        ) : (
+          <p className="text-body text-muted">The summary appears after {studentName} submits the assignment.</p>
+        )}
         {reviewLinks}
       </div>
     );
@@ -121,3 +129,34 @@ function SummaryPart({ term, children }: { term: string; children: ReactNode }) 
     </>
   );
 }
+
+/** A submitted student without a summary yet: it's written in the background, or the model was down. */
+function WriteSummary({ onWrite }: { onWrite: () => Promise<void> }) {
+  const [writing, setWriting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function write() {
+    setWriting(true);
+    setError(null);
+    try {
+      await onWrite();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "The summary couldn't be written. Try again.");
+    } finally {
+      setWriting(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <p className="text-body text-muted">
+        The summary isn&apos;t ready yet. It&apos;s usually written within a minute of submitting.
+      </p>
+      <Button variant="tinted" onClick={write} disabled={writing}>
+        {writing ? "Writing the summary…" : "Write the summary now"}
+      </Button>
+      {error && <ErrorMessage role="alert">{error}</ErrorMessage>}
+    </div>
+  );
+}
+

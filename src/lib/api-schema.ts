@@ -46,6 +46,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assignments/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Assignment From Pdf
+         * @description Read a handout PDF into a new draft with its questions, for the professor to review.
+         */
+        post: operations["create_assignment_from_pdf_assignments_pdf_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assignments/{assignment_id}": {
         parameters: {
             query?: never;
@@ -92,6 +112,26 @@ export interface paths {
         put?: never;
         /** Publish Assignment */
         post: operations["publish_assignment_assignments__assignment_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assignments/{assignment_id}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Submissions
+         * @description Every student's submission to one of the professor's assignments.
+         */
+        get: operations["list_submissions_assignments__assignment_id__submissions_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -431,7 +471,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Save Explanation */
+        /**
+         * Save Explanation
+         * @description Answer the follow-up questions and declare AI use, which submits the work. The
+         *     reasoning summary for the professor is written afterwards, so submitting stays quick.
+         */
         post: operations["save_explanation_submissions__submission_id__explanation_post"];
         delete?: never;
         options?: never;
@@ -471,6 +515,46 @@ export interface paths {
          * @description A link to one of the submission's files, for its student or the course's professor.
          */
         get: operations["answer_file_link_submissions__submission_id__files_link_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/submissions/{submission_id}/interview-questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Interview Questions
+         * @description Step 5's three follow-up questions, written once from the student's own work.
+         */
+        get: operations["interview_questions_submissions__submission_id__interview_questions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/submissions/{submission_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Review
+         * @description One submission for its professor, with the reasoning summary once it's written.
+         */
+        get: operations["get_review_submissions__submission_id__review_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -531,6 +615,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/submissions/{submission_id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write Summary
+         * @description Write the reasoning summary again, such as when the model was down at submission.
+         */
+        post: operations["write_summary_submissions__submission_id__summary_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/submissions/{submission_id}/test-runs": {
         parameters: {
             query?: never;
@@ -555,6 +659,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/submissions/{submission_id}/trail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Trail
+         * @description Everything the student did, oldest first.
+         */
+        get: operations["get_trail_submissions__submission_id__trail_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -564,6 +688,12 @@ export interface components {
          * @enum {string}
          */
         AIPolicy: "prohibited" | "permitted" | "expected";
+        /** AISuggestion */
+        AISuggestion: {
+            judgment: components["schemas"]["SuggestionJudgment"];
+            /** Text */
+            text: string;
+        };
         /** ActivityEventIn */
         ActivityEventIn: {
             detail?: components["schemas"]["PasteDetail"] | null;
@@ -701,6 +831,18 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** AssignmentSubmissionsOut */
+        AssignmentSubmissionsOut: {
+            /**
+             * Assignment Id
+             * Format: uuid
+             */
+            assignment_id: string;
+            /** Assignment Title */
+            assignment_title: string;
+            /** Submissions */
+            submissions: components["schemas"]["SubmissionListItem"][];
+        };
         /**
          * AssignmentUpdate
          * @description PATCH /assignments/{id}: every field, with the questions replacing the old list in order.
@@ -734,12 +876,43 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** AttemptEntry */
+        AttemptEntry: {
+            /** Answers */
+            answers: components["schemas"]["TrailAnswer"][];
+            /** Approach Note */
+            approach_note: string;
+            /** Confidence */
+            confidence: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "attempt";
+        };
         /** AttemptFinish */
         AttemptFinish: {
             /** Approach Note */
             approach_note: string;
             /** Confidence */
             confidence: number;
+        };
+        /** Body_create_assignment_from_pdf_assignments_pdf_post */
+        Body_create_assignment_from_pdf_assignments_pdf_post: {
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** File */
+            file: string;
         };
         /** Body_upload_answer_file_submissions__submission_id__files_post */
         Body_upload_answer_file_submissions__submission_id__files_post: {
@@ -769,6 +942,29 @@ export interface components {
             /** Name */
             name: string;
             outcome: components["schemas"]["CaseOutcome"];
+        };
+        /** ChatEntry */
+        ChatEntry: {
+            /** Content */
+            content: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "chat";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "student" | "assistant";
+            step: components["schemas"]["Step"];
         };
         /**
          * ChatHistoryOut
@@ -822,6 +1018,13 @@ export interface components {
             /** Reply */
             reply: string;
         };
+        /** ConceptSuggestions */
+        ConceptSuggestions: {
+            /** Concept */
+            concept: string;
+            /** Suggestions */
+            suggestions: components["schemas"]["AISuggestion"][];
+        };
         /** CourseCreate */
         CourseCreate: {
             /** Title */
@@ -852,6 +1055,23 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** DeclarationEntry */
+        DeclarationEntry: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "declaration";
+            /** Text */
+            text: string;
+        };
         /**
          * EnrollmentOut
          * @description The course a student joined. It never includes the join code.
@@ -869,6 +1089,29 @@ export interface components {
              * Format: date-time
              */
             joined_at: string;
+        };
+        /** EvaluationEntry */
+        EvaluationEntry: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "evaluation";
+            /**
+             * Reasoning
+             * @default
+             */
+            reasoning: string;
+            /** Test Case */
+            test_case: string;
+            verdict: components["schemas"]["EvaluationVerdict"];
         };
         /** EvaluationSave */
         EvaluationSave: {
@@ -926,6 +1169,33 @@ export interface components {
             /** Question */
             question: string;
         };
+        /** InterviewEntry */
+        InterviewEntry: {
+            /** Answer */
+            answer: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "interview";
+            /** Question */
+            question: string;
+        };
+        /**
+         * InterviewQuestionsOut
+         * @description Step 5's follow-up questions, written from the student's own work.
+         */
+        InterviewQuestionsOut: {
+            /** Questions */
+            questions: string[];
+        };
         /** JoinCourseIn */
         JoinCourseIn: {
             /** Code */
@@ -982,6 +1252,32 @@ export interface components {
             /** Starter Files */
             starter_files: components["schemas"]["StarterFile"][] | null;
         };
+        /**
+         * ReasoningSummary
+         * @description The one-screen summary from the design doc. Never a cheating score: a review priority,
+         *     always with specific reasons.
+         */
+        ReasoningSummary: {
+            /** Ai Declaration */
+            ai_declaration: string;
+            /** Ai Suggestions */
+            ai_suggestions: components["schemas"]["ConceptSuggestions"][];
+            /** Confidence */
+            confidence: number;
+            /** Initial Approach */
+            initial_approach: string;
+            /** Interview Synthesis */
+            interview_synthesis: string;
+            /** Main Misconception */
+            main_misconception: string | null;
+            /** Priority Reasons */
+            priority_reasons: string[];
+            review_priority: components["schemas"]["ReviewPriority"];
+            /** Revision Change */
+            revision_change: string;
+            /** Test Cases */
+            test_cases: string[];
+        };
         /** ResendConfirmationIn */
         ResendConfirmationIn: {
             /** Email */
@@ -993,6 +1289,38 @@ export interface components {
             password: string;
             /** Token Hash */
             token_hash: string;
+        };
+        /**
+         * ReviewPriority
+         * @enum {string}
+         */
+        ReviewPriority: "routine" | "worth_reviewing" | "needs_conversation";
+        /** RevisedAnswer */
+        RevisedAnswer: {
+            /** After */
+            after: string;
+            answer_type: components["schemas"]["AnswerType"];
+            /** Before */
+            before: string;
+            /** Question Number */
+            question_number: number;
+        };
+        /** RevisionEntry */
+        RevisionEntry: {
+            /** Answers */
+            answers: components["schemas"]["RevisedAnswer"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "revision";
         };
         /**
          * Role
@@ -1119,6 +1447,20 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** SubmissionListItem */
+        SubmissionListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            review_priority: components["schemas"]["ReviewPriority"] | null;
+            status: components["schemas"]["SubmissionStatus"];
+            /** Student Name */
+            student_name: string;
+            /** Submitted At */
+            submitted_at: string | null;
+        };
         /** SubmissionOut */
         SubmissionOut: {
             /** Ai Declaration */
@@ -1170,6 +1512,27 @@ export interface components {
              */
             updated_at: string;
         };
+        /** SubmissionReviewOut */
+        SubmissionReviewOut: {
+            /**
+             * Assignment Id
+             * Format: uuid
+             */
+            assignment_id: string;
+            /** Assignment Title */
+            assignment_title: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            status: components["schemas"]["SubmissionStatus"];
+            /** Student Name */
+            student_name: string;
+            /** Submitted At */
+            submitted_at: string | null;
+            summary: components["schemas"]["ReasoningSummary"] | null;
+        };
         /** SubmissionSessionsOut */
         SubmissionSessionsOut: {
             /** Assignment Title */
@@ -1197,6 +1560,26 @@ export interface components {
          * @enum {string}
          */
         SubmissionStatus: "in_progress" | "submitted";
+        /** SubmissionTrailOut */
+        SubmissionTrailOut: {
+            /** Assignment Title */
+            assignment_title: string;
+            /** Entries */
+            entries: (components["schemas"]["AttemptEntry"] | components["schemas"]["ChatEntry"] | components["schemas"]["EvaluationEntry"] | components["schemas"]["RevisionEntry"] | components["schemas"]["InterviewEntry"] | components["schemas"]["DeclarationEntry"])[];
+            /** Student Name */
+            student_name: string;
+            /**
+             * Submission Id
+             * Format: uuid
+             */
+            submission_id: string;
+        };
+        /**
+         * SuggestionJudgment
+         * @description What the student did with one of the AI tutor's suggestions, in the reasoning summary.
+         * @enum {string}
+         */
+        SuggestionJudgment: "accepted" | "changed" | "rejected";
         /** TestRunOut */
         TestRunOut: {
             /**
@@ -1233,6 +1616,14 @@ export interface components {
             submission_id: string;
             /** Tests */
             tests: components["schemas"]["CaseResultOut"][];
+        };
+        /** TrailAnswer */
+        TrailAnswer: {
+            answer_type: components["schemas"]["AnswerType"];
+            /** Content */
+            content: string;
+            /** Question Number */
+            question_number: number;
         };
         /**
          * UploadedFileOut
@@ -1450,6 +1841,39 @@ export interface operations {
             };
         };
     };
+    create_assignment_from_pdf_assignments_pdf_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_create_assignment_from_pdf_assignments_pdf_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_assignment_assignments__assignment_id__get: {
         parameters: {
             query?: never;
@@ -1569,6 +1993,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssignmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_submissions_assignments__assignment_id__submissions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentSubmissionsOut"];
                 };
             };
             /** @description Validation Error */
@@ -2290,6 +2745,68 @@ export interface operations {
             };
         };
     };
+    interview_questions_submissions__submission_id__interview_questions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewQuestionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_review_submissions__submission_id__review_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     finish_revision_submissions__submission_id__revision_post: {
         parameters: {
             query?: never;
@@ -2418,6 +2935,37 @@ export interface operations {
             };
         };
     };
+    write_summary_submissions__submission_id__summary_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_test_runs_submissions__submission_id__test_runs_get: {
         parameters: {
             query?: never;
@@ -2471,6 +3019,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TestRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trail_submissions__submission_id__trail_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionTrailOut"];
                 };
             };
             /** @description Validation Error */
