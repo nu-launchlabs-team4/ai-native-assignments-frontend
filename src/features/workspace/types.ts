@@ -1,5 +1,7 @@
 import type { AnswerType, Step } from "@/lib/constants";
 
+import type { StarterFile } from "./project";
+
 interface QuestionBase {
   id: string;
   /** The question text, as paragraphs. */
@@ -50,7 +52,23 @@ export interface GraphQuestion extends QuestionBase {
   answerType: typeof AnswerType.GRAPH;
 }
 
-export type WorkspaceQuestion = CodeQuestion | TextQuestion | MathQuestion | LinkQuestion | FileQuestion | GraphQuestion;
+/** Code project answers are their files: {"jsontree/JsonNode.java": "…"}. */
+export interface CodeProjectQuestion extends QuestionBase {
+  answerType: typeof AnswerType.CODE_PROJECT;
+  /** The main Monaco language, for files whose extension doesn't say. */
+  language: string;
+  /** The files the project starts with. Read-only ones can't be edited, renamed or deleted. */
+  starterFiles: readonly StarterFile[];
+}
+
+export type WorkspaceQuestion =
+  | CodeQuestion
+  | TextQuestion
+  | MathQuestion
+  | LinkQuestion
+  | FileQuestion
+  | GraphQuestion
+  | CodeProjectQuestion;
 
 /** What a file answer needs from the workspace: storing a file, and a link to open one. */
 export interface AnswerFileActions {

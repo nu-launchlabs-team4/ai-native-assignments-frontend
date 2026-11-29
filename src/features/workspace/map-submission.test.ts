@@ -102,6 +102,19 @@ describe("isAnswered", () => {
     expect(isAnswered(graph, JSON.stringify({ nodes: [{ id: "a", label: "T1" }], edges: [] }))).toBe(true);
   });
 
+  it("needs a change to a code project's starter files", () => {
+    const project: WorkspaceQuestion = {
+      id: "q",
+      prompt: [],
+      starterAnswer: "",
+      answerType: AnswerType.CODE_PROJECT,
+      language: "java",
+      starterFiles: [{ path: "A.java", content: "class A {}", readOnly: false }],
+    };
+    expect(isAnswered(project, JSON.stringify({ "A.java": "class A {}" }))).toBe(false);
+    expect(isAnswered(project, JSON.stringify({ "A.java": "class A { int x; }" }))).toBe(true);
+  });
+
   it("needs every link of a link question", () => {
     expect(isAnswered(links, JSON.stringify({ "Deployed app": "https://a.vercel.app" }))).toBe(false);
     expect(

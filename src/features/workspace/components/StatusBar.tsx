@@ -17,7 +17,7 @@ function capitalize(text: string): string {
 export function StatusBar({ question, questionNumber, questionCount, currentStep }: StatusBarProps) {
   const stepNumber = STEP_ORDER.indexOf(currentStep) + 1;
   const answerKind =
-    question.answerType === AnswerType.CODE
+    question.answerType === AnswerType.CODE || question.answerType === AnswerType.CODE_PROJECT
       ? capitalize(question.language)
       : ANSWER_TYPE_LABELS[question.answerType];
 

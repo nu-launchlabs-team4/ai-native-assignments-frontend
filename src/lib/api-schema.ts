@@ -594,7 +594,7 @@ export interface components {
          * @description How a question is answered. The frontend mirrors this in lib/constants.ts.
          * @enum {string}
          */
-        AnswerType: "code" | "text" | "math" | "link" | "file" | "graph";
+        AnswerType: "code" | "text" | "math" | "link" | "file" | "graph" | "code_project";
         /**
          * AnswersSave
          * @description A draft save. Only the questions sent are changed, so autosave can send just one.
@@ -900,6 +900,8 @@ export interface components {
             rubric?: components["schemas"]["RubricCriterion"][] | null;
             /** Starter Code */
             starter_code?: string | null;
+            /** Starter Files */
+            starter_files?: components["schemas"]["StarterFile"][] | null;
         };
         /** QuestionOut */
         QuestionOut: {
@@ -921,6 +923,8 @@ export interface components {
             rubric: components["schemas"]["RubricCriterionOut"][] | null;
             /** Starter Code */
             starter_code: string | null;
+            /** Starter Files */
+            starter_files: components["schemas"]["StarterFile"][] | null;
         };
         /** ResendConfirmationIn */
         ResendConfirmationIn: {
@@ -975,6 +979,24 @@ export interface components {
             /** Confirm Email */
             confirm_email: boolean;
             user: components["schemas"]["UserOut"] | null;
+        };
+        /**
+         * StarterFile
+         * @description A file a code project starts with, such as an interface the assignment provides.
+         */
+        StarterFile: {
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /** Path */
+            path: string;
+            /**
+             * Read Only
+             * @default false
+             */
+            read_only: boolean;
         };
         /**
          * Step

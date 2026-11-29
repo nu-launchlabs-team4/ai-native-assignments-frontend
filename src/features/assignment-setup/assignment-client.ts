@@ -26,12 +26,15 @@ export function toUpdateBody(assignment: SetupAssignment) {
     help_level: assignment.help_level,
     final_check: assignment.final_check,
     rubric_points_visible: assignment.rubric_points_visible,
-    questions: assignment.questions.map(({ prompt, answer_type, language, starter_code, link_labels, rubric }) => ({
+    questions: assignment.questions.map(({ prompt, answer_type, language, starter_code, link_labels, starter_files, rubric }) => ({
       prompt,
       answer_type,
       language,
       starter_code,
       link_labels: link_labels?.map((label) => label.trim()) ?? null,
+      starter_files:
+        starter_files?.map((file) => ({ path: file.path.trim(), content: file.content ?? "", read_only: file.read_only ?? false })) ??
+        null,
       // An empty rubric is no rubric.
       rubric:
         rubric && rubric.length > 0

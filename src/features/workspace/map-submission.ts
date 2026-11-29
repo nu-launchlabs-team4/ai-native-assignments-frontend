@@ -3,6 +3,7 @@ import { AnswerType, Step } from "@/lib/constants";
 
 import { parseFiles } from "./files";
 import { parseGraph } from "./graph";
+import { projectChanged, type StarterFile, starterProject } from "./project";
 import { allLinksGiven } from "./links";
 import type { Answers, WorkspaceAssignment, WorkspaceQuestion } from "./types";
 
@@ -29,11 +30,27 @@ export function fileNameFor(language: string): string {
   return `solution.${FILE_EXTENSIONS[language] ?? "txt"}`;
 }
 
+/** A code project question's starter files, in the workspace's shape. */
+function starterFilesOf(question: QuestionOut): StarterFile[] {
+  return (question.starter_files ?? []).map((file) => ({
+    path: file.path,
+    content: file.content ?? "",
+    readOnly: file.read_only ?? false,
+  }));
+}
+
+/** What a question's answer starts as: its starter code, or a project's starter files. */
+function starterAnswerOf(question: QuestionOut): string {
+  return question.answer_type === AnswerType.CODE_PROJECT
+    ? starterProject(starterFilesOf(question))
+    : (question.starter_code ?? "");
+}
+
 function toWorkspaceQuestion(question: QuestionOut): WorkspaceQuestion {
   const base = {
     id: question.id,
     prompt: toParagraphs(question.prompt),
-    starterAnswer: question.starter_code ?? "",
+    starterAnswer: starterAnswerOf(question),
     rubric: question.rubric ?? [],
   };
   if (question.answer_type === AnswerType.CODE) {
@@ -42,6 +59,14 @@ function toWorkspaceQuestion(question: QuestionOut): WorkspaceQuestion {
   }
   if (question.answer_type === AnswerType.LINK) {
     return { ...base, answerType: AnswerType.LINK, linkLabels: question.link_labels ?? [] };
+  }
+  if (question.answer_type === AnswerType.CODE_PROJECT) {
+    return {
+      ...base,
+      answerType: AnswerType.CODE_PROJECT,
+      language: question.language ?? "plaintext",
+      starterFiles: starterFilesOf(question),
+    };
   }
   return { ...base, answerType: question.answer_type };
 }
@@ -70,7 +95,7 @@ function answersFrom(submission: SubmissionOut, saved: AnswerMap): Answers {
   return Object.fromEntries(
     submission.assignment.questions.map((question) => [
       question.id,
-      saved[question.id] ?? question.starter_code ?? "",
+      saved[question.id] ?? starterAnswerOf(question),
     ]),
   );
 }
@@ -110,6 +135,9 @@ export function isAnswered(question: WorkspaceQuestion, answer: string | undefin
   }
   if (question.answerType === AnswerType.GRAPH) {
     return parseGraph(answer ?? "").nodes.length > 0;
+  }
+  if (question.answerType === AnswerType.CODE_PROJECT) {
+    return projectChanged(answer ?? "", question.starterFiles);
   }
   return hasText(answer) && (answer ?? "").trim() !== question.starterAnswer.trim();
 }

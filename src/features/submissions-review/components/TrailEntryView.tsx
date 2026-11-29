@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { GraphDrawing } from "@/features/workspace/components/GraphDrawing";
 import { parseFiles } from "@/features/workspace/files";
 import { parseGraph } from "@/features/workspace/graph";
+import { parseProject } from "@/features/workspace/project";
 import { parseLinks } from "@/features/workspace/links";
 import { AnswerType, ChatRole, CONFIDENCE_MAX, EVALUATION_VERDICT_LABELS, Step, STEP_LABELS } from "@/lib/constants";
 
@@ -97,6 +98,8 @@ function Answer({ answer }: { answer: TrailAnswer }) {
         <TrailFiles content={answer.content} />
       ) : answer.answer_type === AnswerType.GRAPH ? (
         <GraphDrawing graph={parseGraph(answer.content)} />
+      ) : answer.answer_type === AnswerType.CODE_PROJECT ? (
+        <TrailProject content={answer.content} />
       ) : answer.answer_type === AnswerType.TEXT ? (
         <p className="whitespace-pre-wrap">{answer.content}</p>
       ) : (
@@ -149,5 +152,21 @@ function TrailFiles({ content }: { content: string }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** A code project for the professor: each file under its path. */
+function TrailProject({ content }: { content: string }) {
+  const files = Object.entries(parseProject(content)).sort(([a], [b]) => a.localeCompare(b));
+  if (files.length === 0) return <p className="text-muted">No files.</p>;
+  return (
+    <div className="flex flex-col gap-2">
+      {files.map(([path, code]) => (
+        <section key={path} aria-label={path}>
+          <p className="font-mono text-footnote font-medium">{path}</p>
+          <pre className="overflow-x-auto rounded-lg border border-line bg-surface-muted p-3 font-mono text-footnote">{code}</pre>
+        </section>
+      ))}
+    </div>
   );
 }

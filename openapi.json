@@ -151,7 +151,8 @@
           "math",
           "link",
           "file",
-          "graph"
+          "graph",
+          "code_project"
         ],
         "title": "AnswerType",
         "type": "string"
@@ -161,7 +162,7 @@
         "properties": {
           "answers": {
             "additionalProperties": {
-              "maxLength": 50000,
+              "maxLength": 200000,
               "type": "string"
             },
             "maxProperties": 100,
@@ -849,6 +850,21 @@
               }
             ],
             "title": "Starter Code"
+          },
+          "starter_files": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StarterFile"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starter Files"
           }
         },
         "required": [
@@ -925,6 +941,20 @@
               }
             ],
             "title": "Starter Code"
+          },
+          "starter_files": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StarterFile"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starter Files"
           }
         },
         "required": [
@@ -935,6 +965,7 @@
           "language",
           "starter_code",
           "link_labels",
+          "starter_files",
           "rubric"
         ],
         "title": "QuestionOut",
@@ -1090,6 +1121,34 @@
           "confirm_email"
         ],
         "title": "SignupOut",
+        "type": "object"
+      },
+      "StarterFile": {
+        "description": "A file a code project starts with, such as an interface the assignment provides.",
+        "properties": {
+          "content": {
+            "default": "",
+            "maxLength": 50000,
+            "title": "Content",
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_\\-]+(?:\\.[A-Za-z0-9_\\-]+)*(?:/[A-Za-z0-9_\\-]+(?:\\.[A-Za-z0-9_\\-]+)*)*$",
+            "title": "Path",
+            "type": "string"
+          },
+          "read_only": {
+            "default": false,
+            "title": "Read Only",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "StarterFile",
         "type": "object"
       },
       "Step": {

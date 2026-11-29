@@ -5,6 +5,7 @@ import { ANSWER_TYPE_LABELS, AnswerType } from "@/lib/constants";
 
 import { parseFiles } from "../files";
 import { parseGraph } from "../graph";
+import { parseProject } from "../project";
 import { parseLinks } from "../links";
 import type { AnswerFileActions, WorkspaceQuestion } from "../types";
 import { AnswerEditor } from "./AnswerEditor";
@@ -51,6 +52,10 @@ function headerMeta(question: WorkspaceQuestion, answer: string): string {
     case AnswerType.GRAPH: {
       const { nodes, edges } = parseGraph(answer);
       return `${nodes.length} ${nodes.length === 1 ? "node" : "nodes"}, ${edges.length} ${edges.length === 1 ? "arrow" : "arrows"}`;
+    }
+    case AnswerType.CODE_PROJECT: {
+      const count = Object.keys(parseProject(answer)).length;
+      return `${count} ${count === 1 ? "file" : "files"}`;
     }
   }
 }

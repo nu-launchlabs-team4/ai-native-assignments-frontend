@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import { AnswerType, DEFAULT_CODE_LANGUAGE, DEFAULT_LINK_LABELS } from "@/lib/constants";
 
-import { draftProblem, isPromptMissing, linkLabelsProblem, newQuestion, rubricProblem, withAnswerType } from "./questions";
+import {
+  draftProblem,
+  isPromptMissing,
+  linkLabelsProblem,
+  newQuestion,
+  rubricProblem,
+  starterFilesProblem,
+  withAnswerType,
+} from "./questions";
 import type { SetupQuestion } from "./types";
 
 const TEXT_QUESTION: SetupQuestion = {
@@ -13,6 +21,7 @@ const TEXT_QUESTION: SetupQuestion = {
   language: null,
   starter_code: null,
   link_labels: null,
+  starter_files: null,
   rubric: null,
 };
 
@@ -108,5 +117,22 @@ describe("rubricProblem", () => {
     expect(draftProblem({ title: "HW 10", questions: [graded("", 1)] })).toBe(
       "Give every rubric criterion a title and whole points from 0 to 1000.",
     );
+  });
+});
+
+describe("code project questions", () => {
+  const project = withAnswerType(TEXT_QUESTION, AnswerType.CODE_PROJECT);
+
+  it("get a language and an empty set of starter files, which other types drop", () => {
+    expect(project.language).toBe(DEFAULT_CODE_LANGUAGE);
+    expect(project.starter_files).toEqual([]);
+    expect(withAnswerType(project, AnswerType.TEXT).starter_files).toBeNull();
+  });
+
+  it("need safe, different starter paths", () => {
+    const file = (path: string) => ({ path, content: "", read_only: false });
+    expect(starterFilesProblem({ ...project, starter_files: [file("jsontree/JsonNode.java")] })).toBeNull();
+    expect(starterFilesProblem({ ...project, starter_files: [file("../x.java")] })).toContain("letters, digits");
+    expect(starterFilesProblem({ ...project, starter_files: [file("A.java"), file("A.java")] })).toBe("There's already a file called A.java.");
   });
 });

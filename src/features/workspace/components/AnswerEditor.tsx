@@ -2,6 +2,7 @@ import { AnswerType } from "@/lib/constants";
 
 import type { AnswerFileActions, WorkspaceQuestion } from "../types";
 import { CodeEditor } from "./CodeEditor";
+import { CodeProjectAnswer } from "./CodeProjectAnswer";
 import { FileAnswer } from "./FileAnswer";
 import { GraphAnswer } from "./GraphAnswer";
 import { LinkAnswer } from "./LinkAnswer";
@@ -59,5 +60,16 @@ export function AnswerEditor({ question, value, ariaLabel, onChange, readOnly = 
       ) : null;
     case AnswerType.GRAPH:
       return <GraphAnswer value={value} ariaLabel={ariaLabel} onChange={onChange} readOnly={readOnly} />;
+    case AnswerType.CODE_PROJECT:
+      return (
+        <CodeProjectAnswer
+          value={value}
+          ariaLabel={ariaLabel}
+          onChange={onChange}
+          language={question.language}
+          starterFiles={question.starterFiles}
+          readOnly={readOnly}
+        />
+      );
   }
 }
