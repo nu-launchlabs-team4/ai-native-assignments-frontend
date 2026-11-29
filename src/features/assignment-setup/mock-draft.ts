@@ -17,6 +17,7 @@ export const MOCK_DRAFT: SetupAssignment = {
   help_level: HelpLevel.HINTS,
   final_check: FinalCheck.AI_INTERVIEW,
   rubric_points_visible: false,
+  test_runs_enabled: false,
   previous_assignment_id: null,
   published_at: null,
   created_at: "2026-11-22T00:00:00Z",

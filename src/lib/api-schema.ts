@@ -531,6 +531,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/submissions/{submission_id}/test-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Test Runs
+         * @description The submission's test runs, newest first, for its student or the course's professor.
+         */
+        get: operations["list_test_runs_submissions__submission_id__test_runs_get"];
+        put?: never;
+        /**
+         * Run Tests
+         * @description Run a saved code project's tests in a sandbox. Save the answer first.
+         */
+        post: operations["run_tests_submissions__submission_id__test_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -583,7 +607,7 @@ export interface components {
          * @description What a work session records. Signals that give the professor context, never flags.
          * @enum {string}
          */
-        ActivityEventType: "paste" | "tab_leave" | "tab_return" | "snapshot";
+        ActivityEventType: "paste" | "tab_leave" | "tab_return" | "snapshot" | "test_run";
         /** ActivityEventsIn */
         ActivityEventsIn: {
             /** Events */
@@ -632,6 +656,11 @@ export interface components {
              * @default false
              */
             rubric_points_visible: boolean;
+            /**
+             * Test Runs Enabled
+             * @default false
+             */
+            test_runs_enabled: boolean;
             /** Title */
             title: string;
         };
@@ -667,6 +696,8 @@ export interface components {
             rubric_points_visible: boolean;
             /** Source Pdf */
             source_pdf: string | null;
+            /** Test Runs Enabled */
+            test_runs_enabled: boolean;
             /** Title */
             title: string;
         };
@@ -695,6 +726,11 @@ export interface components {
              * @default false
              */
             rubric_points_visible: boolean;
+            /**
+             * Test Runs Enabled
+             * @default false
+             */
+            test_runs_enabled: boolean;
             /** Title */
             title: string;
         };
@@ -719,6 +755,20 @@ export interface components {
         Body_upload_assignment_pdf_assignments__assignment_id__pdf_post: {
             /** File */
             file: string;
+        };
+        /**
+         * CaseOutcome
+         * @description One test's result in a run.
+         * @enum {string}
+         */
+        CaseOutcome: "passed" | "failed" | "skipped";
+        /** CaseResultOut */
+        CaseResultOut: {
+            /** Message */
+            message: string | null;
+            /** Name */
+            name: string;
+            outcome: components["schemas"]["CaseOutcome"];
         };
         /**
          * ChatHistoryOut
@@ -973,6 +1023,23 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * RunStatus
+         * @description How a run of the student's tests ended.
+         * @enum {string}
+         */
+        RunStatus: "passed" | "failed" | "no_tests" | "error" | "timed_out";
+        /**
+         * RunTestsIn
+         * @description POST /submissions/{id}/test-runs: the code project question whose tests to run.
+         */
+        RunTestsIn: {
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+        };
         /** SignupIn */
         SignupIn: {
             /** Email */
@@ -1130,6 +1197,43 @@ export interface components {
          * @enum {string}
          */
         SubmissionStatus: "in_progress" | "submitted";
+        /** TestRunOut */
+        TestRunOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Failed */
+            failed: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Output */
+            output: string;
+            /** Passed */
+            passed: number;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Skipped */
+            skipped: number;
+            status: components["schemas"]["RunStatus"];
+            step: components["schemas"]["Step"];
+            /**
+             * Submission Id
+             * Format: uuid
+             */
+            submission_id: string;
+            /** Tests */
+            tests: components["schemas"]["CaseResultOut"][];
+        };
         /**
          * UploadedFileOut
          * @description A file just stored for a file question. Add it to the answer to keep it.
@@ -2301,6 +2405,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_test_runs_submissions__submission_id__test_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestRunOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_tests_submissions__submission_id__test_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunTestsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestRunOut"];
                 };
             };
             /** @description Validation Error */

@@ -72,6 +72,27 @@ export const MAX_PROJECT_FILES = 50;
 export const MAX_PROJECT_PATH_CHARS = 200;
 /** The backend's PROJECT_PATH_PATTERN: names of letters, digits, - and _ joined by single dots, / between folders. */
 export const PROJECT_PATH_PATTERN = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*(?:\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)*$/;
+/** The code project languages whose tests can run in the sandbox (backend TEST_RUN_LANGUAGES). */
+export const TEST_RUN_LANGUAGES: readonly string[] = ["java", "python"];
+
+/** How a run of the student's tests ended (backend RunStatus). */
+export const RunStatus = {
+  PASSED: "passed",
+  FAILED: "failed",
+  NO_TESTS: "no_tests",
+  ERROR: "error",
+  TIMED_OUT: "timed_out",
+} as const;
+export type RunStatus = typeof RunStatus[keyof typeof RunStatus];
+
+/** One test's result in a run (backend CaseOutcome). */
+export const CaseOutcome = {
+  PASSED: "passed",
+  FAILED: "failed",
+  SKIPPED: "skipped",
+} as const;
+export type CaseOutcome = typeof CaseOutcome[keyof typeof CaseOutcome];
+
 /** The backend's limits for a question's rubric (MAX_RUBRIC_*). */
 export const MAX_RUBRIC_CRITERIA = 20;
 export const MAX_RUBRIC_TITLE_CHARS = 120;

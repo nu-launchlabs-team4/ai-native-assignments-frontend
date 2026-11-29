@@ -7,7 +7,7 @@ import { parseFiles } from "../files";
 import { parseGraph } from "../graph";
 import { parseProject } from "../project";
 import { parseLinks } from "../links";
-import type { AnswerFileActions, WorkspaceQuestion } from "../types";
+import type { AnswerFileActions, AnswerTestActions, WorkspaceQuestion } from "../types";
 import { AnswerEditor } from "./AnswerEditor";
 import { RubricList } from "./RubricList";
 
@@ -23,6 +23,8 @@ interface AnswerPanelProps {
   onPaste?: (characters: number) => void;
   /** Storing and opening files, for file questions. */
   fileActions?: AnswerFileActions;
+  /** Running a code project's tests, where the assignment allows it. */
+  testActions?: AnswerTestActions;
 }
 
 function countWords(text: string): number {
@@ -70,6 +72,7 @@ export function AnswerPanel({
   toolbar,
   onPaste,
   fileActions,
+  testActions,
 }: AnswerPanelProps) {
   function handlePaste(event: ClipboardEvent<HTMLDivElement>) {
     if (!readOnly) onPaste?.(event.clipboardData.getData("text/plain").length);
@@ -102,6 +105,7 @@ export function AnswerPanel({
           onChange={onAnswerChange}
           readOnly={readOnly}
           fileActions={fileActions}
+          testActions={testActions}
         />
       </div>
     </Panel>

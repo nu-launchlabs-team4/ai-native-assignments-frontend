@@ -109,4 +109,14 @@ describe("mockSubmissionClient", () => {
       message: "This submission is already submitted",
     });
   });
+
+  it("refuses to run tests, like the backend for an assignment without them", async () => {
+    const submission = await client.start(MOCK_ASSIGNMENT_ID);
+
+    await expect(client.runTests(submission.id, "q1")).rejects.toMatchObject({
+      status: 409,
+      message: "Running tests is off for this assignment",
+    });
+    expect(await client.listTestRuns(submission.id)).toEqual([]);
+  });
 });

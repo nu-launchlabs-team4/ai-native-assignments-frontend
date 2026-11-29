@@ -110,6 +110,7 @@ describe("isAnswered", () => {
       answerType: AnswerType.CODE_PROJECT,
       language: "java",
       starterFiles: [{ path: "A.java", content: "class A {}", readOnly: false }],
+      canRunTests: false,
     };
     expect(isAnswered(project, JSON.stringify({ "A.java": "class A {}" }))).toBe(false);
     expect(isAnswered(project, JSON.stringify({ "A.java": "class A { int x; }" }))).toBe(true);
@@ -136,6 +137,30 @@ describe("toWorkspaceAssignment with a link question", () => {
     const assignment = toWorkspaceAssignment({ ...submission, assignment: { ...submission.assignment, questions: [linkQuestion] } });
 
     expect(assignment.questions[0]).toMatchObject({ answerType: AnswerType.LINK, linkLabels: ["Deployed app"] });
+  });
+});
+
+describe("toWorkspaceAssignment with a code project", () => {
+  function projectAssignment(language: string, testRunsEnabled: boolean) {
+    const submission = buildSubmission();
+    const project = {
+      ...submission.assignment.questions[0],
+      answer_type: AnswerType.CODE_PROJECT,
+      language,
+      starter_code: null,
+      starter_files: [],
+    };
+    return toWorkspaceAssignment({
+      ...submission,
+      assignment: { ...submission.assignment, test_runs_enabled: testRunsEnabled, questions: [project] },
+    });
+  }
+
+  it("runs tests only for Java and Python projects, and only when the professor allows it", () => {
+    expect(projectAssignment("java", true).questions[0]).toMatchObject({ canRunTests: true });
+    expect(projectAssignment("python", true).questions[0]).toMatchObject({ canRunTests: true });
+    expect(projectAssignment("javascript", true).questions[0]).toMatchObject({ canRunTests: false });
+    expect(projectAssignment("java", false).questions[0]).toMatchObject({ canRunTests: false });
   });
 });
 

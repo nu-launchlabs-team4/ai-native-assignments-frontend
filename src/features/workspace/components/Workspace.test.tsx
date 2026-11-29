@@ -55,6 +55,8 @@ function fakeClient(): SubmissionClient {
     getChatHistory: vi.fn().mockResolvedValue([]),
     uploadAnswerFile: vi.fn(),
     getFileLink: vi.fn(),
+    runTests: vi.fn(),
+    listTestRuns: vi.fn().mockResolvedValue([]),
     getInterviewQuestions: vi.fn().mockResolvedValue(QUESTIONS),
     saveExplanation: vi.fn(),
   };
@@ -286,5 +288,45 @@ describe("Workspace", () => {
     expect(note.textContent).toContain("your submitted answers are filled in");
     fireEvent.click(within(note).getByRole("button", { name: "Got it" }));
     expect(screen.queryByRole("complementary", { name: /Picking up/ })).toBeNull();
+  });
+
+  it("saves a code project, then runs its tests and shows the results", async () => {
+    const project = {
+      ...submission.assignment.questions[0],
+      answer_type: "code_project" as const,
+      language: "java",
+      starter_code: null,
+      starter_files: [{ path: "jsontree/JsonString.java", content: "class JsonString {}", read_only: false }],
+    };
+    const projectSubmission = buildSubmission({
+      assignment: { ...submission.assignment, test_runs_enabled: true, questions: [project] },
+      attempt_answers: {},
+    });
+    const client = fakeClient();
+    vi.mocked(client.runTests).mockResolvedValue({
+      id: "run-1",
+      submission_id: projectSubmission.id,
+      question_id: project.id,
+      step: Step.ATTEMPT,
+      status: "passed",
+      passed: 2,
+      failed: 0,
+      skipped: 0,
+      tests: [],
+      output: "",
+      duration_ms: 3000,
+      created_at: "2026-11-28T10:00:00Z",
+    });
+    render(<Workspace client={client} activityClient={fakeActivityClient()} initialSubmission={projectSubmission} />);
+    fireEvent.change(screen.getByLabelText("jsontree/JsonString.java, Your answer to question 1"), {
+      target: { value: "class JsonString { int x; }" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Run tests" }));
+
+    expect(await screen.findByText("All 2 tests passed in 3.0 s")).toBeDefined();
+    expect(client.runTests).toHaveBeenCalledWith(projectSubmission.id, project.id);
+    const saved = vi.mocked(client.saveAttemptAnswers).mock.invocationCallOrder[0];
+    expect(saved).toBeLessThan(vi.mocked(client.runTests).mock.invocationCallOrder[0]);
   });
 });

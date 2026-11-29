@@ -24,6 +24,7 @@ describe("toUpdateBody", () => {
       "help_level",
       "final_check",
       "rubric_points_visible",
+      "test_runs_enabled",
       "previous_assignment_id",
       "questions",
     ]);

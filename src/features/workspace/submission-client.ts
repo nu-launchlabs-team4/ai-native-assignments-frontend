@@ -1,7 +1,14 @@
 import { loadChatHistory } from "@/features/chat/api";
 import type { ChatMessage } from "@/features/chat/types";
 import { apiFetch } from "@/lib/api";
-import type { AnswerMap, FileLinkOut, InterviewAnswer, SubmissionOut, UploadedFileOut } from "@/lib/api-types";
+import type {
+  AnswerMap,
+  FileLinkOut,
+  InterviewAnswer,
+  SubmissionOut,
+  TestRunOut,
+  UploadedFileOut,
+} from "@/lib/api-types";
 import { API_PATHS, type EvaluationVerdict } from "@/lib/constants";
 
 import { MOCK_ASSIGNMENT_ID } from "./mock-assignment";
@@ -45,6 +52,10 @@ export interface SubmissionClient {
   uploadAnswerFile(submissionId: string, questionId: string, file: File): Promise<UploadedFileOut>;
   /** A link that opens one of the submission's files for a few minutes. */
   getFileLink(submissionId: string, path: string): Promise<string>;
+  /** Run a saved code project's tests in the sandbox. Save the answer first. */
+  runTests(submissionId: string, questionId: string): Promise<TestRunOut>;
+  /** The submission's test runs, newest first. */
+  listTestRuns(submissionId: string): Promise<TestRunOut[]>;
   /** Step 5's follow-up questions, generated from the student's own work. */
   getInterviewQuestions(submissionId: string): Promise<string[]>;
   /** Answer the follow-up questions and declare AI use. This submits the submission for good. */
@@ -90,6 +101,12 @@ export const apiSubmissionClient: SubmissionClient = {
   },
   getFileLink: async (submissionId, path) =>
     (await apiFetch<FileLinkOut>(`${submissionPath(submissionId, "files", "link")}?path=${encodeURIComponent(path)}`)).url,
+  runTests: (submissionId, questionId) =>
+    apiFetch<TestRunOut>(submissionPath(submissionId, "test-runs"), {
+      method: "POST",
+      body: { question_id: questionId },
+    }),
+  listTestRuns: (submissionId) => apiFetch<TestRunOut[]>(submissionPath(submissionId, "test-runs")),
   // TODO(akashshetty1997): confirm this path and shape with backend #11 (interview questions).
   getInterviewQuestions: async (submissionId) =>
     (await apiFetch<{ questions: string[] }>(submissionPath(submissionId, "interview-questions"))).questions,

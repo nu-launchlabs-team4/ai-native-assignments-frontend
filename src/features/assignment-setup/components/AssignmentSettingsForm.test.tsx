@@ -11,6 +11,7 @@ const SETTINGS: AssignmentSettings = {
   help_level: HelpLevel.HINTS,
   final_check: FinalCheck.AI_INTERVIEW,
   rubric_points_visible: false,
+  test_runs_enabled: false,
 };
 
 describe("AssignmentSettingsForm", () => {
@@ -42,5 +43,15 @@ describe("AssignmentSettingsForm", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Shown to students" }));
 
     expect(onChange).toHaveBeenCalledWith({ ...SETTINGS, rubric_points_visible: true });
+  });
+
+  it("lets students run tests only when the professor turns it on", () => {
+    const onChange = vi.fn();
+    render(<AssignmentSettingsForm settings={SETTINGS} onChange={onChange} />);
+
+    expect(screen.getByText("Students can't run tests from the workspace.")).toBeDefined();
+    fireEvent.click(screen.getByRole("radio", { name: "Students can run tests" }));
+
+    expect(onChange).toHaveBeenCalledWith({ ...SETTINGS, test_runs_enabled: true });
   });
 });

@@ -13,6 +13,7 @@ const ASSIGNMENT_NOT_FOUND = "Assignment not found";
 const UNANSWERED = "Answer every question before moving on";
 const UNKNOWN_QUESTION = "An answer is for a question that isn't in this assignment";
 const ALREADY_SUBMITTED = "This submission is already submitted";
+const TESTS_OFF = "Running tests is off for this assignment";
 
 // Stand-ins for backend #11's generated questions, written for the demo assignment.
 const SAMPLE_INTERVIEW_QUESTIONS = [
@@ -180,6 +181,21 @@ export const mockSubmissionClient: SubmissionClient = {
     const url = sampleFiles.get(path);
     if (!url) throw new ApiError("File not found", 404, "not_found", null);
     return url;
+  },
+
+  // The sample assignment has no code project, so like the backend it refuses to run tests.
+  async runTests(submissionId) {
+    await delay();
+    const submission = getOwned(submissionId);
+    if (submission.status === SubmissionStatus.SUBMITTED) {
+      throw new ApiError(ALREADY_SUBMITTED, 409, "conflict", null);
+    }
+    throw new ApiError(TESTS_OFF, 409, "conflict", null);
+  },
+
+  async listTestRuns(submissionId) {
+    getOwned(submissionId);
+    return [];
   },
 
   async getInterviewQuestions(submissionId) {

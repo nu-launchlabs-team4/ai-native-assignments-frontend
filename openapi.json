@@ -120,7 +120,8 @@
           "paste",
           "tab_leave",
           "tab_return",
-          "snapshot"
+          "snapshot",
+          "test_run"
         ],
         "title": "ActivityEventType",
         "type": "string"
@@ -230,6 +231,11 @@
             "title": "Rubric Points Visible",
             "type": "boolean"
           },
+          "test_runs_enabled": {
+            "default": false,
+            "title": "Test Runs Enabled",
+            "type": "boolean"
+          },
           "title": {
             "maxLength": 200,
             "minLength": 1,
@@ -321,6 +327,10 @@
             ],
             "title": "Source Pdf"
           },
+          "test_runs_enabled": {
+            "title": "Test Runs Enabled",
+            "type": "boolean"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -336,6 +346,7 @@
           "help_level",
           "final_check",
           "rubric_points_visible",
+          "test_runs_enabled",
           "previous_assignment_id",
           "published_at",
           "created_at",
@@ -389,6 +400,11 @@
           "rubric_points_visible": {
             "default": false,
             "title": "Rubric Points Visible",
+            "type": "boolean"
+          },
+          "test_runs_enabled": {
+            "default": false,
+            "title": "Test Runs Enabled",
             "type": "boolean"
           },
           "title": {
@@ -459,6 +475,45 @@
           "file"
         ],
         "title": "Body_upload_assignment_pdf_assignments__assignment_id__pdf_post",
+        "type": "object"
+      },
+      "CaseOutcome": {
+        "description": "One test's result in a run.",
+        "enum": [
+          "passed",
+          "failed",
+          "skipped"
+        ],
+        "title": "CaseOutcome",
+        "type": "string"
+      },
+      "CaseResultOut": {
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/CaseOutcome"
+          }
+        },
+        "required": [
+          "name",
+          "outcome",
+          "message"
+        ],
+        "title": "CaseResultOut",
         "type": "object"
       },
       "ChatHistoryOut": {
@@ -1113,6 +1168,33 @@
         "title": "RubricCriterionOut",
         "type": "object"
       },
+      "RunStatus": {
+        "description": "How a run of the student's tests ended.",
+        "enum": [
+          "passed",
+          "failed",
+          "no_tests",
+          "error",
+          "timed_out"
+        ],
+        "title": "RunStatus",
+        "type": "string"
+      },
+      "RunTestsIn": {
+        "description": "POST /submissions/{id}/test-runs: the code project question whose tests to run.",
+        "properties": {
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id"
+        ],
+        "title": "RunTestsIn",
+        "type": "object"
+      },
       "SignupIn": {
         "properties": {
           "email": {
@@ -1526,6 +1608,79 @@
         ],
         "title": "SubmissionStatus",
         "type": "string"
+      },
+      "TestRunOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "output": {
+            "title": "Output",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "integer"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "step": {
+            "$ref": "#/components/schemas/Step"
+          },
+          "submission_id": {
+            "format": "uuid",
+            "title": "Submission Id",
+            "type": "string"
+          },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/CaseResultOut"
+            },
+            "title": "Tests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "submission_id",
+          "question_id",
+          "step",
+          "status",
+          "passed",
+          "failed",
+          "skipped",
+          "tests",
+          "output",
+          "duration_ms",
+          "created_at"
+        ],
+        "title": "TestRunOut",
+        "type": "object"
       },
       "UploadedFileOut": {
         "description": "A file just stored for a file question. Add it to the answer to keep it.",
@@ -3344,6 +3499,116 @@
         "summary": "Start Session",
         "tags": [
           "sessions"
+        ]
+      }
+    },
+    "/submissions/{submission_id}/test-runs": {
+      "get": {
+        "description": "The submission's test runs, newest first, for its student or the course's professor.",
+        "operationId": "list_test_runs_submissions__submission_id__test_runs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TestRunOut"
+                  },
+                  "title": "Response List Test Runs Submissions  Submission Id  Test Runs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "List Test Runs",
+        "tags": [
+          "test runs"
+        ]
+      },
+      "post": {
+        "description": "Run a saved code project's tests in a sandbox. Save the answer first.",
+        "operationId": "run_tests_submissions__submission_id__test_runs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunTestsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Run Tests",
+        "tags": [
+          "test runs"
         ]
       }
     }

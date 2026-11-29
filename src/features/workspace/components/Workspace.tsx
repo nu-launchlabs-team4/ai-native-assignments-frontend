@@ -64,6 +64,19 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
     }),
     [client, submissionId],
   );
+  const { saveNow } = work;
+  const testActions = useMemo(
+    () => ({
+      // The sandbox runs the saved project, so unsaved edits are saved first.
+      run: async (questionId: string) => {
+        if (!(await saveNow())) throw new Error("Your changes couldn't be saved, so the tests didn't run. Try again.");
+        return client.runTests(submissionId, questionId);
+      },
+      latest: async (questionId: string) =>
+        (await client.listTestRuns(submissionId)).find((run) => run.question_id === questionId) ?? null,
+    }),
+    [client, submissionId, saveNow],
+  );
   const [showActivityNotice, setShowActivityNotice] = useState(true);
   const [showStartedFrom, setShowStartedFrom] = useState(true);
 
@@ -204,6 +217,8 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
           readOnly={!isEditable}
           onPaste={recordPaste}
           fileActions={fileActions}
+          // Tests run the latest saved work, so not after submitting or beside the old attempt.
+          testActions={isSubmitted || showingAttempt ? undefined : testActions}
           toolbar={
             hasRevision && (
               <SegmentedControl
