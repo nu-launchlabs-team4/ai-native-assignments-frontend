@@ -1,0 +1,39 @@
+"use client";
+
+import { useCallback } from "react";
+
+import { ROUTES } from "@/lib/constants";
+
+import { reviewClient } from "../review-client";
+import { useReviewData } from "../use-review-data";
+import { ReviewLayout } from "./ReviewLayout";
+import { ReviewLoading } from "./ReviewLoading";
+import { ReviewProblem } from "./ReviewProblem";
+import { SubmissionsTable } from "./SubmissionsTable";
+
+/** Loads the submissions to one of the professor's assignments (backend #13), then the table. */
+export function SubmissionsLoader({ assignmentId }: { assignmentId: string }) {
+  const load = useCallback(() => reviewClient.submissions(assignmentId), [assignmentId]);
+  const { state, reload } = useReviewData(load, "Couldn't load the submissions.");
+
+  if (state.kind === "loading") return <ReviewLoading />;
+  if (state.kind !== "ready") {
+    return (
+      <ReviewProblem
+        eyebrow="Submissions"
+        problem={state.kind === "not-found" ? { kind: "not-found", title: "Assignment not found" } : state}
+        onRetry={reload}
+      />
+    );
+  }
+  const { data } = state;
+  return (
+    <ReviewLayout backHref={ROUTES.PROFESSOR} backLabel="Professor dashboard" eyebrow="Submissions" title={data.assignment_title}>
+      {data.submissions.length > 0 ? (
+        <SubmissionsTable submissions={data.submissions} />
+      ) : (
+        <p className="text-body text-muted">No student has started this assignment yet.</p>
+      )}
+    </ReviewLayout>
+  );
+}

@@ -5,7 +5,7 @@ import { type SubmissionTrail, type TrailEntry, TrailEntryKind } from "./types";
 
 const ATTEMPT_CODE = 'def count_vowels(text):\n    count = 0\n    for ch in text.lower():\n        if ch in "aeiou":\n            count += 1\n    return count';
 
-// Sample trails until BE#13 lands. Alex's covers every kind of entry; Jordan has not saved work yet.
+// Sample trails for the sample assignment. Alex's covers every kind of entry; Jordan has not saved work yet.
 const MOCK_TRAIL_ENTRIES: Readonly<Record<string, readonly TrailEntry[]>> = {
   "sub-1": [
     {
@@ -85,6 +85,6 @@ export function getMockTrail(submissionId: string): SubmissionTrail | null {
     submission_id: submission.id,
     assignment_title: submission.assignment_title,
     student_name: submission.student_name,
-    entries: MOCK_TRAIL_ENTRIES[submission.id] ?? [],
+    entries: [...(MOCK_TRAIL_ENTRIES[submission.id] ?? [])],
   };
 }

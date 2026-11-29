@@ -9,7 +9,6 @@ import {
   type WorkSession,
 } from "./session-types";
 
-// TODO(dineshbachchani1234): remove with the sample submissions once backend #13 lists real ones (#11).
 // Snapshots fall at each step change, as the backend's 30-second saves would.
 
 /** A sample event. Pass `characters` for a paste. */

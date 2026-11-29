@@ -5,7 +5,7 @@ import { type AssignmentSubmissions, type SubmissionDetail, SuggestionJudgment }
 export const MOCK_REVIEW_ASSIGNMENT_ID = "sample-1";
 export const MOCK_REVIEW_ASSIGNMENT_TITLE = "Week 3: Counting and loops";
 
-// Sample data until BE#12 and BE#13 land: one submission per review priority, plus one
+// The sample assignment's submissions, shown without a course: one per review priority, plus one
 // still in progress, so every state of the table and summary can be checked.
 const MOCK_SUBMISSIONS: readonly SubmissionDetail[] = [
   {
