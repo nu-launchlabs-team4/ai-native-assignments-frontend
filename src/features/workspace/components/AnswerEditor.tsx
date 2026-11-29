@@ -3,6 +3,7 @@ import { AnswerType } from "@/lib/constants";
 import type { AnswerFileActions, WorkspaceQuestion } from "../types";
 import { CodeEditor } from "./CodeEditor";
 import { FileAnswer } from "./FileAnswer";
+import { GraphAnswer } from "./GraphAnswer";
 import { LinkAnswer } from "./LinkAnswer";
 import { MathAnswer } from "./MathAnswer";
 import { TextAnswer } from "./TextAnswer";
@@ -56,5 +57,7 @@ export function AnswerEditor({ question, value, ariaLabel, onChange, readOnly = 
           readOnly={readOnly}
         />
       ) : null;
+    case AnswerType.GRAPH:
+      return <GraphAnswer value={value} ariaLabel={ariaLabel} onChange={onChange} readOnly={readOnly} />;
   }
 }

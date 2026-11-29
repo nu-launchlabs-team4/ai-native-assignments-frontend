@@ -594,7 +594,7 @@ export interface components {
          * @description How a question is answered. The frontend mirrors this in lib/constants.ts.
          * @enum {string}
          */
-        AnswerType: "code" | "text" | "math" | "link" | "file";
+        AnswerType: "code" | "text" | "math" | "link" | "file" | "graph";
         /**
          * AnswersSave
          * @description A draft save. Only the questions sent are changed, so autosave can send just one.
