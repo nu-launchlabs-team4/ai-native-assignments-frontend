@@ -7,10 +7,6 @@ import type { SetupAssignment } from "./types";
 
 /** The calls the setup page makes. Each returns the assignment as the backend now has it. */
 export interface AssignmentClient {
-  /** Create the assignment from a draft that so far exists only in the browser. */
-  create(assignment: SetupAssignment): Promise<SetupAssignment>;
-  /** Attach the professor's PDF to a saved draft. */
-  attachPdf(assignmentId: string, file: File): Promise<SetupAssignment>;
   /** Save the professor's edits. The questions replace the old list, in this order. */
   save(assignment: SetupAssignment): Promise<SetupAssignment>;
   /** Publish the draft so students can see it. */
@@ -54,16 +50,6 @@ function assignmentPath(assignmentId: string, ...rest: string[]): string {
 
 /** Talks to the backend's /assignments endpoints. */
 export const apiAssignmentClient: AssignmentClient = {
-  create: (assignment) =>
-    apiFetch<SetupAssignment>(API_PATHS.ASSIGNMENTS, {
-      method: "POST",
-      body: { course_id: assignment.course_id, ...toUpdateBody(assignment) },
-    }),
-  attachPdf: (assignmentId, file) => {
-    const form = new FormData();
-    form.append("file", file);
-    return apiFetch<SetupAssignment>(assignmentPath(assignmentId, "pdf"), { method: "POST", body: form });
-  },
   save: (assignment) =>
     apiFetch<SetupAssignment>(assignmentPath(assignment.id), {
       method: "PATCH",

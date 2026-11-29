@@ -3,10 +3,9 @@
 import { useId, useState } from "react";
 
 import { ApiError } from "@/lib/api";
-import { assignmentSetupRoute, MAX_ASSIGNMENT_TITLE_CHARS } from "@/lib/constants";
+import { MAX_ASSIGNMENT_TITLE_CHARS } from "@/lib/constants";
 
 import { assignmentClientFor } from "../assignment-client";
-import { isUnsaved } from "../new-draft";
 import { draftProblem, newQuestion } from "../questions";
 import type { AssignmentSettings, SetupAssignment, SetupQuestion } from "../types";
 import { AssignmentSettingsForm } from "./AssignmentSettingsForm";
@@ -17,8 +16,6 @@ import { SetupTopBar } from "./SetupTopBar";
 
 interface AssignmentSetupProps {
   initialAssignment: SetupAssignment;
-  /** The professor's PDF for a new draft, attached on the first save. */
-  pdf?: File;
 }
 
 const SAVED = "Draft saved.";
@@ -36,13 +33,12 @@ function pdfLine(sourcePdf: string | null): string | null {
 
 /**
  * The professor's setup page for one draft assignment. Holds every edit, so the title,
- * questions and settings are saved and published together. A new draft is created on
- * the backend by its first save.
+ * questions and settings are saved and published together. Drafts are created from the
+ * professor's PDF before this page opens (see NewAssignment).
  */
-export function AssignmentSetup({ initialAssignment, pdf }: AssignmentSetupProps) {
+export function AssignmentSetup({ initialAssignment }: AssignmentSetupProps) {
   const [assignment, setAssignment] = useState(initialAssignment);
   const [client] = useState(() => assignmentClientFor(initialAssignment));
-  const [pendingPdf, setPendingPdf] = useState(pdf ?? null);
   const [pending, setPending] = useState<SetupAction | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -78,35 +74,8 @@ export function AssignmentSetup({ initialAssignment, pdf }: AssignmentSetupProps
     edit((current) => ({ ...current, ...settings }));
   }
 
-  async function createDraft(): Promise<SetupAssignment> {
-    const created = await client.create(assignment);
-    // From here on the draft exists, so a retry saves it instead of creating a second one,
-    // and the address points at it so a reload or a bookmark finds it.
-    setAssignment(created);
-    window.history.replaceState(null, "", assignmentSetupRoute(created.id));
-    return created;
-  }
-
-  async function attachPdf(saved: SetupAssignment, file: File): Promise<SetupAssignment> {
-    try {
-      const withPdf = await client.attachPdf(saved.id, file);
-      setPendingPdf(null);
-      return withPdf;
-    } catch (caught) {
-      // The draft itself is saved; only the file failed, so the next save tries it again.
-      const reason = caught instanceof ApiError ? caught.message : "The upload failed.";
-      throw new ApiError(
-        `Draft saved, but the PDF didn't upload. ${reason} Save again to retry.`,
-        caught instanceof ApiError ? caught.status : 0,
-        caught instanceof ApiError ? caught.code : "pdf_upload_failed",
-        null,
-      );
-    }
-  }
-
-  async function persist(): Promise<SetupAssignment> {
-    const saved = isUnsaved(assignment) ? await createDraft() : await client.save(assignment);
-    return pendingPdf ? attachPdf(saved, pendingPdf) : saved;
+  function persist(): Promise<SetupAssignment> {
+    return client.save(assignment);
   }
 
   async function run(action: SetupAction, call: () => Promise<SetupAssignment>, done: string) {
@@ -204,10 +173,7 @@ export function AssignmentSetup({ initialAssignment, pdf }: AssignmentSetupProps
             </h2>
             {!published && (
               <p className="text-callout text-muted">
-                {isUnsaved(assignment)
-                  ? // TODO(dineshbachchani1234): drop this once backend #8 turns the PDF into questions (#4).
-                    "We can't read questions from a PDF yet, so write them here. Your PDF is attached when you save."
-                  : "Check the order, the text and each question's answer type before you publish."}
+                Check the order, the text and each question&apos;s answer type before you publish.
               </p>
             )}
             <QuestionReviewList
