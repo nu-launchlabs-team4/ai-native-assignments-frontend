@@ -27,6 +27,7 @@ export const MOCK_DRAFT: SetupAssignment = {
       answer_type: AnswerType.CODE,
       language: "python",
       starter_code: "def count_vowels(text):\n    pass\n",
+      link_labels: null,
     },
     {
       id: "q2",
@@ -35,6 +36,7 @@ export const MOCK_DRAFT: SetupAssignment = {
       answer_type: AnswerType.TEXT,
       language: null,
       starter_code: null,
+      link_labels: null,
     },
     {
       id: "q3",
@@ -43,6 +45,7 @@ export const MOCK_DRAFT: SetupAssignment = {
       answer_type: AnswerType.MATH,
       language: null,
       starter_code: null,
+      link_labels: null,
     },
   ],
 };

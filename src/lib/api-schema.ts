@@ -11,7 +11,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Chat History
+         * @description The conversation so far, so the tutor panel can show it after a reload.
+         */
+        get: operations["chat_history_ai_submissions__submission_id__chat_get"];
         put?: never;
         /**
          * Chat
@@ -173,6 +177,23 @@ export interface paths {
         put?: never;
         /** Refresh */
         post: operations["refresh_auth_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/resend-confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resend Confirmation */
+        post: operations["resend_confirmation_auth_resend_confirmation_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -533,7 +554,7 @@ export interface components {
          * @description How a question is answered. The frontend mirrors this in lib/constants.ts.
          * @enum {string}
          */
-        AnswerType: "code" | "text" | "math";
+        AnswerType: "code" | "text" | "math" | "link";
         /**
          * AnswersSave
          * @description A draft save. Only the questions sent are changed, so autosave can send just one.
@@ -630,6 +651,37 @@ export interface components {
         Body_upload_assignment_pdf_assignments__assignment_id__pdf_post: {
             /** File */
             file: string;
+        };
+        /**
+         * ChatHistoryOut
+         * @description A submission's conversation with the AI tutor, oldest first.
+         */
+        ChatHistoryOut: {
+            /** Messages */
+            messages: components["schemas"]["ChatMessageOut"][];
+        };
+        /**
+         * ChatMessageOut
+         * @description One saved message: the student's, or the tutor's reply.
+         */
+        ChatMessageOut: {
+            /** Content */
+            content: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "student" | "assistant";
         };
         /**
          * ChatRequest
@@ -768,6 +820,8 @@ export interface components {
             answer_type: components["schemas"]["AnswerType"];
             /** Language */
             language?: string | null;
+            /** Link Labels */
+            link_labels?: string[] | null;
             /** Prompt */
             prompt: string;
             /** Starter Code */
@@ -783,12 +837,19 @@ export interface components {
             id: string;
             /** Language */
             language: string | null;
+            /** Link Labels */
+            link_labels: string[] | null;
             /** Position */
             position: number;
             /** Prompt */
             prompt: string;
             /** Starter Code */
             starter_code: string | null;
+        };
+        /** ResendConfirmationIn */
+        ResendConfirmationIn: {
+            /** Email */
+            email: string;
         };
         /** ResetPasswordIn */
         ResetPasswordIn: {
@@ -1011,6 +1072,37 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    chat_history_ai_submissions__submission_id__chat_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatHistoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     chat_ai_submissions__submission_id__chat_post: {
         parameters: {
             query?: never;
@@ -1374,6 +1466,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resend_confirmation_auth_resend_confirmation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResendConfirmationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -25,11 +25,12 @@ export function toUpdateBody(assignment: SetupAssignment) {
     ai_policy: assignment.ai_policy,
     help_level: assignment.help_level,
     final_check: assignment.final_check,
-    questions: assignment.questions.map(({ prompt, answer_type, language, starter_code }) => ({
+    questions: assignment.questions.map(({ prompt, answer_type, language, starter_code, link_labels }) => ({
       prompt,
       answer_type,
       language,
       starter_code,
+      link_labels: link_labels?.map((label) => label.trim()) ?? null,
     })),
   };
 }

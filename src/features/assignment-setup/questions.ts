@@ -1,4 +1,4 @@
-import { AnswerType, DEFAULT_CODE_LANGUAGE } from "@/lib/constants";
+import { AnswerType, DEFAULT_CODE_LANGUAGE, DEFAULT_LINK_LABELS } from "@/lib/constants";
 
 import type { SetupQuestion } from "./types";
 
@@ -7,10 +7,29 @@ import type { SetupQuestion } from "./types";
  * and rejects one on any other type, so the language is set or cleared to match.
  */
 export function withAnswerType(question: SetupQuestion, answerType: AnswerType): SetupQuestion {
+  // Only link questions have link labels, so they're set or cleared to match too.
+  const linkLabels = answerType === AnswerType.LINK ? (question.link_labels ?? [...DEFAULT_LINK_LABELS]) : null;
   if (answerType === AnswerType.CODE) {
-    return { ...question, answer_type: answerType, language: question.language ?? DEFAULT_CODE_LANGUAGE };
+    return {
+      ...question,
+      answer_type: answerType,
+      language: question.language ?? DEFAULT_CODE_LANGUAGE,
+      link_labels: linkLabels,
+    };
   }
-  return { ...question, answer_type: answerType, language: null };
+  return { ...question, answer_type: answerType, language: null, link_labels: linkLabels };
+}
+
+/** What's wrong with a link question's labels, in words for the professor, or `null`. */
+export function linkLabelsProblem(question: SetupQuestion): string | null {
+  if (question.answer_type !== AnswerType.LINK) return null;
+  const labels = (question.link_labels ?? []).map((label) => label.trim());
+  if (labels.length === 0) return "Add at least one link, such as Deployed app.";
+  if (labels.some((label) => label === "")) return "Name every link.";
+  if (new Set(labels.map((label) => label.toLowerCase())).size !== labels.length) {
+    return "Give each link a different name.";
+  }
+  return null;
 }
 
 /** True when the question text is empty, which the backend would reject. */
@@ -30,6 +49,7 @@ export function newQuestion(position: number): SetupQuestion {
     answer_type: AnswerType.TEXT,
     language: null,
     starter_code: null,
+    link_labels: null,
   };
 }
 
@@ -43,6 +63,9 @@ export function draftProblem(assignment: { title: string; questions: readonly Se
   }
   if (assignment.questions.some(isPromptMissing)) {
     return "Fill in the text of every question.";
+  }
+  if (assignment.questions.some((question) => linkLabelsProblem(question) !== null)) {
+    return "Name every link a question asks for, each one different.";
   }
   return null;
 }

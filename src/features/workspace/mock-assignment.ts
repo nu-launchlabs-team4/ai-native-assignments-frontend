@@ -30,6 +30,7 @@ const MOCK_ASSIGNMENT: AssignmentOut = {
         'For example, count_vowels("Hello World") returns 3, and count_vowels("") returns 0.',
       language: "python",
       starter_code: 'def count_vowels(text):\n    # Your code here\n    pass\n\n\nprint(count_vowels("Hello World"))\n',
+      link_labels: null,
     },
     {
       id: "q2",
@@ -40,6 +41,7 @@ const MOCK_ASSIGNMENT: AssignmentOut = {
         "Why did you choose a loop, a comprehension or another approach?",
       language: null,
       starter_code: null,
+      link_labels: null,
     },
     {
       id: "q3",
@@ -50,6 +52,7 @@ const MOCK_ASSIGNMENT: AssignmentOut = {
         "Simplify T(n), showing each step on its own line.",
       language: null,
       starter_code: null,
+      link_labels: null,
     },
   ],
 };

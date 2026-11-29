@@ -25,7 +25,14 @@ export interface MathQuestion extends QuestionBase {
   answerType: typeof AnswerType.MATH;
 }
 
-export type WorkspaceQuestion = CodeQuestion | TextQuestion | MathQuestion;
+/** Link answers are a JSON object of label to URL, such as {"Deployed app": "https://…"}. */
+export interface LinkQuestion extends QuestionBase {
+  answerType: typeof AnswerType.LINK;
+  /** What each link is, in order, such as "Deployed app" and "Source repository". */
+  linkLabels: readonly string[];
+}
+
+export type WorkspaceQuestion = CodeQuestion | TextQuestion | MathQuestion | LinkQuestion;
 
 /** What the workspace panes show. Built from the backend's SubmissionOut by map-submission.ts. */
 export interface WorkspaceAssignment {

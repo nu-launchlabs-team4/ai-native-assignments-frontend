@@ -69,7 +69,7 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
     () =>
       new Set(
         assignment.questions
-          .filter((question) => isAnswered(answers[question.id], question.starterAnswer))
+          .filter((question) => isAnswered(question, answers[question.id]))
           .map((question) => question.id),
       ),
     [answers, assignment.questions],

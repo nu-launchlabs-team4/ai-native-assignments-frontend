@@ -10,6 +10,7 @@ import {
   toParagraphs,
   toWorkspaceAssignment,
 } from "./map-submission";
+import type { WorkspaceQuestion } from "./types";
 import { buildSubmission } from "./testing";
 
 describe("toWorkspaceAssignment", () => {
@@ -62,14 +63,54 @@ describe("initialAnswers", () => {
 });
 
 describe("isAnswered", () => {
+  const text: WorkspaceQuestion = { id: "q", prompt: [], starterAnswer: "", answerType: AnswerType.TEXT };
+  const code: WorkspaceQuestion = {
+    id: "q",
+    prompt: [],
+    starterAnswer: "def f():\n  pass",
+    answerType: AnswerType.CODE,
+    language: "python",
+    fileName: "solution.py",
+  };
+  const links: WorkspaceQuestion = {
+    id: "q",
+    prompt: [],
+    starterAnswer: "",
+    answerType: AnswerType.LINK,
+    linkLabels: ["Deployed app", "Source repository"],
+  };
+
   it("needs more than whitespace", () => {
-    expect(isAnswered("  \n ")).toBe(false);
-    expect(isAnswered("5n+5")).toBe(true);
+    expect(isAnswered(text, "  \n ")).toBe(false);
+    expect(isAnswered(text, "5n+5")).toBe(true);
   });
 
   it("doesn't count untouched starter code", () => {
-    expect(isAnswered("def f():\n  pass\n", "def f():\n  pass")).toBe(false);
-    expect(isAnswered("def f():\n  return 1", "def f():\n  pass")).toBe(true);
+    expect(isAnswered(code, "def f():\n  pass\n")).toBe(false);
+    expect(isAnswered(code, "def f():\n  return 1")).toBe(true);
+  });
+
+  it("needs every link of a link question", () => {
+    expect(isAnswered(links, JSON.stringify({ "Deployed app": "https://a.vercel.app" }))).toBe(false);
+    expect(
+      isAnswered(links, JSON.stringify({ "Deployed app": "https://a.vercel.app", "Source repository": "https://github.com/a/b" })),
+    ).toBe(true);
+  });
+});
+
+describe("toWorkspaceAssignment with a link question", () => {
+  it("keeps the question's link labels", () => {
+    const submission = buildSubmission();
+    const linkQuestion = {
+      ...submission.assignment.questions[0],
+      answer_type: AnswerType.LINK,
+      language: null,
+      starter_code: null,
+      link_labels: ["Deployed app"],
+    };
+    const assignment = toWorkspaceAssignment({ ...submission, assignment: { ...submission.assignment, questions: [linkQuestion] } });
+
+    expect(assignment.questions[0]).toMatchObject({ answerType: AnswerType.LINK, linkLabels: ["Deployed app"] });
   });
 });
 
