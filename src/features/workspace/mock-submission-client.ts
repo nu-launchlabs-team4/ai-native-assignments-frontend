@@ -1,6 +1,7 @@
 import { ApiError } from "@/lib/api";
 import type { AnswerMap, SubmissionOut } from "@/lib/api-types";
-import { Step, SubmissionStatus } from "@/lib/constants";
+import type { ChatMessage } from "@/features/chat/types";
+import { ChatRole, Step, SubmissionStatus } from "@/lib/constants";
 
 import { hasText } from "./map-submission";
 import { getMockAssignment } from "./mock-assignment";
@@ -22,6 +23,21 @@ const SAMPLE_INTERVIEW_QUESTIONS = [
   "Your T(n) simplifies to 5n + 5. What would the work look like if the function also counted consonants?",
 ];
 const MOCK_DELAY_MS = 300;
+
+// TODO(dineshbachchani1234): drop once backend #85 sends real locations (#101).
+// One tutor reply in the sample, so clickable feedback can be tried without the backend.
+const SAMPLE_FEEDBACK: ChatMessage = {
+  id: "sample-feedback",
+  role: ChatRole.ASSISTANT,
+  content:
+    "Good start. In **Question 1**, what does your function return for `\"Hello World\"` right now? " +
+    "Then look at Question 3: how many steps does your loop take for a string of $n$ letters?",
+  created_at: "2026-11-20T00:00:00Z",
+  locations: [
+    { question_id: "q1", start_line: 2, end_line: 3, note: "What does the function return here, before it counts anything?" },
+    { question_id: "q1", start_line: 6, end_line: 6, note: "Run this line in your head: what should it print?" },
+  ],
+};
 
 /** Kept for the browser tab's lifetime, like a real submission between page visits. */
 const submissions = new Map<string, SubmissionOut>();
@@ -161,9 +177,9 @@ export const mockSubmissionClient: SubmissionClient = {
 
   async getChatHistory(submissionId) {
     await delay();
-    getOwned(submissionId);
-    // The sample's tutor replies aren't kept, so every visit starts a new conversation.
-    return [];
+    const submission = getOwned(submissionId);
+    // The sample keeps no real conversation: after the attempt it shows one example reply.
+    return submission.current_step === Step.ATTEMPT ? [] : [SAMPLE_FEEDBACK];
   },
 
   // The sample keeps attached files in the browser, so it works without the backend.

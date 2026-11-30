@@ -7,7 +7,8 @@ import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { MAX_PROJECT_PATH_CHARS } from "@/lib/constants";
 
 import { languageForPath, parseProject, pathProblem, serializeProject, type StarterFile } from "../project";
-import type { AnswerTestActions } from "../types";
+import type { AnswerFeedback, AnswerTestActions } from "../types";
+import { toHighlight } from "../use-feedback-decorations";
 import { CodeEditor } from "./CodeEditor";
 import { TestRunPanel } from "./TestRunPanel";
 
@@ -25,6 +26,8 @@ interface CodeProjectAnswerProps {
   readOnly?: boolean;
   /** Running the project's tests, when the assignment allows it. */
   tests?: { questionId: string; actions: AnswerTestActions };
+  /** The tutor's pointers into this project: each names its file. */
+  feedback?: AnswerFeedback;
 }
 
 /**
@@ -39,12 +42,24 @@ export function CodeProjectAnswer({
   starterFiles,
   readOnly = false,
   tests,
+  feedback,
 }: CodeProjectAnswerProps) {
   const files = parseProject(value);
   const paths = Object.keys(files).sort();
   const locked = new Set(starterFiles.filter((file) => file.readOnly).map((file) => file.path));
   const [openPath, setOpenPath] = useState<string | null>(paths.find((path) => !locked.has(path)) ?? paths[0] ?? null);
+  // A pointer in another file opens that file first. Handled once per request, while rendering.
+  const reveal = feedback?.reveal ?? null;
+  const [handledReveal, setHandledReveal] = useState<number | null>(null);
+  if (reveal && reveal.request !== handledReveal) {
+    setHandledReveal(reveal.request);
+    const file = reveal.location.file;
+    if (file && file in files) setOpenPath(file);
+  }
   const current = openPath !== null && openPath in files ? openPath : (paths[0] ?? null);
+  // The workspace passes this question's pointers; the editor shows the open file's.
+  const pointers = feedback?.locations.filter((location) => (location.file ?? null) === current) ?? [];
+  const revealHere = reveal && (reveal.location.file ?? null) === current ? reveal : null;
   const editable = !readOnly && current !== null && !locked.has(current);
 
   function change(next: Record<string, string>, open?: string | null) {
@@ -94,6 +109,17 @@ export function CodeProjectAnswer({
                 ariaLabel={`${current}, ${ariaLabel}`}
                 onChange={(code) => change({ ...files, [current]: code })}
                 readOnly={!editable}
+                highlights={pointers.map(toHighlight)}
+                onHighlightEdited={feedback?.onEdited}
+                reveal={
+                  revealHere
+                    ? {
+                        startLine: revealHere.location.start_line,
+                        endLine: revealHere.location.end_line,
+                        request: revealHere.request,
+                      }
+                    : null
+                }
               />
             </div>
           </>

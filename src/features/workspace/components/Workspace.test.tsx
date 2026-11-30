@@ -389,6 +389,31 @@ describe("Workspace", () => {
     expect(screen.getByRole("heading", { name: "Question 3" })).toBeDefined();
   });
 
+  it("lists the tutor's pointers for a question, from the chat", async () => {
+    const client = fakeClient();
+    const location = { question_id: Q1, start_line: 1, end_line: 2, note: "What happens with uppercase letters?" };
+    vi.mocked(client.getChatHistory).mockResolvedValue([
+      { id: "m1", role: ChatRole.ASSISTANT, content: "Look at your loop.", created_at: "2026-11-20T00:00:00Z", locations: [location] },
+    ]);
+    render(
+      <Workspace
+        client={client}
+        activityClient={fakeActivityClient()}
+        initialSubmission={buildSubmission({ current_step: Step.FEEDBACK })}
+      />,
+    );
+    await act(async () => {});
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Questions" })).getByRole("button", { name: /^Question 2/ }));
+    expect(screen.queryByRole("region", { name: "The tutor pointed to" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Show Question 1, lines 1–2 in the editor" }));
+
+    expect(screen.getByRole("heading", { name: "Question 1" })).toBeDefined();
+    const pointers = screen.getByRole("region", { name: "The tutor pointed to" });
+    expect(within(pointers).getByRole("button", { name: "lines 1–2, show in the editor" })).toBeDefined();
+    expect(within(pointers).getByText(location.note)).toBeDefined();
+  });
+
   it("hides and shows the side panels, and remembers the choice", () => {
     window.localStorage.removeItem(PANELS_STORAGE_KEY);
     const { unmount } = render(

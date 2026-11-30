@@ -11,7 +11,7 @@ import { ChatRole, ROUTES } from "@/lib/constants";
 
 import { sendChatMessage } from "../api";
 import { mentionedQuestions } from "../question-mentions";
-import type { ChatMessage } from "../types";
+import type { ChatMessage, FeedbackLocation } from "../types";
 import { AttemptFirstLock } from "./AttemptFirstLock";
 import { ChatComposer } from "./ChatComposer";
 import { ChatLocked } from "./ChatLocked";
@@ -29,9 +29,17 @@ interface ChatPanelProps {
   onGoToSubmit?: () => void;
   /** Links "Question N" in the tutor's replies to that question. */
   questionLinks?: QuestionLinks;
-  /** Told which questions (1-based) the latest tutor reply mentions, so the list can mark them. */
-  onMentionsChange?: (numbers: number[]) => void;
+  /** Told what the latest tutor reply points to, so the list and the editor can mark it. */
+  onFeedbackChange?: (feedback: LatestFeedback) => void;
 }
+
+/** What the newest tutor reply points to: questions by number (1-based), and lines of code. */
+export interface LatestFeedback {
+  questions: number[];
+  locations: FeedbackLocation[];
+}
+
+const NO_LOCATIONS: FeedbackLocation[] = [];
 
 type HistoryStatus = "loading" | "ready" | "error";
 
@@ -44,7 +52,7 @@ export function ChatPanel({
   loadHistory,
   onGoToSubmit,
   questionLinks,
-  onMentionsChange,
+  onFeedbackChange,
 }: ChatPanelProps) {
   const router = useRouter();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -83,11 +91,13 @@ export function ChatPanel({
   }, [unlocked, loadHistory, historyLoads]);
 
   // The latest feedback is the newest tutor reply; the list marks the questions it names.
-  const latestReply = messages.findLast((message) => message.role === ChatRole.ASSISTANT)?.content ?? "";
+  const latest = messages.findLast((message) => message.role === ChatRole.ASSISTANT);
+  const latestReply = latest?.content ?? "";
+  const latestLocations = latest?.locations ?? NO_LOCATIONS;
   const questionCount = questionLinks?.count ?? 0;
   useEffect(() => {
-    onMentionsChange?.(mentionedQuestions(latestReply, questionCount));
-  }, [latestReply, questionCount, onMentionsChange]);
+    onFeedbackChange?.({ questions: mentionedQuestions(latestReply, questionCount), locations: latestLocations });
+  }, [latestReply, latestLocations, questionCount, onFeedbackChange]);
 
   function retryHistory() {
     setHistoryStatus("loading");

@@ -1,6 +1,7 @@
 import { AnswerType } from "@/lib/constants";
 
-import type { AnswerFileActions, AnswerTestActions, WorkspaceQuestion } from "../types";
+import type { AnswerFeedback, AnswerFileActions, AnswerTestActions, WorkspaceQuestion } from "../types";
+import { toHighlight } from "../use-feedback-decorations";
 import { CodeEditor } from "./CodeEditor";
 import { CodeProjectAnswer } from "./CodeProjectAnswer";
 import { FileAnswer } from "./FileAnswer";
@@ -20,6 +21,8 @@ interface AnswerEditorProps {
   fileActions?: AnswerFileActions;
   /** Running a code project's tests. Left out where tests can't run, such as after submitting. */
   testActions?: AnswerTestActions;
+  /** The tutor's pointers into a code answer. */
+  feedback?: AnswerFeedback;
 }
 
 /** Shows the right editor for the question's answer type. */
@@ -31,6 +34,7 @@ export function AnswerEditor({
   readOnly = false,
   fileActions,
   testActions,
+  feedback,
 }: AnswerEditorProps) {
   switch (question.answerType) {
     case AnswerType.CODE:
@@ -41,6 +45,17 @@ export function AnswerEditor({
           ariaLabel={ariaLabel}
           onChange={onChange}
           readOnly={readOnly}
+          highlights={feedback?.locations.map(toHighlight)}
+          onHighlightEdited={feedback?.onEdited}
+          reveal={
+            feedback?.reveal
+              ? {
+                  startLine: feedback.reveal.location.start_line,
+                  endLine: feedback.reveal.location.end_line,
+                  request: feedback.reveal.request,
+                }
+              : null
+          }
         />
       );
     case AnswerType.TEXT:
@@ -79,6 +94,7 @@ export function AnswerEditor({
           language={question.language}
           starterFiles={question.starterFiles}
           readOnly={readOnly}
+          feedback={feedback}
           tests={question.canRunTests && testActions ? { questionId: question.id, actions: testActions } : undefined}
         />
       );

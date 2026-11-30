@@ -1,3 +1,4 @@
+import type { FeedbackLocation } from "@/features/chat/types";
 import type { TestRunOut } from "@/lib/api-types";
 import type { AnswerType, Step } from "@/lib/constants";
 
@@ -85,6 +86,19 @@ export interface AnswerTestActions {
   run: (questionId: string) => Promise<TestRunOut>;
   /** The question's most recent run, or null if its tests haven't run yet. */
   latest: (questionId: string) => Promise<TestRunOut | null>;
+}
+
+/**
+ * The tutor's latest pointers into this question's code (frontend #101): the locations still
+ * highlighted, and asking the editor to show one.
+ */
+export interface AnswerFeedback {
+  locations: readonly FeedbackLocation[];
+  /** The student edited a highlighted range, so that highlight goes. */
+  onEdited: (key: string) => void;
+  /** The location to scroll to, from a click in the chat or the pointer list. */
+  reveal: { location: FeedbackLocation; request: number } | null;
+  onReveal: (location: FeedbackLocation) => void;
 }
 
 /** What the workspace panes show. Built from the backend's SubmissionOut by map-submission.ts. */

@@ -165,3 +165,17 @@ body {
 h1 {
   font-family: var(--font-serif);
 }
+
+/* The tutor's pointers in the code editor (use-feedback-decorations.ts). Monaco draws its own
+   DOM, so these are plain classes. Amber says "look here" without reading as an error, and the
+   line tint stays faint so the code keeps its contrast. */
+.feedback-line {
+  background-color: color-mix(in srgb, var(--warning) 14%, transparent);
+}
+
+.feedback-marker {
+  margin-left: 6px;
+  width: 4px !important;
+  border-radius: 2px;
+  background-color: var(--warning);
+}

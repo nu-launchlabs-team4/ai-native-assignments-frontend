@@ -85,7 +85,7 @@ describe("ChatPanel", () => {
 
   it("links the questions the tutor names, and reports them for the list", async () => {
     const onOpen = vi.fn();
-    const onMentionsChange = vi.fn();
+    const onFeedbackChange = vi.fn();
     const history: ChatMessage[] = [
       {
         ...REPLY,
@@ -98,7 +98,7 @@ describe("ChatPanel", () => {
         attemptSaved
         loadHistory={() => Promise.resolve(history)}
         questionLinks={{ count: 3, onOpen }}
-        onMentionsChange={onMentionsChange}
+        onFeedbackChange={onFeedbackChange}
       />,
     );
     await act(async () => {});
@@ -107,7 +107,28 @@ describe("ChatPanel", () => {
     expect(onOpen).toHaveBeenCalledWith(2);
     expect(screen.queryByRole("button", { name: /Open question (3|9)/ })).toBeNull();
     expect(screen.getByRole("link", { name: "Docs (opens in a new tab)" })).toBeDefined();
-    expect(onMentionsChange).toHaveBeenLastCalledWith([2]);
+    expect(onFeedbackChange).toHaveBeenLastCalledWith({ questions: [2], locations: [] });
+  });
+
+  it("lists where the reply points in the code, and opens a location", async () => {
+    const onOpenLocation = vi.fn();
+    const onFeedbackChange = vi.fn();
+    const location = { question_id: "q1", start_line: 3, end_line: 4, note: "Check the empty string here" };
+    const history: ChatMessage[] = [{ ...REPLY, content: "Look at Question 1.", locations: [location] }];
+    render(
+      <ChatPanel
+        submissionId="sub-1"
+        attemptSaved
+        loadHistory={() => Promise.resolve(history)}
+        questionLinks={{ count: 3, onOpen: vi.fn(), numberOf: (id) => (id === "q1" ? 1 : null), onOpenLocation }}
+        onFeedbackChange={onFeedbackChange}
+      />,
+    );
+    await act(async () => {});
+
+    fireEvent.click(screen.getByRole("button", { name: "Show Question 1, lines 3–4 in the editor" }));
+    expect(onOpenLocation).toHaveBeenCalledWith(location);
+    expect(onFeedbackChange).toHaveBeenLastCalledWith({ questions: [1], locations: [location] });
   });
 
   it("shows the rate-limit message on 429 and keeps the draft", async () => {

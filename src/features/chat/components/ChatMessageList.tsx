@@ -53,7 +53,7 @@ export function ChatMessageList({ messages, isWaiting, questionLinks }: ChatMess
           <p className="sr-only">{ROLE_LABEL[message.role]} said:</p>
           {/* The tutor writes Markdown and LaTeX; the student's own words stay exactly as typed. */}
           {message.role === ChatRole.ASSISTANT ? (
-            <TutorReply content={message.content} questionLinks={questionLinks} />
+            <TutorReply content={message.content} locations={message.locations} questionLinks={questionLinks} />
           ) : (
             <p className="whitespace-pre-wrap break-words">{message.content}</p>
           )}

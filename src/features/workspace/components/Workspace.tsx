@@ -5,7 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppearanceControl } from "@/components/AppearanceControl";
 import { type Segment, SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SidebarMenuButton } from "@/features/app-shell/components/SidebarMenuButton";
-import { ChatPanel } from "@/features/chat/components/ChatPanel";
+import { ChatPanel, type LatestFeedback } from "@/features/chat/components/ChatPanel";
+import { locationKey, locationsIn } from "@/features/chat/feedback-locations";
+import type { FeedbackLocation } from "@/features/chat/types";
 import type { SubmissionOut } from "@/lib/api-types";
 import { Step, SubmissionStatus } from "@/lib/constants";
 
@@ -61,8 +63,23 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
   const loadInterviewQuestions = useCallback(() => client.getInterviewQuestions(submissionId), [client, submissionId]);
   const loadChatHistory = useCallback(() => client.getChatHistory(submissionId), [client, submissionId]);
   const shell = useRef<WorkspaceShellHandle>(null);
-  // The questions the tutor's latest feedback names, by number (1-based).
-  const [mentioned, setMentioned] = useState<number[]>([]);
+  // What the tutor's latest reply points to. Highlights the student has since edited are
+  // cleared; new feedback brings a fresh set.
+  const [feedback, setFeedback] = useState<LatestFeedback>({ questions: [], locations: [] });
+  const [cleared, setCleared] = useState<ReadonlySet<string>>(new Set());
+  const [reveal, setReveal] = useState<{ location: FeedbackLocation; request: number } | null>(null);
+  const takeFeedback = useCallback((latest: LatestFeedback) => {
+    setFeedback(latest);
+    setCleared(new Set());
+  }, []);
+  const clearHighlight = useCallback((key: string) => {
+    setCleared((current) => new Set(current).add(key));
+  }, []);
+  // Choosing a question by hand drops any pending scroll, so coming back doesn't jump again.
+  const selectQuestion = useCallback((id: string) => {
+    setSelectedQuestionId(id);
+    setReveal(null);
+  }, []);
   const fileActions = useMemo(
     () => ({
       upload: (questionId: string, file: File) => client.uploadAnswerFile(submissionId, questionId, file),
@@ -141,24 +158,49 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
 
   const questionIds = useMemo(() => assignment.questions.map((item) => item.id), [assignment.questions]);
   const mentionedIds = useMemo(
-    () => new Set(mentioned.map((number) => questionIds[number - 1]).filter(Boolean)),
-    [mentioned, questionIds],
+    () => new Set(feedback.questions.map((number) => questionIds[number - 1]).filter(Boolean)),
+    [feedback.questions, questionIds],
   );
-  // "Question 2" in a tutor reply opens it. Narrow screens stack the panes, so bring it into view.
-  const questionLinks = useMemo(
-    () => ({
+  // "Question 2" or a line range in a tutor reply opens that question. Narrow screens stack
+  // the panes, so bring the answer into view.
+  const questionLinks = useMemo(() => {
+    function open(id: string) {
+      setSelectedQuestionId(id);
+      if (!window.matchMedia(WIDE_SCREEN).matches) {
+        document.getElementById("workspace-answer")?.scrollIntoView({ block: "start" });
+      }
+    }
+    return {
       count: questionIds.length,
       onOpen: (number: number) => {
         const id = questionIds[number - 1];
         if (!id) return;
-        setSelectedQuestionId(id);
-        if (!window.matchMedia(WIDE_SCREEN).matches) {
-          document.getElementById("workspace-answer")?.scrollIntoView({ block: "start" });
-        }
+        open(id);
+        setReveal(null);
       },
-    }),
-    [questionIds],
+      numberOf: (id: string) => {
+        const index = questionIds.indexOf(id);
+        return index === -1 ? null : index + 1;
+      },
+      onOpenLocation: (location: FeedbackLocation) => {
+        if (!questionIds.includes(location.question_id)) return;
+        open(location.question_id);
+        setReveal((current) => ({ location, request: (current?.request ?? 0) + 1 }));
+      },
+    };
+  }, [questionIds]);
+
+  // This question's pointers still to show, and the scroll request if it's for this question.
+  const questionLocations = useMemo(
+    () => locationsIn(feedback.locations, question.id).filter((location) => !cleared.has(locationKey(location))),
+    [feedback.locations, question.id, cleared],
   );
+  const answerFeedback = {
+    locations: questionLocations,
+    onEdited: clearHighlight,
+    reveal: reveal?.location.question_id === question.id ? reveal : null,
+    onReveal: questionLinks.onOpenLocation,
+  };
 
   const progress = { answeredCount: answeredIds.size, questionCount: assignment.questions.length };
   const stepPanel =
@@ -208,7 +250,7 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
       loadHistory={loadChatHistory}
       onGoToSubmit={goToSubmit}
       questionLinks={questionLinks}
-      onMentionsChange={setMentioned}
+      onFeedbackChange={takeFeedback}
     />
   );
 
@@ -251,7 +293,7 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
           selectedQuestionId={selectedQuestionId}
           answeredIds={answeredIds}
           mentionedIds={mentionedIds}
-          onSelectQuestion={setSelectedQuestionId}
+          onSelectQuestion={selectQuestion}
           footer={stepPanel}
         />
       }
@@ -269,6 +311,7 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
           fileActions={fileActions}
           // Tests run the latest saved work, so not after submitting or beside the old attempt.
           testActions={isSubmitted || showingAttempt ? undefined : testActions}
+          feedback={answerFeedback}
           toolbar={
             hasRevision && (
               <SegmentedControl
