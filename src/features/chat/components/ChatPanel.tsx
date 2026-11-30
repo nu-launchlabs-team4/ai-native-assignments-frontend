@@ -11,6 +11,7 @@ import { ChatRole, ROUTES } from "@/lib/constants";
 
 import { sendChatMessage } from "../api";
 import type { ChatMessage } from "../types";
+import { AttemptFirstLock } from "./AttemptFirstLock";
 import { ChatComposer } from "./ChatComposer";
 import { ChatLocked } from "./ChatLocked";
 import { ChatMessageList } from "./ChatMessageList";
@@ -22,15 +23,16 @@ interface ChatPanelProps {
   attemptSaved: boolean;
   /** The conversation so far, shown when the panel opens (after a reload or a pause). */
   loadHistory: () => Promise<ChatMessage[]>;
+  /** Takes the student to Submit attempt, from the locked panel in step 1. */
+  onGoToSubmit?: () => void;
 }
 
 type HistoryStatus = "loading" | "ready" | "error";
 
-const ATTEMPT_FIRST_REASON = "Save your attempt first. The tutor unlocks after step 1.";
 const UNEXPECTED_ERROR_MESSAGE = "Something went wrong. Please try again.";
 
 /** The AI tutor panel in the student workspace. */
-export function ChatPanel({ submissionId, attemptSaved, loadHistory }: ChatPanelProps) {
+export function ChatPanel({ submissionId, attemptSaved, loadHistory, onGoToSubmit }: ChatPanelProps) {
   const router = useRouter();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -47,7 +49,6 @@ export function ChatPanel({ submissionId, attemptSaved, loadHistory }: ChatPanel
   const [historyLoads, setHistoryLoads] = useState(0);
 
   const unlocked = Boolean(submissionId) && attemptSaved;
-  const lockReason = !unlocked ? ATTEMPT_FIRST_REASON : serverLockReason;
 
   // Show the conversation so far. It replaces what's on screen, so showing the panel
   // again (Next keeps the page alive while the student is away) never doubles it.
@@ -120,8 +121,10 @@ export function ChatPanel({ submissionId, attemptSaved, loadHistory }: ChatPanel
 
   return (
     <Panel title="AI tutor" headingId="workspace-ai" bodyClassName="flex flex-col gap-3 p-4">
-      {lockReason ? (
-        <ChatLocked reason={lockReason} />
+      {!unlocked ? (
+        <AttemptFirstLock onGoToSubmit={onGoToSubmit} />
+      ) : serverLockReason ? (
+        <ChatLocked reason={serverLockReason} />
       ) : (
         <>
           {historyStatus === "loading" && (
