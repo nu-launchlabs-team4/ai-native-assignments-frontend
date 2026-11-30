@@ -2,7 +2,12 @@ import Link from "next/link";
 
 import { buttonClassName } from "@/components/ui/Button";
 import type { AssignmentOut } from "@/lib/api-types";
-import { assignmentSetupRoute, assignmentSubmissionsRoute, newAssignmentRoute } from "@/lib/constants";
+import {
+  assignmentSetupRoute,
+  assignmentSubmissionsRoute,
+  courseInsightsRoute,
+  newAssignmentRoute,
+} from "@/lib/constants";
 
 import type { DashboardCourse } from "../dashboard-client";
 import { JoinCode } from "./JoinCode";
@@ -48,9 +53,14 @@ export function CourseCard({ course }: { course: DashboardCourse }) {
         <h2 id={headingId} className="text-headline">
           {course.title}
         </h2>
-        <Link href={newAssignmentRoute(course.id)} className={buttonClassName({ variant: "filled", size: "small" })}>
-          New assignment
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={courseInsightsRoute(course.id)} className={buttonClassName({ variant: "tinted", size: "small" })}>
+            Class insights
+          </Link>
+          <Link href={newAssignmentRoute(course.id)} className={buttonClassName({ variant: "filled", size: "small" })}>
+            New assignment
+          </Link>
+        </div>
       </div>
       <JoinCode code={course.join_code} studentCount={course.student_count} />
       {course.assignments.length === 0 ? (

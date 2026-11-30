@@ -274,6 +274,11 @@ export function newAssignmentRoute(courseId: string): string {
   return `${ROUTES.PROFESSOR_NEW_ASSIGNMENT}?course=${encodeURIComponent(courseId)}`;
 }
 
+/** URL of the class insights across one of the professor's courses. */
+export function courseInsightsRoute(courseId: string): string {
+  return `${ROUTES.PROFESSOR}/courses/${encodeURIComponent(courseId)}/insights`;
+}
+
 /** URL of the work sessions timeline for one submission. */
 export function submissionSessionsRoute(submissionId: string): string {
   return `${submissionSummaryRoute(submissionId)}/sessions`;
