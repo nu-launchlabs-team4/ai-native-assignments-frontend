@@ -1,5 +1,6 @@
 import type { ClipboardEvent, ReactNode } from "react";
 
+import { RichText } from "@/components/RichText";
 import { Panel } from "@/components/ui/Panel";
 import { ANSWER_TYPE_LABELS, AnswerType } from "@/lib/constants";
 
@@ -87,12 +88,7 @@ export function AnswerPanel({
       className="min-h-96 lg:min-h-0"
     >
       <div className="flex flex-col gap-2 border-b border-line p-4">
-        {question.prompt.map((paragraph, index) => (
-          // Paragraphs are static text that never reorders, so the index is a stable key.
-          <p key={index} className="text-sm leading-6">
-            {paragraph}
-          </p>
-        ))}
+        <RichText text={question.prompt} className="text-sm leading-6" />
         {question.rubric && question.rubric.length > 0 && <RubricList rubric={question.rubric} />}
       </div>
       {toolbar && <div className="border-b border-line px-4 py-2">{toolbar}</div>}

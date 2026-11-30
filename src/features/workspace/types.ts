@@ -5,8 +5,8 @@ import type { StarterFile } from "./project";
 
 interface QuestionBase {
   id: string;
-  /** The question text, as paragraphs. */
-  prompt: readonly string[];
+  /** The question text, as Markdown (formatted by the PDF reader, or typed by the professor). */
+  prompt: string;
   /** Pre-filled answer, such as starter code. Usually empty. */
   starterAnswer: string;
   /** What the professor grades. Points are null when the professor hides them. */
@@ -91,8 +91,8 @@ export interface AnswerTestActions {
 export interface WorkspaceAssignment {
   id: string;
   title: string;
-  /** Overview paragraphs shown above the question list. */
-  instructions: readonly string[];
+  /** The overview shown above the question list, as Markdown. */
+  instructions: string;
   questions: readonly WorkspaceQuestion[];
   currentStep: Step;
   /** When it's due (ISO, with its zone) and what it's worth. Null when the professor didn't say. */

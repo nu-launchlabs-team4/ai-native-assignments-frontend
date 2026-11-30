@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
 
 import { DueDate } from "@/components/DueDate";
+import { RichText } from "@/components/RichText";
 import { Panel } from "@/components/ui/Panel";
 
 import type { WorkspaceQuestion } from "../types";
 import { QuestionList } from "./QuestionList";
 
 interface AssignmentPanelProps {
-  instructions: readonly string[];
+  /** The overview, as Markdown. */
+  instructions: string;
   /** When it's due and what it's worth, shown in a card above the instructions. */
   dueAt?: string | null;
   points?: number | null;
@@ -53,12 +55,7 @@ export function AssignmentPanel({
             </dl>
           </section>
         )}
-        {instructions.map((paragraph, index) => (
-          // Paragraphs are static text that never reorders, so the index is a stable key.
-          <p key={index} className="text-sm leading-6 text-muted">
-            {paragraph}
-          </p>
-        ))}
+        <RichText text={instructions} className="text-sm leading-6 text-muted" />
       </div>
       <QuestionList
         questions={questions}
