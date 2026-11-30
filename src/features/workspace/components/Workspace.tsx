@@ -171,8 +171,13 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
     <ChatPanel submissionId={submission.id} attemptSaved={!isAttemptStep} loadHistory={loadChatHistory} />
   );
 
+  // The right panel's name follows what it holds in each step.
+  const aiLabel = isSubmitted ? "Your submission" : step === Step.EXPLAIN ? "Follow-up questions" : "AI tutor";
+
   return (
     <WorkspaceShell
+      collapsible
+      aiLabel={aiLabel}
       header={
         <>
           <SidebarMenuButton />

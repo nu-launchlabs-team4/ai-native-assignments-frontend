@@ -7,6 +7,7 @@ import type { ActivityClient } from "../activity-client";
 import type { SubmissionClient } from "../submission-client";
 import { buildSubmission } from "../testing";
 import { Workspace } from "./Workspace";
+import { PANELS_STORAGE_KEY } from "./WorkspaceShell";
 
 // Monaco and MathLive can't run in jsdom, so stand in plain fields with the same accessible names.
 // vi.hoisted makes the fake available to vi.mock, which runs before the rest of the file.
@@ -349,4 +350,41 @@ describe("Workspace", () => {
 
     expect(screen.queryByRole("region", { name: "Assignment details" })).toBeNull();
   });
+
+  it("hides and shows the side panels, and remembers the choice", () => {
+    window.localStorage.removeItem(PANELS_STORAGE_KEY);
+    const { unmount } = render(
+      <Workspace client={fakeClient()} activityClient={fakeActivityClient()} initialSubmission={submission} />,
+    );
+
+    const hide = screen.getByRole("button", { name: "Hide Assignment panel" });
+    expect(hide.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: "Hide AI tutor panel" })).toBeDefined();
+    fireEvent.click(hide);
+
+    const show = screen.getByRole("button", { name: "Show Assignment panel" });
+    expect(show.getAttribute("aria-expanded")).toBe("false");
+    expect(document.getElementById(show.getAttribute("aria-controls") ?? "")?.className).toContain("lg:hidden");
+    expect(JSON.parse(window.localStorage.getItem(PANELS_STORAGE_KEY) ?? "{}")).toEqual({ instructions: false, ai: true });
+
+    // Coming back to the workspace keeps it hidden.
+    unmount();
+    render(<Workspace client={fakeClient()} activityClient={fakeActivityClient()} initialSubmission={submission} />);
+    fireEvent.click(screen.getByRole("button", { name: "Show Assignment panel" }));
+
+    expect(screen.getByRole("button", { name: "Hide Assignment panel" })).toBeDefined();
+    window.localStorage.removeItem(PANELS_STORAGE_KEY);
+  });
+
+  it("opens every panel when the browser can't store the choice", () => {
+    const blocked = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    renderWorkspace();
+
+    expect(screen.getByRole("button", { name: "Hide Assignment panel" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Hide AI tutor panel" })).toBeDefined();
+    blocked.mockRestore();
+  });
 });
+
