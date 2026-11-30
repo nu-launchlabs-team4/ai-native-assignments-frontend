@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { DueDate } from "@/components/DueDate";
-import { RichText } from "@/components/RichText";
+import { SectionedText } from "@/components/SectionedText";
 import { Panel } from "@/components/ui/Panel";
 
 import type { WorkspaceQuestion } from "../types";
@@ -55,7 +55,8 @@ export function AssignmentPanel({
             </dl>
           </section>
         )}
-        <RichText text={instructions} className="text-sm leading-6 text-muted" />
+        {/* Instructions are the panel's main content, so primary text; grey stays for metadata. */}
+        <SectionedText text={instructions} className="text-sm leading-6 text-foreground" />
       </div>
       <QuestionList
         questions={questions}
