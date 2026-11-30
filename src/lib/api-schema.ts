@@ -84,6 +84,46 @@ export interface paths {
         patch: operations["update_assignment_assignments__assignment_id__patch"];
         trace?: never;
     };
+    "/assignments/{assignment_id}/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Assignment Insights
+         * @description What one assignment's students share: misconceptions, AI use, confidence.
+         */
+        get: operations["assignment_insights_assignments__assignment_id__insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assignments/{assignment_id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Assignment Overview
+         * @description How one of the professor's assignments is going.
+         */
+        get: operations["assignment_overview_assignments__assignment_id__overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assignments/{assignment_id}/pdf": {
         parameters: {
             query?: never;
@@ -309,6 +349,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/courses/{course_id}/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Course Insights
+         * @description What a course's students share across its assignments.
+         */
+        get: operations["course_insights_courses__course_id__insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -318,6 +378,47 @@ export interface paths {
         };
         /** Health */
         get: operations["health_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/local-files/{bucket}/{path}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open Local File
+         * @description A locally stored file, for a signed link that hasn't expired. Like Supabase's signed
+         *     links, the signature is the permission, so there's no login.
+         */
+        get: operations["open_local_file_local_files__bucket___path__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/professor/attention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attention
+         * @description What needs the professor across their courses, most urgent first.
+         */
+        get: operations["attention_professor_attention_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -694,6 +795,13 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** AIUseOut */
+        AIUseOut: {
+            /** Messages Per Student */
+            messages_per_student: components["schemas"]["MessageBucket"][];
+            suggestions: components["schemas"]["SuggestionCounts"];
+            verdicts: components["schemas"]["VerdictCounts"];
+        };
         /** ActivityEventIn */
         ActivityEventIn: {
             detail?: components["schemas"]["PasteDetail"] | null;
@@ -839,6 +947,25 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** AssignmentOverviewOut */
+        AssignmentOverviewOut: {
+            /**
+             * Assignment Id
+             * Format: uuid
+             */
+            assignment_id: string;
+            /** Due At */
+            due_at: string | null;
+            funnel: components["schemas"]["ProgressFunnel"];
+            median_seconds_per_step: components["schemas"]["StepSeconds"] | null;
+            on_step: components["schemas"]["StepCounts"];
+            /** Questions */
+            questions: components["schemas"]["QuestionOverview"][];
+            review_priority: components["schemas"]["PriorityCounts"] | null;
+            timing: components["schemas"]["Timing"] | null;
+            /** Title */
+            title: string;
+        };
         /** AssignmentSubmissionsOut */
         AssignmentSubmissionsOut: {
             /**
@@ -915,6 +1042,11 @@ export interface components {
             approach_note: string;
             /** Confidence */
             confidence: number;
+        };
+        /** AttentionOut */
+        AttentionOut: {
+            /** Items */
+            items: (components["schemas"]["ReviewAttention"] | components["schemas"]["DueSoonAttention"] | components["schemas"]["DraftAttention"] | components["schemas"]["SummaryFailedAttention"])[];
         };
         /** Body_create_assignment_from_pdf_assignments_pdf_post */
         Body_create_assignment_from_pdf_assignments_pdf_post: {
@@ -1030,12 +1162,40 @@ export interface components {
             /** Reply */
             reply: string;
         };
+        /** ClassInsightsOut */
+        ClassInsightsOut: {
+            ai_use: components["schemas"]["AIUseOut"] | null;
+            /** Confidence */
+            confidence: components["schemas"]["ConfidenceRow"][] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Misconceptions */
+            misconceptions: components["schemas"]["MisconceptionOut"][] | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "course" | "assignment";
+            /** Students */
+            students: number;
+            /** Title */
+            title: string;
+        };
         /** ConceptSuggestions */
         ConceptSuggestions: {
             /** Concept */
             concept: string;
             /** Suggestions */
             suggestions: components["schemas"]["AISuggestion"][];
+        };
+        /** ConfidenceRow */
+        ConfidenceRow: {
+            /** Confidence */
+            confidence: number;
+            priority: components["schemas"]["PriorityCounts"];
         };
         /** CourseCreate */
         CourseCreate: {
@@ -1083,6 +1243,49 @@ export interface components {
             kind: "declaration";
             /** Text */
             text: string;
+        };
+        /** DraftAttention */
+        DraftAttention: {
+            /**
+             * Assignment Id
+             * Format: uuid
+             */
+            assignment_id: string;
+            /** Assignment Title */
+            assignment_title: string;
+            /** Course Title */
+            course_title: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "draft";
+        };
+        /** DueSoonAttention */
+        DueSoonAttention: {
+            /**
+             * Assignment Id
+             * Format: uuid
+             */
+            assignment_id: string;
+            /** Assignment Title */
+            assignment_title: string;
+            /** Course Title */
+            course_title: string;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /** Enrolled */
+            enrolled: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "due_soon";
+            /** Not Started */
+            not_started: number;
         };
         /**
          * EnrollmentOut
@@ -1220,10 +1423,50 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MessageBucket */
+        MessageBucket: {
+            /** Label */
+            label: string;
+            /** Students */
+            students: number;
+        };
+        /** MisconceptionOut */
+        MisconceptionOut: {
+            /** Count */
+            count: number;
+            /** Label */
+            label: string;
+            /** Of */
+            of: number;
+            /** Submission Ids */
+            submission_ids: string[];
+        };
         /** PasteDetail */
         PasteDetail: {
             /** Characters */
             characters: number;
+        };
+        /** PriorityCounts */
+        PriorityCounts: {
+            /** Needs Conversation */
+            needs_conversation: number;
+            /** Routine */
+            routine: number;
+            /** Worth Reviewing */
+            worth_reviewing: number;
+        };
+        /** ProgressFunnel */
+        ProgressFunnel: {
+            /** Attempt Done */
+            attempt_done: number;
+            /** Enrolled */
+            enrolled: number;
+            /** Revised */
+            revised: number;
+            /** Started */
+            started: number;
+            /** Submitted */
+            submitted: number;
         };
         /** QuestionCreate */
         QuestionCreate: {
@@ -1264,6 +1507,22 @@ export interface components {
             /** Starter Files */
             starter_files: components["schemas"]["StarterFile"][] | null;
         };
+        /** QuestionOverview */
+        QuestionOverview: {
+            /** Changed In Revision */
+            changed_in_revision: number | null;
+            /** Position */
+            position: number;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Test Pass Rate */
+            test_pass_rate: number | null;
+            /** Tutor Mentions */
+            tutor_mentions: number;
+        };
         /**
          * ReasoningSummary
          * @description The one-screen summary from the design doc. Never a cheating score: a review priority,
@@ -1301,6 +1560,35 @@ export interface components {
             password: string;
             /** Token Hash */
             token_hash: string;
+        };
+        /** ReviewAttention */
+        ReviewAttention: {
+            /**
+             * Assignment Id
+             * Format: uuid
+             */
+            assignment_id: string;
+            /** Assignment Title */
+            assignment_title: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "review";
+            /** Reasons */
+            reasons: string[];
+            /**
+             * Review Priority
+             * @enum {string}
+             */
+            review_priority: "worth_reviewing" | "needs_conversation";
+            /** Student Name */
+            student_name: string;
+            /**
+             * Submission Id
+             * Format: uuid
+             */
+            submission_id: string;
         };
         /**
          * ReviewPriority
@@ -1416,6 +1704,32 @@ export interface components {
          * @enum {string}
          */
         Step: "attempt" | "feedback" | "evaluate" | "revise" | "explain";
+        /** StepCounts */
+        StepCounts: {
+            /** Attempt */
+            attempt: number;
+            /** Evaluate */
+            evaluate: number;
+            /** Explain */
+            explain: number;
+            /** Feedback */
+            feedback: number;
+            /** Revise */
+            revise: number;
+        };
+        /** StepSeconds */
+        StepSeconds: {
+            /** Attempt */
+            attempt: number;
+            /** Evaluate */
+            evaluate: number;
+            /** Explain */
+            explain: number;
+            /** Feedback */
+            feedback: number;
+            /** Revise */
+            revise: number;
+        };
         /** StepSegmentOut */
         StepSegmentOut: {
             /**
@@ -1590,12 +1904,43 @@ export interface components {
              */
             submission_id: string;
         };
+        /** SuggestionCounts */
+        SuggestionCounts: {
+            /** Accepted */
+            accepted: number;
+            /** Changed */
+            changed: number;
+            /** Rejected */
+            rejected: number;
+        };
         /**
          * SuggestionJudgment
          * @description What the student did with one of the AI tutor's suggestions, in the reasoning summary.
          * @enum {string}
          */
         SuggestionJudgment: "accepted" | "changed" | "rejected";
+        /** SummaryFailedAttention */
+        SummaryFailedAttention: {
+            /**
+             * Assignment Id
+             * Format: uuid
+             */
+            assignment_id: string;
+            /** Assignment Title */
+            assignment_title: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "summary_failed";
+            /** Student Name */
+            student_name: string;
+            /**
+             * Submission Id
+             * Format: uuid
+             */
+            submission_id: string;
+        };
         /** TestRunOut */
         TestRunOut: {
             /**
@@ -1632,6 +1977,13 @@ export interface components {
             submission_id: string;
             /** Tests */
             tests: components["schemas"]["CaseResultOut"][];
+        };
+        /** Timing */
+        Timing: {
+            /** Late */
+            late: number;
+            /** On Time */
+            on_time: number;
         };
         /** TrailAnswer */
         TrailAnswer: {
@@ -1678,6 +2030,15 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VerdictCounts */
+        VerdictCounts: {
+            /** Correct */
+            correct: number;
+            /** Incorrect */
+            incorrect: number;
+            /** Partly Correct */
+            partly_correct: number;
         };
         /** WorkSessionDetailOut */
         WorkSessionDetailOut: {
@@ -1943,6 +2304,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssignmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assignment_insights_assignments__assignment_id__insights_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassInsightsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assignment_overview_assignments__assignment_id__overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOverviewOut"];
                 };
             };
             /** @description Validation Error */
@@ -2380,6 +2803,37 @@ export interface operations {
             };
         };
     };
+    course_insights_courses__course_id__insights_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassInsightsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;
@@ -2396,6 +2850,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    open_local_file_local_files__bucket___path__get: {
+        parameters: {
+            query: {
+                expires: number;
+                signature: string;
+            };
+            header?: never;
+            path: {
+                bucket: string;
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attention_professor_attention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttentionOut"];
                 };
             };
         };

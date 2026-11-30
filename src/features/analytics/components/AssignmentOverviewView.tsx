@@ -43,7 +43,9 @@ export function AssignmentOverviewView({ overview, now }: { overview: Assignment
           Overview
         </h2>
         <p className="text-callout text-muted">
-          {notStarted} of {funnel.enrolled} not started
+          {funnel.enrolled === 0
+            ? "No students have joined the course yet"
+            : `${notStarted} of ${funnel.enrolled} not started`}
           {overview.due_at && ` · due ${dueIn(overview.due_at, now)}`}
         </p>
       </div>

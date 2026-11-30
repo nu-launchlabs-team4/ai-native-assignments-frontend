@@ -5,9 +5,8 @@ import { getMockInsights, getMockOverview } from "./mock-analytics";
 import type { AssignmentOverview, AttentionOut, ClassInsights } from "./types";
 
 /**
- * The professor's analytics calls (backend #87). Until the backend has them, they return 404,
- * and the screens leave the analytics out rather than show made-up numbers for a real course.
- * The sample assignment's numbers stay in the browser, like the other review screens.
+ * The professor's analytics calls (backend #87). The sample assignment's numbers stay in the
+ * browser, like the other review screens; every real id uses the backend.
  */
 export const analyticsClient = {
   attention: (): Promise<AttentionOut> => apiFetch<AttentionOut>(API_PATHS.PROFESSOR_ATTENTION),

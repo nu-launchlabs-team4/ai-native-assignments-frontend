@@ -19,10 +19,8 @@ export function CourseInsightsLoader({ courseId }: { courseId: string }) {
       errorMessage="Couldn't load the class insights."
       loadingLabel="Loading the class insights…"
       notFound={
-        <ReviewLayout backHref={ROUTES.PROFESSOR} backLabel="Professor dashboard" eyebrow="Class insights" title="Not ready yet">
-          <p className="text-body text-muted">
-            Class insights appear here once your students&apos; reasoning summaries are written.
-          </p>
+        <ReviewLayout backHref={ROUTES.PROFESSOR} backLabel="Professor dashboard" eyebrow="Class insights" title="Course not found">
+          <p className="text-body text-muted">It may have been deleted, or it belongs to another professor.</p>
         </ReviewLayout>
       }
     >

@@ -2,7 +2,6 @@ import { MOCK_REVIEW_ASSIGNMENT_ID, MOCK_REVIEW_ASSIGNMENT_TITLE } from "@/featu
 
 import type { AssignmentOverview, ClassInsights } from "./types";
 
-// TODO(dineshbachchani1234): keep for the sample only once backend #87 has the real numbers (#102).
 // The sample assignment's analytics, so the screens can be shown without a course. A class of 24.
 const SAMPLE_OVERVIEW: AssignmentOverview = {
   assignment_id: MOCK_REVIEW_ASSIGNMENT_ID,

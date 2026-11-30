@@ -36,7 +36,7 @@ function detail(overrides: Partial<SubmissionDetail> = {}): SubmissionDetail {
 
 afterEach(() => vi.restoreAllMocks());
 
-// The analytics (backend #87) aren't built yet: they answer 404 and stay out of the page.
+// These tests are about the table, so the analytics answer 404 and stay out of the page.
 function tableOnly(table: unknown) {
   return (path: string) =>
     path.endsWith("/overview") || path.endsWith("/insights")

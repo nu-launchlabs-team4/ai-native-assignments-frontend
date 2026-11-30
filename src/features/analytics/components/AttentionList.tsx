@@ -25,7 +25,7 @@ const LINK =
   "font-medium text-foreground underline underline-offset-4 hover:text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 /**
  * The top of the professor dashboard: what needs them, most urgent first (backend #87). Review
- * items always show the summary's reasons, never a score. Hidden until the backend has the list.
+ * items always show the summary's reasons, never a score.
  */
 export function AttentionList() {
   const load = useCallback(() => analyticsClient.attention(), []);
@@ -33,7 +33,7 @@ export function AttentionList() {
   // Summaries written from here drop off the list without loading it again.
   const [written, setWritten] = useState<ReadonlySet<string>>(new Set());
 
-  // No list from the backend yet (404): leave the section out.
+  // A 404 can only mean the list isn't there for this account: leave the section out.
   if (state.kind === "not-found") return null;
 
   return (

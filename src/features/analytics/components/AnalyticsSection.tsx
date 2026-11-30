@@ -12,7 +12,7 @@ interface AnalyticsSectionProps<T> {
   errorMessage: string;
   loadingLabel: string;
   children: (data: T) => ReactNode;
-  /** Shown when the backend answers 404: by default nothing, while backend #87 isn't built. */
+  /** Shown when the backend answers 404 (not this professor's): by default nothing, since the page around it says so. */
   notFound?: ReactNode;
 }
 

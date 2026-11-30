@@ -15,6 +15,13 @@ describe("AssignmentOverviewView", () => {
     expect(screen.getByText("4 of 24 not started · due in 2 days")).toBeDefined();
   });
 
+  it("says when no student has joined yet, instead of 0 of 0", () => {
+    const empty = { enrolled: 0, started: 0, attempt_done: 0, revised: 0, submitted: 0 };
+    render(<AssignmentOverviewView overview={{ ...SAMPLE, due_at: null, funnel: empty }} now={NOW} />);
+
+    expect(screen.getByText("No students have joined the course yet")).toBeDefined();
+  });
+
   it("shows progress as text, so the bars are never the only way to read it", () => {
     render(<AssignmentOverviewView overview={SAMPLE} now={NOW} />);
 
