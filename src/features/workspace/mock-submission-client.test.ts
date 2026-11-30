@@ -30,6 +30,20 @@ describe("mockSubmissionClient", () => {
     expect(again.attempt_answers.q2).toBe("Draft");
   });
 
+  it("shows an example tutor reply, pointing into Question 1's code, once the attempt is in", async () => {
+    const started = await client.start(MOCK_ASSIGNMENT_ID);
+    expect(await client.getChatHistory(started.id)).toEqual([]);
+
+    resetMockSubmissions();
+    const finished = await feedbackStep();
+    const [reply] = await client.getChatHistory(finished.id);
+
+    expect(reply.locations?.map((location) => [location.question_id, location.start_line, location.end_line])).toEqual([
+      ["q1", 2, 3],
+      ["q1", 6, 6],
+    ]);
+  });
+
   it("returns 404 for an unknown assignment", async () => {
     await expect(client.start("nope")).rejects.toMatchObject({ status: 404 });
   });

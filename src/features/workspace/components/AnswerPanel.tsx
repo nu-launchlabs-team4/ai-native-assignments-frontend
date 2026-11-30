@@ -8,8 +8,9 @@ import { parseFiles } from "../files";
 import { parseGraph } from "../graph";
 import { parseProject } from "../project";
 import { parseLinks } from "../links";
-import type { AnswerFileActions, AnswerTestActions, WorkspaceQuestion } from "../types";
+import type { AnswerFeedback, AnswerFileActions, AnswerTestActions, WorkspaceQuestion } from "../types";
 import { AnswerEditor } from "./AnswerEditor";
+import { FeedbackPointers } from "./FeedbackPointers";
 import { RubricList } from "./RubricList";
 
 interface AnswerPanelProps {
@@ -26,6 +27,8 @@ interface AnswerPanelProps {
   fileActions?: AnswerFileActions;
   /** Running a code project's tests, where the assignment allows it. */
   testActions?: AnswerTestActions;
+  /** The tutor's latest pointers into this question's code. */
+  feedback?: AnswerFeedback;
 }
 
 function countWords(text: string): number {
@@ -74,6 +77,7 @@ export function AnswerPanel({
   onPaste,
   fileActions,
   testActions,
+  feedback,
 }: AnswerPanelProps) {
   function handlePaste(event: ClipboardEvent<HTMLDivElement>) {
     if (!readOnly) onPaste?.(event.clipboardData.getData("text/plain").length);
@@ -92,6 +96,9 @@ export function AnswerPanel({
         {question.rubric && question.rubric.length > 0 && <RubricList rubric={question.rubric} />}
       </div>
       {toolbar && <div className="border-b border-line px-4 py-2">{toolbar}</div>}
+      {feedback && feedback.locations.length > 0 && (
+        <FeedbackPointers locations={feedback.locations} onReveal={feedback.onReveal} />
+      )}
       {/* Capture, so pastes into Monaco's and MathLive's own inputs are seen too. */}
       <div className="min-h-0 flex-1" onPasteCapture={handlePaste}>
         <AnswerEditor
@@ -102,6 +109,7 @@ export function AnswerPanel({
           readOnly={readOnly}
           fileActions={fileActions}
           testActions={testActions}
+          feedback={feedback}
         />
       </div>
     </Panel>

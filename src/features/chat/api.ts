@@ -1,17 +1,26 @@
 import { apiFetch } from "@/lib/api";
 import { API_PATHS, ChatRole } from "@/lib/constants";
 
-import type { ChatMessage } from "./types";
+import type { ChatMessage, FeedbackLocation } from "./types";
+
+// TODO(dineshbachchani1234): use the generated types once backend #85 adds `locations` (#101).
 
 /** The backend's ChatHistoryOut (app/ai/schemas.py): the conversation, oldest first. */
 interface ChatHistoryResponse {
-  messages: { id: string; role: "student" | "assistant"; content: string; created_at: string }[];
+  messages: {
+    id: string;
+    role: "student" | "assistant";
+    content: string;
+    created_at: string;
+    locations?: FeedbackLocation[];
+  }[];
 }
 
 /** The backend's ChatResponse (app/ai/schemas.py): the stored reply's id and its text. */
 interface ChatResponse {
   message_id: string;
   reply: string;
+  locations?: FeedbackLocation[];
 }
 
 /**
@@ -29,6 +38,7 @@ export async function sendChatMessage(submissionId: string, message: string): Pr
     content: response.reply,
     // The backend doesn't send the time, and the reply has just arrived.
     created_at: new Date().toISOString(),
+    locations: response.locations ?? [],
   };
 }
 
@@ -41,5 +51,6 @@ export async function loadChatHistory(submissionId: string): Promise<ChatMessage
     role: message.role === "student" ? ChatRole.STUDENT : ChatRole.ASSISTANT,
     content: message.content,
     created_at: message.created_at,
+    locations: message.locations ?? [],
   }));
 }

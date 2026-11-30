@@ -26,6 +26,14 @@ describe("sendChatMessage", () => {
     });
     expect(reply).toMatchObject({ id: "m-1", role: ChatRole.ASSISTANT, content: "What happens with uppercase letters?" });
     expect(Number.isNaN(Date.parse(reply.created_at))).toBe(false);
+    expect(reply.locations).toEqual([]);
+  });
+
+  it("keeps where the reply points in the code", async () => {
+    const location = { question_id: "q1", start_line: 3, end_line: 4, note: "Check the empty string here" };
+    vi.mocked(apiFetch).mockResolvedValue({ message_id: "m-1", reply: "Look at Question 1.", locations: [location] });
+
+    expect((await sendChatMessage("sub-1", "Hi")).locations).toEqual([location]);
   });
 });
 
