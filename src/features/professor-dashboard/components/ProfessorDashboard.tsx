@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
+import { AttentionList } from "@/features/analytics/components/AttentionList";
 import { ApiError } from "@/lib/api";
 
 import { createCourse, type DashboardCourse, loadCourses } from "../dashboard-client";
@@ -51,6 +52,7 @@ export function ProfessorDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
+      <AttentionList />
       {state.kind === "ready" && <NewCourseForm onCreate={addCourse} />}
       <DashboardBody state={state} onRetry={retry} />
     </div>

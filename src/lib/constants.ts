@@ -300,6 +300,11 @@ export const API_PATHS = {
   AUTH_RESEND_CONFIRMATION: "/auth/resend-confirmation",
   // The tutor chat is per submission: POST /ai/submissions/{id}/chat (see features/chat/api.ts).
   AI_SUBMISSIONS: "/ai/submissions",
+  // Analytics (backend #87): the attention list, then /assignments/{id}/overview and
+  // /courses/{id}/insights (or /assignments/{id}/insights) through analytics-client.ts.
+  PROFESSOR_ATTENTION: "/professor/attention",
+  OVERVIEW: "/overview",
+  INSIGHTS: "/insights",
 } as const;
 
 export const ChatRole = {

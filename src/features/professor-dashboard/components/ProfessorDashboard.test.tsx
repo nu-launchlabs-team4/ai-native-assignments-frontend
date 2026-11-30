@@ -8,6 +8,11 @@ import { createCourse, type DashboardCourse, loadCourses } from "../dashboard-cl
 import { ProfessorDashboard } from "./ProfessorDashboard";
 
 vi.mock("../dashboard-client", () => ({ loadCourses: vi.fn(), createCourse: vi.fn() }));
+// The attention list has its own tests; here the backend doesn't have it yet, so it stays out.
+vi.mock("@/features/analytics/analytics-client", async () => {
+  const { ApiError: NotFound } = await import("@/lib/api");
+  return { analyticsClient: { attention: () => Promise.reject(new NotFound("Not found", 404, "not_found", null)) } };
+});
 
 const COURSE: DashboardCourse = {
   id: "c1",
@@ -31,7 +36,7 @@ describe("ProfessorDashboard", () => {
     vi.mocked(loadCourses).mockReturnValue(new Promise(() => {}));
     render(<ProfessorDashboard />);
 
-    expect(screen.getByRole("status").textContent).toBe("Loading your courses…");
+    expect(screen.getByText("Loading your courses…").getAttribute("role")).toBe("status");
   });
 
   it("lists courses with each assignment's state, date and link", async () => {
