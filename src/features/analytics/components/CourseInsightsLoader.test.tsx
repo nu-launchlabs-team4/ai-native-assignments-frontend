@@ -29,11 +29,11 @@ describe("CourseInsightsLoader", () => {
     expect(screen.getByRole("heading", { name: "Common misconceptions" })).toBeDefined();
   });
 
-  it("says plainly when there are no insights yet", async () => {
+  it("says when the course isn't the professor's", async () => {
     vi.spyOn(analyticsClient, "insights").mockRejectedValue(new ApiError("Not found", 404, "not_found", null));
     render(<CourseInsightsLoader courseId="c1" />);
     await act(async () => {});
 
-    expect(screen.getByRole("heading", { level: 1, name: "Not ready yet" })).toBeDefined();
+    expect(screen.getByRole("heading", { level: 1, name: "Course not found" })).toBeDefined();
   });
 });

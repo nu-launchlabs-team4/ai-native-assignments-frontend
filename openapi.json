@@ -27,6 +27,30 @@
         "title": "AISuggestion",
         "type": "object"
       },
+      "AIUseOut": {
+        "properties": {
+          "messages_per_student": {
+            "items": {
+              "$ref": "#/components/schemas/MessageBucket"
+            },
+            "title": "Messages Per Student",
+            "type": "array"
+          },
+          "suggestions": {
+            "$ref": "#/components/schemas/SuggestionCounts"
+          },
+          "verdicts": {
+            "$ref": "#/components/schemas/VerdictCounts"
+          }
+        },
+        "required": [
+          "suggestions",
+          "verdicts",
+          "messages_per_student"
+        ],
+        "title": "AIUseOut",
+        "type": "object"
+      },
       "ActivityEventIn": {
         "properties": {
           "detail": {
@@ -422,6 +446,87 @@
         "title": "AssignmentOut",
         "type": "object"
       },
+      "AssignmentOverviewOut": {
+        "properties": {
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "funnel": {
+            "$ref": "#/components/schemas/ProgressFunnel"
+          },
+          "median_seconds_per_step": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StepSeconds"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "on_step": {
+            "$ref": "#/components/schemas/StepCounts"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionOverview"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "review_priority": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriorityCounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "title",
+          "due_at",
+          "funnel",
+          "on_step",
+          "review_priority",
+          "timing",
+          "questions",
+          "median_seconds_per_step"
+        ],
+        "title": "AssignmentOverviewOut",
+        "type": "object"
+      },
       "AssignmentSubmissionsOut": {
         "properties": {
           "assignment_id": {
@@ -603,6 +708,44 @@
           "approach_note"
         ],
         "title": "AttemptFinish",
+        "type": "object"
+      },
+      "AttentionOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "draft": "#/components/schemas/DraftAttention",
+                  "due_soon": "#/components/schemas/DueSoonAttention",
+                  "review": "#/components/schemas/ReviewAttention",
+                  "summary_failed": "#/components/schemas/SummaryFailedAttention"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ReviewAttention"
+                },
+                {
+                  "$ref": "#/components/schemas/DueSoonAttention"
+                },
+                {
+                  "$ref": "#/components/schemas/DraftAttention"
+                },
+                {
+                  "$ref": "#/components/schemas/SummaryFailedAttention"
+                }
+              ]
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AttentionOut",
         "type": "object"
       },
       "Body_create_assignment_from_pdf_assignments_pdf_post": {
@@ -829,6 +972,80 @@
         "title": "ChatResponse",
         "type": "object"
       },
+      "ClassInsightsOut": {
+        "properties": {
+          "ai_use": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AIUseOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ConfidenceRow"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "misconceptions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/MisconceptionOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Misconceptions"
+          },
+          "scope": {
+            "enum": [
+              "course",
+              "assignment"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "students": {
+            "title": "Students",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "id",
+          "title",
+          "students",
+          "misconceptions",
+          "ai_use",
+          "confidence"
+        ],
+        "title": "ClassInsightsOut",
+        "type": "object"
+      },
       "ConceptSuggestions": {
         "properties": {
           "concept": {
@@ -848,6 +1065,23 @@
           "suggestions"
         ],
         "title": "ConceptSuggestions",
+        "type": "object"
+      },
+      "ConfidenceRow": {
+        "properties": {
+          "confidence": {
+            "title": "Confidence",
+            "type": "integer"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/PriorityCounts"
+          }
+        },
+        "required": [
+          "confidence",
+          "priority"
+        ],
+        "title": "ConfidenceRow",
         "type": "object"
       },
       "CourseCreate": {
@@ -929,6 +1163,82 @@
           "text"
         ],
         "title": "DeclarationEntry",
+        "type": "object"
+      },
+      "DraftAttention": {
+        "properties": {
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "assignment_title": {
+            "title": "Assignment Title",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "kind": {
+            "const": "draft",
+            "default": "draft",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "assignment_title",
+          "course_title"
+        ],
+        "title": "DraftAttention",
+        "type": "object"
+      },
+      "DueSoonAttention": {
+        "properties": {
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "assignment_title": {
+            "title": "Assignment Title",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "due_at": {
+            "format": "date-time",
+            "title": "Due At",
+            "type": "string"
+          },
+          "enrolled": {
+            "title": "Enrolled",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "due_soon",
+            "default": "due_soon",
+            "title": "Kind",
+            "type": "string"
+          },
+          "not_started": {
+            "title": "Not Started",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "assignment_title",
+          "course_title",
+          "due_at",
+          "enrolled",
+          "not_started"
+        ],
+        "title": "DueSoonAttention",
         "type": "object"
       },
       "EnrollmentOut": {
@@ -1227,6 +1537,56 @@
         "title": "LoginIn",
         "type": "object"
       },
+      "MessageBucket": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "students": {
+            "title": "Students",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "students"
+        ],
+        "title": "MessageBucket",
+        "type": "object"
+      },
+      "MisconceptionOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "of": {
+            "title": "Of",
+            "type": "integer"
+          },
+          "submission_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Submission Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "count",
+          "of",
+          "submission_ids"
+        ],
+        "title": "MisconceptionOut",
+        "type": "object"
+      },
       "PasteDetail": {
         "properties": {
           "characters": {
@@ -1240,6 +1600,62 @@
           "characters"
         ],
         "title": "PasteDetail",
+        "type": "object"
+      },
+      "PriorityCounts": {
+        "properties": {
+          "needs_conversation": {
+            "title": "Needs Conversation",
+            "type": "integer"
+          },
+          "routine": {
+            "title": "Routine",
+            "type": "integer"
+          },
+          "worth_reviewing": {
+            "title": "Worth Reviewing",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "routine",
+          "worth_reviewing",
+          "needs_conversation"
+        ],
+        "title": "PriorityCounts",
+        "type": "object"
+      },
+      "ProgressFunnel": {
+        "properties": {
+          "attempt_done": {
+            "title": "Attempt Done",
+            "type": "integer"
+          },
+          "enrolled": {
+            "title": "Enrolled",
+            "type": "integer"
+          },
+          "revised": {
+            "title": "Revised",
+            "type": "integer"
+          },
+          "started": {
+            "title": "Started",
+            "type": "integer"
+          },
+          "submitted": {
+            "title": "Submitted",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enrolled",
+          "started",
+          "attempt_done",
+          "revised",
+          "submitted"
+        ],
+        "title": "ProgressFunnel",
         "type": "object"
       },
       "QuestionCreate": {
@@ -1430,6 +1846,54 @@
         "title": "QuestionOut",
         "type": "object"
       },
+      "QuestionOverview": {
+        "properties": {
+          "changed_in_revision": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed In Revision"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "test_pass_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Pass Rate"
+          },
+          "tutor_mentions": {
+            "title": "Tutor Mentions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "question_id",
+          "position",
+          "test_pass_rate",
+          "changed_in_revision",
+          "tutor_mentions"
+        ],
+        "title": "QuestionOverview",
+        "type": "object"
+      },
       "ReasoningSummary": {
         "description": "The one-screen summary from the design doc. Never a cheating score: a review priority,\nalways with specific reasons.",
         "properties": {
@@ -1543,6 +2007,59 @@
           "password"
         ],
         "title": "ResetPasswordIn",
+        "type": "object"
+      },
+      "ReviewAttention": {
+        "properties": {
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "assignment_title": {
+            "title": "Assignment Title",
+            "type": "string"
+          },
+          "kind": {
+            "const": "review",
+            "default": "review",
+            "title": "Kind",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "review_priority": {
+            "enum": [
+              "worth_reviewing",
+              "needs_conversation"
+            ],
+            "title": "Review Priority",
+            "type": "string"
+          },
+          "student_name": {
+            "title": "Student Name",
+            "type": "string"
+          },
+          "submission_id": {
+            "format": "uuid",
+            "title": "Submission Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "submission_id",
+          "student_name",
+          "assignment_id",
+          "assignment_title",
+          "review_priority",
+          "reasons"
+        ],
+        "title": "ReviewAttention",
         "type": "object"
       },
       "ReviewPriority": {
@@ -1793,6 +2310,72 @@
         ],
         "title": "Step",
         "type": "string"
+      },
+      "StepCounts": {
+        "properties": {
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "evaluate": {
+            "title": "Evaluate",
+            "type": "integer"
+          },
+          "explain": {
+            "title": "Explain",
+            "type": "integer"
+          },
+          "feedback": {
+            "title": "Feedback",
+            "type": "integer"
+          },
+          "revise": {
+            "title": "Revise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attempt",
+          "feedback",
+          "evaluate",
+          "revise",
+          "explain"
+        ],
+        "title": "StepCounts",
+        "type": "object"
+      },
+      "StepSeconds": {
+        "properties": {
+          "attempt": {
+            "title": "Attempt",
+            "type": "number"
+          },
+          "evaluate": {
+            "title": "Evaluate",
+            "type": "number"
+          },
+          "explain": {
+            "title": "Explain",
+            "type": "number"
+          },
+          "feedback": {
+            "title": "Feedback",
+            "type": "number"
+          },
+          "revise": {
+            "title": "Revise",
+            "type": "number"
+          }
+        },
+        "required": [
+          "attempt",
+          "feedback",
+          "evaluate",
+          "revise",
+          "explain"
+        ],
+        "title": "StepSeconds",
+        "type": "object"
       },
       "StepSegmentOut": {
         "properties": {
@@ -2314,6 +2897,29 @@
         "title": "SubmissionTrailOut",
         "type": "object"
       },
+      "SuggestionCounts": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "changed": {
+            "title": "Changed",
+            "type": "integer"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accepted",
+          "changed",
+          "rejected"
+        ],
+        "title": "SuggestionCounts",
+        "type": "object"
+      },
       "SuggestionJudgment": {
         "description": "What the student did with one of the AI tutor's suggestions, in the reasoning summary.",
         "enum": [
@@ -2323,6 +2929,42 @@
         ],
         "title": "SuggestionJudgment",
         "type": "string"
+      },
+      "SummaryFailedAttention": {
+        "properties": {
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "assignment_title": {
+            "title": "Assignment Title",
+            "type": "string"
+          },
+          "kind": {
+            "const": "summary_failed",
+            "default": "summary_failed",
+            "title": "Kind",
+            "type": "string"
+          },
+          "student_name": {
+            "title": "Student Name",
+            "type": "string"
+          },
+          "submission_id": {
+            "format": "uuid",
+            "title": "Submission Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "submission_id",
+          "student_name",
+          "assignment_id",
+          "assignment_title"
+        ],
+        "title": "SummaryFailedAttention",
+        "type": "object"
       },
       "TestRunOut": {
         "properties": {
@@ -2395,6 +3037,24 @@
           "created_at"
         ],
         "title": "TestRunOut",
+        "type": "object"
+      },
+      "Timing": {
+        "properties": {
+          "late": {
+            "title": "Late",
+            "type": "integer"
+          },
+          "on_time": {
+            "title": "On Time",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "on_time",
+          "late"
+        ],
+        "title": "Timing",
         "type": "object"
       },
       "TrailAnswer": {
@@ -2509,6 +3169,29 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VerdictCounts": {
+        "properties": {
+          "correct": {
+            "title": "Correct",
+            "type": "integer"
+          },
+          "incorrect": {
+            "title": "Incorrect",
+            "type": "integer"
+          },
+          "partly_correct": {
+            "title": "Partly Correct",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "correct",
+          "partly_correct",
+          "incorrect"
+        ],
+        "title": "VerdictCounts",
         "type": "object"
       },
       "WorkSessionDetailOut": {
@@ -2964,6 +3647,104 @@
         "summary": "Update Assignment",
         "tags": [
           "assignments"
+        ]
+      }
+    },
+    "/assignments/{assignment_id}/insights": {
+      "get": {
+        "description": "What one assignment's students share: misconceptions, AI use, confidence.",
+        "operationId": "assignment_insights_assignments__assignment_id__insights_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassInsightsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Assignment Insights",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/assignments/{assignment_id}/overview": {
+      "get": {
+        "description": "How one of the professor's assignments is going.",
+        "operationId": "assignment_overview_assignments__assignment_id__overview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentOverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Assignment Overview",
+        "tags": [
+          "analytics"
         ]
       }
     },
@@ -3550,6 +4331,55 @@
         ]
       }
     },
+    "/courses/{course_id}/insights": {
+      "get": {
+        "description": "What a course's students share across its assignments.",
+        "operationId": "course_insights_courses__course_id__insights_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Course Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassInsightsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Course Insights",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "health_health_get",
@@ -3564,6 +4394,96 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/local-files/{bucket}/{path}": {
+      "get": {
+        "description": "A locally stored file, for a signed link that hasn't expired. Like Supabase's signed\nlinks, the signature is the permission, so there's no login.",
+        "operationId": "open_local_file_local_files__bucket___path__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bucket",
+            "required": true,
+            "schema": {
+              "title": "Bucket",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "title": "Path",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expires",
+            "required": true,
+            "schema": {
+              "title": "Expires",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "signature",
+            "required": true,
+            "schema": {
+              "title": "Signature",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Local File",
+        "tags": [
+          "local files"
+        ]
+      }
+    },
+    "/professor/attention": {
+      "get": {
+        "description": "What needs the professor across their courses, most urgent first.",
+        "operationId": "attention_professor_attention_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttentionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Attention",
+        "tags": [
+          "analytics"
+        ]
       }
     },
     "/sessions/{session_id}/end": {

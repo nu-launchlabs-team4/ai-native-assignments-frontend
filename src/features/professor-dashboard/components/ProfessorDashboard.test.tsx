@@ -8,7 +8,7 @@ import { createCourse, type DashboardCourse, loadCourses } from "../dashboard-cl
 import { ProfessorDashboard } from "./ProfessorDashboard";
 
 vi.mock("../dashboard-client", () => ({ loadCourses: vi.fn(), createCourse: vi.fn() }));
-// The attention list has its own tests; here the backend doesn't have it yet, so it stays out.
+// The attention list has its own tests; here it answers 404, so it stays out of the way.
 vi.mock("@/features/analytics/analytics-client", async () => {
   const { ApiError: NotFound } = await import("@/lib/api");
   return { analyticsClient: { attention: () => Promise.reject(new NotFound("Not found", 404, "not_found", null)) } };
