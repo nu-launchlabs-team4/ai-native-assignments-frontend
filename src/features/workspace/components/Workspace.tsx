@@ -19,7 +19,7 @@ import { AnswerPanel } from "./AnswerPanel";
 import { AssignmentPanel } from "./AssignmentPanel";
 import { EvaluationPanel } from "./EvaluationPanel";
 import { ExplainStepNote } from "./ExplainStepNote";
-import { FinishAttemptPanel } from "./FinishAttemptPanel";
+import { FINISH_ATTEMPT_ID, FinishAttemptPanel } from "./FinishAttemptPanel";
 import { FinishRevisionPanel } from "./FinishRevisionPanel";
 import { InterviewPanel } from "./InterviewPanel";
 import { PauseButton } from "./PauseButton";
@@ -28,7 +28,7 @@ import { StartedFromNote } from "./StartedFromNote";
 import { StatusBar } from "./StatusBar";
 import { StepStepper } from "./StepStepper";
 import { SubmittedSummary } from "./SubmittedSummary";
-import { WorkspaceShell } from "./WorkspaceShell";
+import { WorkspaceShell, type WorkspaceShellHandle } from "./WorkspaceShell";
 
 type Version = "revision" | "attempt";
 
@@ -57,6 +57,7 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
   const submissionId = submission.id;
   const loadInterviewQuestions = useCallback(() => client.getInterviewQuestions(submissionId), [client, submissionId]);
   const loadChatHistory = useCallback(() => client.getChatHistory(submissionId), [client, submissionId]);
+  const shell = useRef<WorkspaceShellHandle>(null);
   const fileActions = useMemo(
     () => ({
       upload: (questionId: string, file: File) => client.uploadAnswerFile(submissionId, questionId, file),
@@ -126,6 +127,13 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
     enabled: tracking,
   });
 
+  // From the locked tutor: show the Assignment panel if it's hidden, then move focus to the
+  // attempt form once it's on screen (which also scrolls it into view on narrow screens).
+  function goToSubmit() {
+    shell.current?.showPanel("instructions");
+    requestAnimationFrame(() => document.getElementById(FINISH_ATTEMPT_ID)?.focus());
+  }
+
   const progress = { answeredCount: answeredIds.size, questionCount: assignment.questions.length };
   const stepPanel =
     step === Step.ATTEMPT ? (
@@ -168,7 +176,12 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
       onSubmit={work.submitExplanation}
     />
   ) : (
-    <ChatPanel submissionId={submission.id} attemptSaved={!isAttemptStep} loadHistory={loadChatHistory} />
+    <ChatPanel
+      submissionId={submission.id}
+      attemptSaved={!isAttemptStep}
+      loadHistory={loadChatHistory}
+      onGoToSubmit={goToSubmit}
+    />
   );
 
   // The right panel's name follows what it holds in each step.
@@ -176,6 +189,7 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
 
   return (
     <WorkspaceShell
+      ref={shell}
       collapsible
       aiLabel={aiLabel}
       header={

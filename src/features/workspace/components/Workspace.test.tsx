@@ -130,7 +130,22 @@ describe("Workspace", () => {
   it("keeps the AI tutor locked during the attempt", () => {
     renderWorkspace();
 
-    expect(screen.getByText("AI tutor is locked")).toBeDefined();
+    expect(screen.getByRole("heading", { name: "The tutor opens after your attempt" })).toBeDefined();
+    expect(screen.queryByLabelText("Message the AI tutor")).toBeNull();
+  });
+
+  it("takes the student from the locked tutor to Submit attempt, showing the hidden Assignment panel", async () => {
+    window.localStorage.setItem(PANELS_STORAGE_KEY, JSON.stringify({ instructions: false, ai: true }));
+    renderWorkspace();
+    expect(screen.getByRole("button", { name: "Show Assignment panel" })).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Go to Submit attempt" }));
+    // Focus moves on the next frame, once the panel is on screen.
+    await act(() => new Promise((resolve) => requestAnimationFrame(() => resolve(undefined))));
+
+    expect(screen.getByRole("button", { name: "Hide Assignment panel" })).toBeDefined();
+    expect(document.activeElement).toBe(screen.getByRole("region", { name: "Finish your attempt" }));
+    window.localStorage.removeItem(PANELS_STORAGE_KEY);
   });
 
   it("submits the attempt, then makes answers read-only, unlocks the tutor and asks for an evaluation", async () => {

@@ -20,6 +20,9 @@ interface FinishAttemptPanelProps {
   onFinish: (confidence: number, approachNote: string) => void;
 }
 
+/** The attempt form's id, so the locked tutor panel can take the student here. */
+export const FINISH_ATTEMPT_ID = "finish-attempt-form";
+
 /** Under the question list: progress, confidence, approach note and Submit attempt. */
 export function FinishAttemptPanel({
   answeredCount,
@@ -38,7 +41,13 @@ export function FinishAttemptPanel({
   const canSubmit = allAnswered && confidence !== null && approachNote.trim() !== "" && !isFinishing;
 
   return (
-    <section aria-labelledby="finish-attempt" className="flex flex-col gap-4 border-t border-line p-4">
+    <section
+      id={FINISH_ATTEMPT_ID}
+      // Focusable from script only, for the tutor panel's Go to Submit attempt.
+      tabIndex={-1}
+      aria-labelledby="finish-attempt"
+      className="flex scroll-mt-4 flex-col gap-4 border-t border-line p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+    >
       <div className="flex items-baseline justify-between gap-2">
         <h3 id="finish-attempt" className="text-sm font-semibold">
           Finish your attempt

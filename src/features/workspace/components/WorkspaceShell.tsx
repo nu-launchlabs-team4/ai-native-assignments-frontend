@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, type Ref, useImperativeHandle, useState } from "react";
 
 interface WorkspaceShellProps {
   header: ReactNode;
@@ -14,9 +14,16 @@ interface WorkspaceShellProps {
   /** The side panels' names, for their hide and show buttons. */
   instructionsLabel?: string;
   aiLabel?: string;
+  /** Lets the workspace show a hidden panel, such as the Assignment panel for Submit attempt. */
+  ref?: Ref<WorkspaceShellHandle>;
 }
 
 type Side = "instructions" | "ai";
+
+export interface WorkspaceShellHandle {
+  /** Shows a side panel if the student hid it. */
+  showPanel: (side: Side) => void;
+}
 type OpenPanels = Record<Side, boolean>;
 
 /** Where the open or hidden panels are remembered, per browser. */
@@ -59,17 +66,21 @@ export function WorkspaceShell({
   collapsible = false,
   instructionsLabel = "Assignment",
   aiLabel = "AI tutor",
+  ref,
 }: WorkspaceShellProps) {
   // The workspace only renders in the browser (its data loads there), so storage is readable.
   const [open, setOpen] = useState<OpenPanels>(() => (collapsible ? readOpenPanels() : ALL_OPEN));
 
-  function toggle(side: Side) {
+  function setPanel(side: Side, isOpen: (current: boolean) => boolean) {
     setOpen((current) => {
-      const next = { ...current, [side]: !current[side] };
+      const next = { ...current, [side]: isOpen(current[side]) };
       saveOpenPanels(next);
       return next;
     });
   }
+
+  const toggle = (side: Side) => setPanel(side, (current) => !current);
+  useImperativeHandle(ref, () => ({ showPanel: (side) => setPanel(side, () => true) }));
 
   const columns = {
     "--workspace-left": open.instructions ? WIDTHS.instructions : RAIL_WIDTH,

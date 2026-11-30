@@ -40,17 +40,24 @@ function typeAndSend(text: string) {
 }
 
 describe("ChatPanel", () => {
-  it("is locked until the attempt is saved", () => {
-    render(<ChatPanel submissionId="sub-1" attemptSaved={false} loadHistory={noHistory} />);
+  it("is locked until the attempt is saved, and says why, what opens it and what it will do", () => {
+    const onGoToSubmit = vi.fn();
+    render(<ChatPanel submissionId="sub-1" attemptSaved={false} loadHistory={noHistory} onGoToSubmit={onGoToSubmit} />);
 
-    expect(screen.getByText("AI tutor is locked")).toBeDefined();
+    expect(screen.getByRole("heading", { name: "The tutor opens after your attempt" })).toBeDefined();
+    expect(screen.getByText(/so your thinking is on record/)).toBeDefined();
+    expect(screen.getByText("Never writes the full solution for you")).toBeDefined();
     expect(screen.queryByLabelText("Message the AI tutor")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Go to Submit attempt" }));
+    expect(onGoToSubmit).toHaveBeenCalledOnce();
   });
 
-  it("is locked when there is no submission yet", () => {
+  it("is locked when there is no submission yet, without a button when there's nowhere to go", () => {
     render(<ChatPanel submissionId={null} attemptSaved loadHistory={noHistory} />);
 
-    expect(screen.getByText("AI tutor is locked")).toBeDefined();
+    expect(screen.getByRole("heading", { name: "The tutor opens after your attempt" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Go to Submit attempt" })).toBeNull();
   });
 
   it("sends the message and shows the tutor's reply", async () => {
