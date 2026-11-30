@@ -329,4 +329,25 @@ describe("Workspace", () => {
     const saved = vi.mocked(client.saveAttemptAnswers).mock.invocationCallOrder[0];
     expect(saved).toBeLessThan(vi.mocked(client.runTests).mock.invocationCallOrder[0]);
   });
+
+  it("shows the line breaks in the instructions and the question, such as numbered steps", () => {
+    const steps = "1. Run the command 3 times.\n2. Set the temperature to 0.\n3. Change the model.";
+    const withSteps = buildSubmission({
+      assignment: {
+        ...submission.assignment,
+        instructions: "Due Dec 8. Points: 5.\nWhat you need:\n- A laptop\n- 3 GB of disk",
+        questions: [{ ...submission.assignment.questions[0], prompt: steps }],
+      },
+    });
+    render(<Workspace client={fakeClient()} activityClient={fakeActivityClient()} initialSubmission={withSteps} />);
+
+    const prompt = screen.getByText((_, element) => element?.tagName === "P" && element.textContent === steps);
+    const instructions = screen.getByText(
+      (_, element) => element?.tagName === "P" && element.textContent?.startsWith("Due Dec 8.") === true,
+    );
+    expect(prompt.className).toContain("whitespace-pre-line");
+    expect(instructions.textContent).toBe("Due Dec 8. Points: 5.\nWhat you need:\n- A laptop\n- 3 GB of disk");
+    expect(instructions.className).toContain("whitespace-pre-line");
+  });
 });
+

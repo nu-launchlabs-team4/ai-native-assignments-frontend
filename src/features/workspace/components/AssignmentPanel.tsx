@@ -28,8 +28,9 @@ export function AssignmentPanel({
     <Panel title="Assignment" headingId="workspace-assignment" bodyClassName="flex flex-col">
       <div className="flex flex-col gap-3 p-4">
         {instructions.map((paragraph, index) => (
-          // Paragraphs are static text that never reorders, so the index is a stable key.
-          <p key={index} className="text-sm leading-6 text-muted">
+          // Paragraphs are static text that never reorders, so the index is a stable key. Line
+          // breaks inside one (lists from a PDF) show as line breaks.
+          <p key={index} className="text-sm leading-6 whitespace-pre-line text-muted">
             {paragraph}
           </p>
         ))}

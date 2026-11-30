@@ -88,8 +88,9 @@ export function AnswerPanel({
     >
       <div className="flex flex-col gap-2 border-b border-line p-4">
         {question.prompt.map((paragraph, index) => (
-          // Paragraphs are static text that never reorders, so the index is a stable key.
-          <p key={index} className="text-sm leading-6">
+          // Paragraphs are static text that never reorders, so the index is a stable key. Line
+          // breaks inside one (numbered steps, lists from a PDF) show as line breaks.
+          <p key={index} className="text-sm leading-6 whitespace-pre-line">
             {paragraph}
           </p>
         ))}

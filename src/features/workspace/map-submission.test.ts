@@ -168,4 +168,11 @@ describe("toParagraphs", () => {
   it("drops empty paragraphs", () => {
     expect(toParagraphs("One.\n\n\n\nTwo.\n\n")).toEqual(["One.", "Two."]);
   });
+
+  it("keeps single line breaks, such as a PDF's numbered steps, inside their paragraph", () => {
+    expect(toParagraphs("Steps:\n1. Run it.\n2. Change it.\n\nDone.")).toEqual([
+      "Steps:\n1. Run it.\n2. Change it.",
+      "Done.",
+    ]);
+  });
 });

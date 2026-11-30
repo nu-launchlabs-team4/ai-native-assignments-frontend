@@ -17,7 +17,8 @@ const FILE_EXTENSIONS: Readonly<Record<string, string>> = {
   cpp: "cpp",
 };
 
-/** Split text into paragraphs on blank lines, dropping empty ones. */
+/** Split text into paragraphs on blank lines, dropping empty ones. Single line breaks stay in
+ * their paragraph, and the workspace shows them (whitespace-pre-line). */
 export function toParagraphs(text: string): string[] {
   return text
     .split(/\n\s*\n/)
