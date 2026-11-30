@@ -15,10 +15,24 @@ interface RichTextProps {
    * stylesheet (`katex/dist/katex.min.css`).
    */
   math?: boolean;
+  /** More remark plugins, run after the built-in ones, such as the chat's question links. */
+  plugins?: PluggableList;
+  /** Replaces how some elements render, such as in-page links. */
+  components?: Components;
 }
 
 const LINK =
   "text-accent underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+/** A link in formatted text: it opens in a new tab, and says so to screen readers. */
+export function ExternalLink({ children, ...props }: ComponentPropsWithoutRef<"a">) {
+  return (
+    <a target="_blank" rel="noopener noreferrer" className={LINK} {...props}>
+      {children}{" "}
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  );
+}
 
 // Each Markdown element in the app's type scale, so formatted text sits quietly in a panel.
 const COMPONENTS: Components = {
@@ -30,12 +44,7 @@ const COMPONENTS: Components = {
   ul: (props) => <ul className="flex list-disc flex-col gap-1 pl-5" {...props} />,
   ol: (props) => <ol className="flex list-decimal flex-col gap-1 pl-5" {...props} />,
   strong: (props) => <strong className="font-semibold text-foreground" {...props} />,
-  a: ({ children, ...props }) => (
-    <a target="_blank" rel="noopener noreferrer" className={LINK} {...props}>
-      {children}{" "}
-      <span className="sr-only">(opens in a new tab)</span>
-    </a>
-  ),
+  a: ExternalLink,
   pre: (props) => (
     <pre className="overflow-x-auto rounded-md bg-fill px-3 py-2 font-mono text-xs leading-5 text-foreground" {...props} />
   ),
@@ -55,7 +64,7 @@ const COMPONENTS: Components = {
   td: (props) => <td className="border-b border-line px-2 py-1 align-top" {...props} />,
 };
 
-type PluggableList = NonNullable<Options["remarkPlugins"]>;
+export type PluggableList = NonNullable<Options["remarkPlugins"]>;
 
 const TEXT_PLUGINS: PluggableList = [remarkGfm, remarkBreaks];
 const MATH_PLUGINS: PluggableList = [...TEXT_PLUGINS, remarkMath];
@@ -69,16 +78,16 @@ const KATEX: PluggableList = [[rehypeKatex, { throwOnError: false, errorColor: "
  * HTML is dropped and links can't run scripts (react-markdown's safe defaults), and a single
  * line break shows as one, so text a professor typed reads as they typed it.
  */
-export function RichText({ text, className = "", math = false }: RichTextProps) {
+export function RichText({ text, className = "", math = false, plugins = [], components }: RichTextProps) {
   return (
     // A wide equation scrolls sideways on its own instead of widening a narrow panel.
     <div
       className={`flex flex-col gap-3 break-words [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1 ${className}`}
     >
       <ReactMarkdown
-        remarkPlugins={math ? MATH_PLUGINS : TEXT_PLUGINS}
+        remarkPlugins={[...(math ? MATH_PLUGINS : TEXT_PLUGINS), ...plugins]}
         rehypePlugins={math ? KATEX : undefined}
-        components={COMPONENTS}
+        components={components ? { ...COMPONENTS, ...components } : COMPONENTS}
         skipHtml
       >
         {text}

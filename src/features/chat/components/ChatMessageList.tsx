@@ -3,14 +3,16 @@ import "katex/dist/katex.min.css";
 
 import { useEffect, useRef } from "react";
 
-import { RichText } from "@/components/RichText";
 import { ChatRole } from "@/lib/constants";
 
 import type { ChatMessage } from "../types";
+import { type QuestionLinks, TutorReply } from "./TutorReply";
 
 interface ChatMessageListProps {
   messages: ChatMessage[];
   isWaiting: boolean;
+  /** Links "Question N" in the tutor's replies to the question. */
+  questionLinks?: QuestionLinks;
 }
 
 const ROLE_LABEL: Record<ChatRole, string> = {
@@ -24,7 +26,7 @@ const BUBBLE_STYLE: Record<ChatRole, string> = {
 };
 
 /** The scrolling conversation between the student and the tutor. */
-export function ChatMessageList({ messages, isWaiting }: ChatMessageListProps) {
+export function ChatMessageList({ messages, isWaiting, questionLinks }: ChatMessageListProps) {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -51,7 +53,7 @@ export function ChatMessageList({ messages, isWaiting }: ChatMessageListProps) {
           <p className="sr-only">{ROLE_LABEL[message.role]} said:</p>
           {/* The tutor writes Markdown and LaTeX; the student's own words stay exactly as typed. */}
           {message.role === ChatRole.ASSISTANT ? (
-            <RichText text={message.content} math />
+            <TutorReply content={message.content} questionLinks={questionLinks} />
           ) : (
             <p className="whitespace-pre-wrap break-words">{message.content}</p>
           )}

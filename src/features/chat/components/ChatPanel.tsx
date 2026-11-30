@@ -10,11 +10,13 @@ import { ApiError } from "@/lib/api";
 import { ChatRole, ROUTES } from "@/lib/constants";
 
 import { sendChatMessage } from "../api";
+import { mentionedQuestions } from "../question-mentions";
 import type { ChatMessage } from "../types";
 import { AttemptFirstLock } from "./AttemptFirstLock";
 import { ChatComposer } from "./ChatComposer";
 import { ChatLocked } from "./ChatLocked";
 import { ChatMessageList } from "./ChatMessageList";
+import type { QuestionLinks } from "./TutorReply";
 
 interface ChatPanelProps {
   /** The student's submission. Null until they start the assignment. */
@@ -25,6 +27,10 @@ interface ChatPanelProps {
   loadHistory: () => Promise<ChatMessage[]>;
   /** Takes the student to Submit attempt, from the locked panel in step 1. */
   onGoToSubmit?: () => void;
+  /** Links "Question N" in the tutor's replies to that question. */
+  questionLinks?: QuestionLinks;
+  /** Told which questions (1-based) the latest tutor reply mentions, so the list can mark them. */
+  onMentionsChange?: (numbers: number[]) => void;
 }
 
 type HistoryStatus = "loading" | "ready" | "error";
@@ -32,7 +38,14 @@ type HistoryStatus = "loading" | "ready" | "error";
 const UNEXPECTED_ERROR_MESSAGE = "Something went wrong. Please try again.";
 
 /** The AI tutor panel in the student workspace. */
-export function ChatPanel({ submissionId, attemptSaved, loadHistory, onGoToSubmit }: ChatPanelProps) {
+export function ChatPanel({
+  submissionId,
+  attemptSaved,
+  loadHistory,
+  onGoToSubmit,
+  questionLinks,
+  onMentionsChange,
+}: ChatPanelProps) {
   const router = useRouter();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -68,6 +81,13 @@ export function ChatPanel({ submissionId, attemptSaved, loadHistory, onGoToSubmi
       cancelled = true;
     };
   }, [unlocked, loadHistory, historyLoads]);
+
+  // The latest feedback is the newest tutor reply; the list marks the questions it names.
+  const latestReply = messages.findLast((message) => message.role === ChatRole.ASSISTANT)?.content ?? "";
+  const questionCount = questionLinks?.count ?? 0;
+  useEffect(() => {
+    onMentionsChange?.(mentionedQuestions(latestReply, questionCount));
+  }, [latestReply, questionCount, onMentionsChange]);
 
   function retryHistory() {
     setHistoryStatus("loading");
@@ -142,7 +162,7 @@ export function ChatPanel({ submissionId, attemptSaved, loadHistory, onGoToSubmi
               </Button>
             </div>
           )}
-          <ChatMessageList messages={messages} isWaiting={isSending} />
+          <ChatMessageList messages={messages} isWaiting={isSending} questionLinks={questionLinks} />
           {error && (
             <ErrorMessage role="alert" className="text-sm">
               {error}

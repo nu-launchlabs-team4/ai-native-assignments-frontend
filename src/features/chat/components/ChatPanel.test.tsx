@@ -83,6 +83,33 @@ describe("ChatPanel", () => {
     expect(screen.getByText("Is **this** right?")).toBeDefined();
   });
 
+  it("links the questions the tutor names, and reports them for the list", async () => {
+    const onOpen = vi.fn();
+    const onMentionsChange = vi.fn();
+    const history: ChatMessage[] = [
+      {
+        ...REPLY,
+        content: "In Question 2, check the last index. `Q3` is a variable, and Question 9 doesn't exist. [Docs](https://docs.python.org)",
+      },
+    ];
+    render(
+      <ChatPanel
+        submissionId="sub-1"
+        attemptSaved
+        loadHistory={() => Promise.resolve(history)}
+        questionLinks={{ count: 3, onOpen }}
+        onMentionsChange={onMentionsChange}
+      />,
+    );
+    await act(async () => {});
+
+    fireEvent.click(screen.getByRole("button", { name: "Open question 2" }));
+    expect(onOpen).toHaveBeenCalledWith(2);
+    expect(screen.queryByRole("button", { name: /Open question (3|9)/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Docs (opens in a new tab)" })).toBeDefined();
+    expect(onMentionsChange).toHaveBeenLastCalledWith([2]);
+  });
+
   it("shows the rate-limit message on 429 and keeps the draft", async () => {
     sendMock.mockRejectedValue(
       new ApiError("Too many requests. Please wait a moment and try again.", 429, "rate_limited", null),

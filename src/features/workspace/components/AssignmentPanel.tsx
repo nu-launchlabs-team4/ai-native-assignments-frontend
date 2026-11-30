@@ -16,6 +16,8 @@ interface AssignmentPanelProps {
   questions: readonly WorkspaceQuestion[];
   selectedQuestionId: string;
   answeredIds: ReadonlySet<string>;
+  /** Questions the tutor's latest feedback names, marked in the list. */
+  mentionedIds?: ReadonlySet<string>;
   onSelectQuestion: (questionId: string) => void;
   /** Shown under the question list, such as the finish-attempt form. */
   footer?: ReactNode;
@@ -29,6 +31,7 @@ export function AssignmentPanel({
   questions,
   selectedQuestionId,
   answeredIds,
+  mentionedIds,
   onSelectQuestion,
   footer,
 }: AssignmentPanelProps) {
@@ -62,6 +65,7 @@ export function AssignmentPanel({
         questions={questions}
         selectedQuestionId={selectedQuestionId}
         answeredIds={answeredIds}
+        mentionedIds={mentionedIds}
         onSelect={onSelectQuestion}
       />
       {footer}
