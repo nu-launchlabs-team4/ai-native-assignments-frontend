@@ -1,27 +1,33 @@
 "use client";
 
-import { useCallback } from "react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { useReviewData } from "@/features/submissions-review/use-review-data";
 
-import { analyticsClient } from "../analytics-client";
-import { AssignmentOverviewView } from "./AssignmentOverviewView";
+interface AnalyticsSectionProps<T> {
+  /** Must keep its identity between renders (useCallback), or it loads again each time. */
+  load: () => Promise<T>;
+  errorMessage: string;
+  loadingLabel: string;
+  children: (data: T) => ReactNode;
+  /** Shown when the backend answers 404: by default nothing, while backend #87 isn't built. */
+  notFound?: ReactNode;
+}
 
-/** Loads one assignment's overview (backend #87). Left out until the backend has it. */
-export function AssignmentOverviewSection({ assignmentId }: { assignmentId: string }) {
-  const load = useCallback(() => analyticsClient.overview(assignmentId), [assignmentId]);
-  const { state, reload } = useReviewData(load, "Couldn't load the overview.");
+/** Loads one analytics section in the browser and shows it, with loading and retry states. */
+export function AnalyticsSection<T>({ load, errorMessage, loadingLabel, children, notFound = null }: AnalyticsSectionProps<T>) {
+  const { state, reload } = useReviewData(load, errorMessage);
 
   switch (state.kind) {
     case "not-found":
-      return null;
+      return notFound;
     case "loading":
       return (
         <div className="flex flex-col gap-3">
           <p role="status" className="sr-only">
-            Loading the overview…
+            {loadingLabel}
           </p>
           <div className="h-40 rounded-lg bg-line motion-safe:animate-pulse" />
         </div>
@@ -36,6 +42,6 @@ export function AssignmentOverviewSection({ assignmentId }: { assignmentId: stri
         </div>
       );
     case "ready":
-      return <AssignmentOverviewView overview={state.data} />;
+      return children(state.data);
   }
 }

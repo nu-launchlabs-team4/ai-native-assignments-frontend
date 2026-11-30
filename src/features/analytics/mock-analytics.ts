@@ -1,6 +1,6 @@
 import { MOCK_REVIEW_ASSIGNMENT_ID, MOCK_REVIEW_ASSIGNMENT_TITLE } from "@/features/submissions-review/mock-submissions";
 
-import type { AssignmentOverview } from "./types";
+import type { AssignmentOverview, ClassInsights } from "./types";
 
 // TODO(dineshbachchani1234): keep for the sample only once backend #87 has the real numbers (#102).
 // The sample assignment's analytics, so the screens can be shown without a course. A class of 24.
@@ -23,4 +23,38 @@ const SAMPLE_OVERVIEW: AssignmentOverview = {
 /** The sample assignment's overview, or null for any other assignment. */
 export function getMockOverview(assignmentId: string): AssignmentOverview | null {
   return assignmentId === MOCK_REVIEW_ASSIGNMENT_ID ? SAMPLE_OVERVIEW : null;
+}
+
+const SAMPLE_INSIGHTS: ClassInsights = {
+  scope: "assignment",
+  id: MOCK_REVIEW_ASSIGNMENT_ID,
+  title: MOCK_REVIEW_ASSIGNMENT_TITLE,
+  students: 9,
+  misconceptions: [
+    { label: "Thought uppercase vowels don't count", count: 5, of: 9, submission_ids: ["sub-1", "sub-2", "sub-3"] },
+    { label: "Counted y as a vowel", count: 3, of: 9, submission_ids: ["sub-2"] },
+    { label: "Expected an empty string to raise an error", count: 2, of: 9, submission_ids: ["sub-1"] },
+  ],
+  ai_use: {
+    suggestions: { accepted: 14, changed: 9, rejected: 4 },
+    verdicts: { correct: 4, partly_correct: 4, incorrect: 1 },
+    messages_per_student: [
+      { label: "0", students: 1 },
+      { label: "1–5", students: 4 },
+      { label: "6–15", students: 3 },
+      { label: "16+", students: 1 },
+    ],
+  },
+  confidence: [
+    { confidence: 1, priority: { routine: 0, worth_reviewing: 1, needs_conversation: 0 } },
+    { confidence: 2, priority: { routine: 1, worth_reviewing: 1, needs_conversation: 0 } },
+    { confidence: 3, priority: { routine: 2, worth_reviewing: 0, needs_conversation: 0 } },
+    { confidence: 4, priority: { routine: 1, worth_reviewing: 1, needs_conversation: 0 } },
+    { confidence: 5, priority: { routine: 1, worth_reviewing: 0, needs_conversation: 1 } },
+  ],
+};
+
+/** The sample assignment's class insights, or null for anything else. */
+export function getMockInsights(scope: ClassInsights["scope"], id: string): ClassInsights | null {
+  return scope === "assignment" && id === MOCK_REVIEW_ASSIGNMENT_ID ? SAMPLE_INSIGHTS : null;
 }

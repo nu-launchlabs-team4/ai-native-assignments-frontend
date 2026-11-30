@@ -36,10 +36,10 @@ function detail(overrides: Partial<SubmissionDetail> = {}): SubmissionDetail {
 
 afterEach(() => vi.restoreAllMocks());
 
-// The overview (backend #87) isn't built yet: it answers 404 and stays out of the page.
+// The analytics (backend #87) aren't built yet: they answer 404 and stay out of the page.
 function tableOnly(table: unknown) {
   return (path: string) =>
-    path.endsWith("/overview")
+    path.endsWith("/overview") || path.endsWith("/insights")
       ? Promise.reject(new api.ApiError("Not found", 404, "not_found", null))
       : Promise.resolve(table);
 }
@@ -90,6 +90,7 @@ describe("SubmissionsLoader", () => {
 
     expect(await screen.findByText("Alex Rivera")).toBeDefined();
     expect(await screen.findByRole("heading", { name: "Overview" })).toBeDefined();
+    expect(await screen.findByRole("heading", { name: "Class insights" })).toBeDefined();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

@@ -55,6 +55,9 @@ describe("ProfessorDashboard", () => {
     expect(within(course).getByRole("link", { name: "New assignment" }).getAttribute("href")).toBe(
       "/professor/assignments/new?course=c1",
     );
+    expect(within(course).getByRole("link", { name: "Class insights" }).getAttribute("href")).toBe(
+      "/professor/courses/c1/insights",
+    );
     expect(within(course).getByText("7K4Q-M2XP")).toBeDefined();
     expect(within(course).getByText("3 students joined")).toBeDefined();
   });

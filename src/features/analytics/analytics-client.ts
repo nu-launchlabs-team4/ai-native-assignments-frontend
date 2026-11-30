@@ -1,8 +1,8 @@
 import { apiFetch } from "@/lib/api";
 import { API_PATHS } from "@/lib/constants";
 
-import { getMockOverview } from "./mock-analytics";
-import type { AssignmentOverview, AttentionOut } from "./types";
+import { getMockInsights, getMockOverview } from "./mock-analytics";
+import type { AssignmentOverview, AttentionOut, ClassInsights } from "./types";
 
 /**
  * The professor's analytics calls (backend #87). Until the backend has them, they return 404,
@@ -16,5 +16,11 @@ export const analyticsClient = {
     return sample
       ? Promise.resolve(sample)
       : apiFetch<AssignmentOverview>(`${API_PATHS.ASSIGNMENTS}/${encodeURIComponent(assignmentId)}${API_PATHS.OVERVIEW}`);
+  },
+  /** A course's insights, or one assignment's. */
+  insights: (scope: ClassInsights["scope"], id: string): Promise<ClassInsights> => {
+    const sample = getMockInsights(scope, id);
+    const base = scope === "course" ? API_PATHS.COURSES : API_PATHS.ASSIGNMENTS;
+    return sample ? Promise.resolve(sample) : apiFetch<ClassInsights>(`${base}/${encodeURIComponent(id)}${API_PATHS.INSIGHTS}`);
   },
 };
