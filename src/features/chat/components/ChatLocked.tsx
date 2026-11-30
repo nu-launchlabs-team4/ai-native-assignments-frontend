@@ -2,7 +2,8 @@ interface ChatLockedProps {
   reason: string;
 }
 
-function LockIcon() {
+/** A padlock, decorative: the text beside it says what's locked. */
+export function LockIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 text-muted" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
       <rect x="4" y="11" width="16" height="10" rx="2" />
