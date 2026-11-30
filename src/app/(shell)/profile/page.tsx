@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Profile" };
 
 export default function ProfilePage() {
   return (
-    <ShellPage title="Profile">
+    <ShellPage title="Profile" appearance={false}>
       <ProfileView />
     </ShellPage>
   );
