@@ -36,6 +36,14 @@ function detail(overrides: Partial<SubmissionDetail> = {}): SubmissionDetail {
 
 afterEach(() => vi.restoreAllMocks());
 
+// The overview (backend #87) isn't built yet: it answers 404 and stays out of the page.
+function tableOnly(table: unknown) {
+  return (path: string) =>
+    path.endsWith("/overview")
+      ? Promise.reject(new api.ApiError("Not found", 404, "not_found", null))
+      : Promise.resolve(table);
+}
+
 describe("SubmissionsLoader", () => {
   it("loads a real assignment's submissions from the backend", async () => {
     const table: AssignmentSubmissions = {
@@ -51,16 +59,19 @@ describe("SubmissionsLoader", () => {
         },
       ],
     };
-    const fetchSpy = vi.spyOn(api, "apiFetch").mockResolvedValue(table);
+    const fetchSpy = vi.spyOn(api, "apiFetch").mockImplementation(tableOnly(table) as typeof api.apiFetch);
     render(<SubmissionsLoader assignmentId={ASSIGNMENT_ID} />);
 
     expect(await screen.findByRole("heading", { level: 1, name: "HW 10: Concurrency control" })).toBeDefined();
     expect(fetchSpy).toHaveBeenCalledWith(`/assignments/${ASSIGNMENT_ID}/submissions`);
     expect(screen.getByText("ada@uni.edu")).toBeDefined();
+    expect(screen.queryByRole("heading", { name: "Overview" })).toBeNull();
   });
 
   it("says when no student has started yet", async () => {
-    vi.spyOn(api, "apiFetch").mockResolvedValue({ assignment_id: ASSIGNMENT_ID, assignment_title: "HW 10", submissions: [] });
+    vi.spyOn(api, "apiFetch").mockImplementation(
+      tableOnly({ assignment_id: ASSIGNMENT_ID, assignment_title: "HW 10", submissions: [] }) as typeof api.apiFetch,
+    );
     render(<SubmissionsLoader assignmentId={ASSIGNMENT_ID} />);
 
     expect(await screen.findByText("No student has started this assignment yet.")).toBeDefined();
@@ -78,6 +89,7 @@ describe("SubmissionsLoader", () => {
     render(<SubmissionsLoader assignmentId="sample-1" />);
 
     expect(await screen.findByText("Alex Rivera")).toBeDefined();
+    expect(await screen.findByRole("heading", { name: "Overview" })).toBeDefined();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

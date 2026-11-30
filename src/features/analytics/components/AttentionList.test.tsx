@@ -7,7 +7,8 @@ import { ReviewPriority } from "@/lib/constants";
 
 import { analyticsClient } from "../analytics-client";
 import type { AttentionOut } from "../types";
-import { AttentionList, dueIn } from "./AttentionList";
+import { dueIn } from "../format";
+import { AttentionList } from "./AttentionList";
 
 const NOW = Date.parse("2026-11-29T12:00:00Z");
 

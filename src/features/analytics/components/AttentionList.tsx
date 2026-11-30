@@ -12,6 +12,7 @@ import { ApiError } from "@/lib/api";
 import { assignmentSetupRoute, assignmentSubmissionsRoute, submissionSummaryRoute } from "@/lib/constants";
 
 import { analyticsClient } from "../analytics-client";
+import { dueIn } from "../format";
 import type {
   AttentionItem,
   DraftAttention,
@@ -22,15 +23,6 @@ import type {
 
 const LINK =
   "font-medium text-foreground underline underline-offset-4 hover:text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
-const HOURS = new Intl.RelativeTimeFormat("en-US", { numeric: "auto" });
-const MS_PER_HOUR = 60 * 60 * 1000;
-
-/** "in 5 hours", "tomorrow", "in 2 days": how soon an assignment is due. */
-export function dueIn(dueAt: string, now: number = Date.now()): string {
-  const hours = Math.round((Date.parse(dueAt) - now) / MS_PER_HOUR);
-  return Math.abs(hours) < 24 ? HOURS.format(hours, "hour") : HOURS.format(Math.round(hours / 24), "day");
-}
-
 /**
  * The top of the professor dashboard: what needs them, most urgent first (backend #87). Review
  * items always show the summary's reasons, never a score. Hidden until the backend has the list.

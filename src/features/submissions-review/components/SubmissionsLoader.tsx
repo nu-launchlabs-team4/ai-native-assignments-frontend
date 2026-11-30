@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 
+import { AssignmentOverviewSection } from "@/features/analytics/components/AssignmentOverviewSection";
 import { ROUTES } from "@/lib/constants";
 
 import { reviewClient } from "../review-client";
@@ -29,6 +30,7 @@ export function SubmissionsLoader({ assignmentId }: { assignmentId: string }) {
   const { data } = state;
   return (
     <ReviewLayout backHref={ROUTES.PROFESSOR} backLabel="Professor dashboard" eyebrow="Submissions" title={data.assignment_title}>
+      <AssignmentOverviewSection assignmentId={assignmentId} />
       {data.submissions.length > 0 ? (
         <SubmissionsTable submissions={data.submissions} />
       ) : (
