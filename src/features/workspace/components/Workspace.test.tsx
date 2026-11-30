@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { Step, SubmissionStatus } from "@/lib/constants";
+import { ChatRole, Step, SubmissionStatus } from "@/lib/constants";
 
 import type { ActivityClient } from "../activity-client";
 import type { SubmissionClient } from "../submission-client";
@@ -364,6 +364,29 @@ describe("Workspace", () => {
     renderWorkspace();
 
     expect(screen.queryByRole("region", { name: "Assignment details" })).toBeNull();
+  });
+
+  it("opens the question the tutor's feedback names, and marks it in the list", async () => {
+    const client = fakeClient();
+    vi.mocked(client.getChatHistory).mockResolvedValue([
+      { id: "m1", role: ChatRole.ASSISTANT, content: "Look again at Question 3.", created_at: "2026-11-20T00:00:00Z" },
+    ]);
+    render(
+      <Workspace
+        client={client}
+        activityClient={fakeActivityClient()}
+        initialSubmission={buildSubmission({ current_step: Step.FEEDBACK })}
+      />,
+    );
+    await act(async () => {});
+
+    const questions = screen.getByRole("navigation", { name: "Questions" });
+    expect(within(questions).getByRole("button", { name: /Question 3.*mentioned in the tutor's latest feedback/ })).toBeDefined();
+    expect(within(questions).getByRole("button", { name: /^Question 1/ }).textContent).not.toContain("In feedback");
+
+    fireEvent.click(screen.getByRole("button", { name: "Open question 3" }));
+
+    expect(screen.getByRole("heading", { name: "Question 3" })).toBeDefined();
   });
 
   it("hides and shows the side panels, and remembers the choice", () => {

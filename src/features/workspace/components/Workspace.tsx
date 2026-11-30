@@ -32,6 +32,9 @@ import { WorkspaceShell, type WorkspaceShellHandle } from "./WorkspaceShell";
 
 type Version = "revision" | "attempt";
 
+// Tailwind's lg breakpoint, where the three panes sit side by side.
+const WIDE_SCREEN = "(min-width: 64rem)";
+
 const VERSIONS: readonly Segment<Version>[] = [
   { value: "revision", label: "Revision" },
   { value: "attempt", label: "Original attempt" },
@@ -58,6 +61,8 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
   const loadInterviewQuestions = useCallback(() => client.getInterviewQuestions(submissionId), [client, submissionId]);
   const loadChatHistory = useCallback(() => client.getChatHistory(submissionId), [client, submissionId]);
   const shell = useRef<WorkspaceShellHandle>(null);
+  // The questions the tutor's latest feedback names, by number (1-based).
+  const [mentioned, setMentioned] = useState<number[]>([]);
   const fileActions = useMemo(
     () => ({
       upload: (questionId: string, file: File) => client.uploadAnswerFile(submissionId, questionId, file),
@@ -134,6 +139,27 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
     requestAnimationFrame(() => document.getElementById(FINISH_ATTEMPT_ID)?.focus());
   }
 
+  const questionIds = useMemo(() => assignment.questions.map((item) => item.id), [assignment.questions]);
+  const mentionedIds = useMemo(
+    () => new Set(mentioned.map((number) => questionIds[number - 1]).filter(Boolean)),
+    [mentioned, questionIds],
+  );
+  // "Question 2" in a tutor reply opens it. Narrow screens stack the panes, so bring it into view.
+  const questionLinks = useMemo(
+    () => ({
+      count: questionIds.length,
+      onOpen: (number: number) => {
+        const id = questionIds[number - 1];
+        if (!id) return;
+        setSelectedQuestionId(id);
+        if (!window.matchMedia(WIDE_SCREEN).matches) {
+          document.getElementById("workspace-answer")?.scrollIntoView({ block: "start" });
+        }
+      },
+    }),
+    [questionIds],
+  );
+
   const progress = { answeredCount: answeredIds.size, questionCount: assignment.questions.length };
   const stepPanel =
     step === Step.ATTEMPT ? (
@@ -181,6 +207,8 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
       attemptSaved={!isAttemptStep}
       loadHistory={loadChatHistory}
       onGoToSubmit={goToSubmit}
+      questionLinks={questionLinks}
+      onMentionsChange={setMentioned}
     />
   );
 
@@ -222,6 +250,7 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
           questions={assignment.questions}
           selectedQuestionId={selectedQuestionId}
           answeredIds={answeredIds}
+          mentionedIds={mentionedIds}
           onSelectQuestion={setSelectedQuestionId}
           footer={stepPanel}
         />
