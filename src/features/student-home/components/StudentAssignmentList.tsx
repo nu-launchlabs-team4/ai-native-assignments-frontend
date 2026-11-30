@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { DueDate } from "@/components/DueDate";
 import type { StudentAssignmentOut } from "@/lib/api-types";
 import { studentAssignmentRoute, SubmissionStatus } from "@/lib/constants";
 
@@ -20,7 +21,15 @@ export function StudentAssignmentList({ assignments }: { assignments: readonly S
               >
                 {assignment.title}
               </Link>
-              <span className="text-footnote text-muted">{assignment.course_title}</span>
+              <span className="text-footnote text-muted">
+                {assignment.course_title}
+                {assignment.due_at && (
+                  <>
+                    {" · Due "}
+                    <DueDate iso={assignment.due_at} hideRelative={submitted} />
+                  </>
+                )}
+              </span>
             </div>
             <span
               className={`rounded-full px-2 py-0.5 text-caption font-medium ${submitted ? "bg-fill text-foreground" : "bg-accent-soft text-accent"}`}

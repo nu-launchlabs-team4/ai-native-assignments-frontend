@@ -198,6 +198,8 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
       instructions={
         <AssignmentPanel
           instructions={assignment.instructions}
+          dueAt={assignment.dueAt}
+          points={assignment.points}
           questions={assignment.questions}
           selectedQuestionId={selectedQuestionId}
           answeredIds={answeredIds}

@@ -329,4 +329,24 @@ describe("Workspace", () => {
     const saved = vi.mocked(client.saveAttemptAnswers).mock.invocationCallOrder[0];
     expect(saved).toBeLessThan(vi.mocked(client.runTests).mock.invocationCallOrder[0]);
   });
+
+  it("shows the due date and points at the top of the assignment", () => {
+    const due = buildSubmission({
+      assignment: { ...submission.assignment, due_at: "2099-12-08T19:59:00Z", points: 5 },
+    });
+    render(<Workspace client={fakeClient()} activityClient={fakeActivityClient()} initialSubmission={due} />);
+
+    const details = screen.getByRole("region", { name: "Assignment details" });
+    expect(within(details).getByText("Due")).toBeDefined();
+    expect(details.querySelector("time")?.getAttribute("dateTime")).toBe("2099-12-08T19:59:00Z");
+    expect(details.textContent).toContain("In ");
+    expect(within(details).getByText("Points")).toBeDefined();
+    expect(within(details).getByText("5")).toBeDefined();
+  });
+
+  it("leaves the details out when the assignment has neither", () => {
+    renderWorkspace();
+
+    expect(screen.queryByRole("region", { name: "Assignment details" })).toBeNull();
+  });
 });

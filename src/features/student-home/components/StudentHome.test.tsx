@@ -22,6 +22,8 @@ const NOT_STARTED: StudentAssignmentOut = {
   submission_id: null,
   status: null,
   current_step: null,
+  due_at: null,
+  points: null,
 };
 const IN_PROGRESS: StudentAssignmentOut = {
   ...NOT_STARTED,
@@ -128,4 +130,19 @@ describe("StudentHome", () => {
 
     expect(screen.getByRole("link", { name: "Week 3: Counting and loops" })).toBeDefined();
   });
+
+  it("shows each assignment's due date, without the countdown once it's handed in", async () => {
+    loadMock.mockResolvedValue([
+      { ...NOT_STARTED, due_at: "2099-12-08T19:59:00Z" },
+      { ...IN_PROGRESS, status: SubmissionStatus.SUBMITTED, due_at: "2026-11-01T19:59:00Z" },
+    ]);
+    await renderHome();
+
+    const [open, handedIn] = within(screen.getByRole("list", { name: "Your assignments" })).getAllByRole("listitem");
+    expect(open.querySelector("time")?.getAttribute("dateTime")).toBe("2099-12-08T19:59:00Z");
+    expect(open.textContent).toContain("In ");
+    expect(handedIn.querySelector("time")).not.toBeNull();
+    expect(handedIn.textContent).not.toContain("Past due");
+  });
 });
+

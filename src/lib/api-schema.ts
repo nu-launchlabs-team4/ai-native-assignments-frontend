@@ -768,6 +768,8 @@ export interface components {
              * Format: uuid
              */
             course_id: string;
+            /** Due At */
+            due_at?: string | null;
             /** @default ai_interview */
             final_check: components["schemas"]["FinalCheck"];
             /** @default hints */
@@ -777,6 +779,8 @@ export interface components {
              * @default
              */
             instructions: string;
+            /** Points */
+            points?: number | null;
             /** Previous Assignment Id */
             previous_assignment_id?: string | null;
             /** Questions */
@@ -807,6 +811,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Due At */
+            due_at: string | null;
             final_check: components["schemas"]["FinalCheck"];
             help_level: components["schemas"]["HelpLevel"];
             /**
@@ -816,6 +822,8 @@ export interface components {
             id: string;
             /** Instructions */
             instructions: string;
+            /** Points */
+            points: number | null;
             /** Previous Assignment Id */
             previous_assignment_id: string | null;
             /** Published At */
@@ -850,6 +858,8 @@ export interface components {
         AssignmentUpdate: {
             /** @default permitted */
             ai_policy: components["schemas"]["AIPolicy"];
+            /** Due At */
+            due_at?: string | null;
             /** @default ai_interview */
             final_check: components["schemas"]["FinalCheck"];
             /** @default hints */
@@ -859,6 +869,8 @@ export interface components {
              * @default
              */
             instructions: string;
+            /** Points */
+            points?: number | null;
             /** Previous Assignment Id */
             previous_assignment_id?: string | null;
             /** Questions */
@@ -1431,11 +1443,15 @@ export interface components {
             /** Course Title */
             course_title: string;
             current_step: components["schemas"]["Step"] | null;
+            /** Due At */
+            due_at: string | null;
             /**
              * Id
              * Format: uuid
              */
             id: string;
+            /** Points */
+            points: number | null;
             /**
              * Published At
              * Format: date-time

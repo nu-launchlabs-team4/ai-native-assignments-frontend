@@ -14,6 +14,8 @@ const BASE: StudentAssignmentOut = {
   submission_id: null,
   status: null,
   current_step: null,
+  due_at: null,
+  points: null,
 };
 
 describe("progressLabel", () => {
