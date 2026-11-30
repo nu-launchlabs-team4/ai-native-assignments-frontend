@@ -17,14 +17,6 @@ const FILE_EXTENSIONS: Readonly<Record<string, string>> = {
   cpp: "cpp",
 };
 
-/** Split text into paragraphs on blank lines, dropping empty ones. */
-export function toParagraphs(text: string): string[] {
-  return text
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter((paragraph) => paragraph !== "");
-}
-
 /** The editor tab name for a code question, such as "solution.py". */
 export function fileNameFor(language: string): string {
   return `solution.${FILE_EXTENSIONS[language] ?? "txt"}`;
@@ -49,7 +41,7 @@ function starterAnswerOf(question: QuestionOut): string {
 function toWorkspaceQuestion(question: QuestionOut, testRunsEnabled: boolean): WorkspaceQuestion {
   const base = {
     id: question.id,
-    prompt: toParagraphs(question.prompt),
+    prompt: question.prompt,
     starterAnswer: starterAnswerOf(question),
     rubric: question.rubric ?? [],
   };
@@ -78,7 +70,7 @@ export function toWorkspaceAssignment(submission: SubmissionOut): WorkspaceAssig
   return {
     id: assignment.id,
     title: assignment.title,
-    instructions: toParagraphs(assignment.instructions),
+    instructions: assignment.instructions,
     questions: [...assignment.questions]
       .sort((a, b) => a.position - b.position)
       .map((question) => toWorkspaceQuestion(question, assignment.test_runs_enabled)),

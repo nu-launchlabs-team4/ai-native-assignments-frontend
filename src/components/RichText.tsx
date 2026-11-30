@@ -1,0 +1,63 @@
+import type { ComponentPropsWithoutRef } from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkBreaks from "remark-breaks";
+import remarkGfm from "remark-gfm";
+
+interface RichTextProps {
+  /** Markdown, such as an assignment's instructions read from a PDF, or text a professor typed. */
+  text: string;
+  className?: string;
+}
+
+const LINK =
+  "text-accent underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+// Each Markdown element in the app's type scale, so formatted text sits quietly in a panel.
+const COMPONENTS: Components = {
+  h1: (props) => <h3 className="mt-2 text-callout font-semibold text-foreground first:mt-0" {...props} />,
+  h2: (props) => <h3 className="mt-2 text-callout font-semibold text-foreground first:mt-0" {...props} />,
+  h3: (props) => <h4 className="mt-1 font-semibold text-foreground first:mt-0" {...props} />,
+  h4: (props) => <h4 className="mt-1 font-semibold text-foreground first:mt-0" {...props} />,
+  p: (props) => <p {...props} />,
+  ul: (props) => <ul className="flex list-disc flex-col gap-1 pl-5" {...props} />,
+  ol: (props) => <ol className="flex list-decimal flex-col gap-1 pl-5" {...props} />,
+  strong: (props) => <strong className="font-semibold text-foreground" {...props} />,
+  a: ({ children, ...props }) => (
+    <a target="_blank" rel="noopener noreferrer" className={LINK} {...props}>
+      {children}{" "}
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  ),
+  pre: (props) => (
+    <pre className="overflow-x-auto rounded-md bg-fill px-3 py-2 font-mono text-xs leading-5 text-foreground" {...props} />
+  ),
+  code: ({ className, ...props }: ComponentPropsWithoutRef<"code">) =>
+    // Code inside a block keeps the block's look; inline code gets its own chip.
+    className?.startsWith("language-") ? (
+      <code className={className} {...props} />
+    ) : (
+      <code className="rounded bg-fill px-1 py-0.5 font-mono text-[0.85em] text-foreground" {...props} />
+    ),
+  table: (props) => (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left text-xs" {...props} />
+    </div>
+  ),
+  th: (props) => <th className="border-b border-line px-2 py-1 font-semibold text-foreground" {...props} />,
+  td: (props) => <td className="border-b border-line px-2 py-1 align-top" {...props} />,
+};
+
+/**
+ * Formatted text: headings, lists, numbered steps, code, tables and links, from Markdown. Raw
+ * HTML is dropped and links can't run scripts (react-markdown's safe defaults), and a single
+ * line break shows as one, so text a professor typed reads as they typed it.
+ */
+export function RichText({ text, className = "" }: RichTextProps) {
+  return (
+    <div className={`flex flex-col gap-3 break-words ${className}`}>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} components={COMPONENTS} skipHtml>
+        {text}
+      </ReactMarkdown>
+    </div>
+  );
+}

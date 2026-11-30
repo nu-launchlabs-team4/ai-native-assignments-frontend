@@ -7,23 +7,25 @@ import {
   fileNameFor,
   initialAnswers,
   isAnswered,
-  toParagraphs,
   toWorkspaceAssignment,
 } from "./map-submission";
 import type { WorkspaceQuestion } from "./types";
 import { buildSubmission } from "./testing";
 
 describe("toWorkspaceAssignment", () => {
-  it("splits prompts and instructions into paragraphs and keeps question order", () => {
-    const assignment = toWorkspaceAssignment(buildSubmission());
+  it("passes the text through as Markdown and keeps question order", () => {
+    const submission = buildSubmission();
+    const assignment = toWorkspaceAssignment(submission);
 
-    expect(assignment.instructions).toHaveLength(2);
+    expect(assignment.instructions).toBe(submission.assignment.instructions);
     expect(assignment.questions.map((q) => q.answerType)).toEqual([
       AnswerType.CODE,
       AnswerType.TEXT,
       AnswerType.MATH,
     ]);
-    expect(assignment.questions[0].prompt).toHaveLength(3);
+    expect(assignment.questions[0].prompt).toBe(
+      [...submission.assignment.questions].sort((a, b) => a.position - b.position)[0].prompt,
+    );
     expect(assignment.currentStep).toBe(Step.ATTEMPT);
   });
 
@@ -63,10 +65,10 @@ describe("initialAnswers", () => {
 });
 
 describe("isAnswered", () => {
-  const text: WorkspaceQuestion = { id: "q", prompt: [], starterAnswer: "", answerType: AnswerType.TEXT };
+  const text: WorkspaceQuestion = { id: "q", prompt: "", starterAnswer: "", answerType: AnswerType.TEXT };
   const code: WorkspaceQuestion = {
     id: "q",
-    prompt: [],
+    prompt: "",
     starterAnswer: "def f():\n  pass",
     answerType: AnswerType.CODE,
     language: "python",
@@ -74,7 +76,7 @@ describe("isAnswered", () => {
   };
   const links: WorkspaceQuestion = {
     id: "q",
-    prompt: [],
+    prompt: "",
     starterAnswer: "",
     answerType: AnswerType.LINK,
     linkLabels: ["Deployed app", "Source repository"],
@@ -91,13 +93,13 @@ describe("isAnswered", () => {
   });
 
   it("needs a file for a file question", () => {
-    const files: WorkspaceQuestion = { id: "q", prompt: [], starterAnswer: "", answerType: AnswerType.FILE };
+    const files: WorkspaceQuestion = { id: "q", prompt: "", starterAnswer: "", answerType: AnswerType.FILE };
     expect(isAnswered(files, "[]")).toBe(false);
     expect(isAnswered(files, JSON.stringify([{ path: "s/q/a.png", name: "a.png", caption: "" }]))).toBe(true);
   });
 
   it("needs a node for a graph question", () => {
-    const graph: WorkspaceQuestion = { id: "q", prompt: [], starterAnswer: "", answerType: AnswerType.GRAPH };
+    const graph: WorkspaceQuestion = { id: "q", prompt: "", starterAnswer: "", answerType: AnswerType.GRAPH };
     expect(isAnswered(graph, JSON.stringify({ nodes: [], edges: [] }))).toBe(false);
     expect(isAnswered(graph, JSON.stringify({ nodes: [{ id: "a", label: "T1" }], edges: [] }))).toBe(true);
   });
@@ -105,7 +107,7 @@ describe("isAnswered", () => {
   it("needs a change to a code project's starter files", () => {
     const project: WorkspaceQuestion = {
       id: "q",
-      prompt: [],
+      prompt: "",
       starterAnswer: "",
       answerType: AnswerType.CODE_PROJECT,
       language: "java",
@@ -161,11 +163,5 @@ describe("toWorkspaceAssignment with a code project", () => {
     expect(projectAssignment("python", true).questions[0]).toMatchObject({ canRunTests: true });
     expect(projectAssignment("javascript", true).questions[0]).toMatchObject({ canRunTests: false });
     expect(projectAssignment("java", false).questions[0]).toMatchObject({ canRunTests: false });
-  });
-});
-
-describe("toParagraphs", () => {
-  it("drops empty paragraphs", () => {
-    expect(toParagraphs("One.\n\n\n\nTwo.\n\n")).toEqual(["One.", "Two."]);
   });
 });
