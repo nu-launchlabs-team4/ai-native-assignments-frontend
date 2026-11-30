@@ -53,4 +53,32 @@ describe("RichText", () => {
     expect(safe.getAttribute("rel")).toBe("noopener noreferrer");
     expect(screen.queryByRole("link", { name: /bad/ })?.getAttribute("href") ?? "").not.toContain("javascript");
   });
+
+  it("renders inline and block math when math is on, with MathML for screen readers", () => {
+    const { container } = render(<RichText text={"The sum is $n^2$.\n\n$$\n\\frac{a}{b}\n$$"} math />);
+
+    expect(container.querySelectorAll(".katex")).toHaveLength(2);
+    expect(container.querySelector(".katex-display")).not.toBeNull();
+    expect(container.querySelector("math annotation")?.textContent).toBe("n^2");
+  });
+
+  it("leaves dollar signs alone when math is off, so prices stay prices", () => {
+    const { container } = render(<RichText text="Tickets cost $5 and $10." />);
+
+    expect(container.querySelector(".katex")).toBeNull();
+    expect(container.textContent).toBe("Tickets cost $5 and $10.");
+  });
+
+  it("shows broken LaTeX as its source instead of failing", () => {
+    const { container } = render(<RichText text={"Try $\\frac{1}{$ here."} math />);
+
+    expect(container.textContent).toContain("here.");
+    expect(container.textContent).toContain("\\frac{1}{");
+  });
+
+  it("doesn't run untrusted LaTeX commands such as links", () => {
+    const { container } = render(<RichText text={"$\\href{javascript:alert(1)}{x}$"} math />);
+
+    expect(container.querySelector("a")).toBeNull();
+  });
 });

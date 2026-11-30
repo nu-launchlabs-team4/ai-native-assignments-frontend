@@ -1,12 +1,20 @@
 import type { ComponentPropsWithoutRef } from "react";
-import ReactMarkdown, { type Components } from "react-markdown";
+import ReactMarkdown, { type Components, type Options } from "react-markdown";
+import rehypeKatex from "rehype-katex";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 
 interface RichTextProps {
   /** Markdown, such as an assignment's instructions read from a PDF, or text a professor typed. */
   text: string;
   className?: string;
+  /**
+   * Render LaTeX between `$...$` (inline) and `$$...$$` (a block), as the AI tutor writes it.
+   * Off by default: in an assignment's text, "$5" is a price. The page also needs KaTeX's
+   * stylesheet (`katex/dist/katex.min.css`).
+   */
+  math?: boolean;
 }
 
 const LINK =
@@ -47,15 +55,32 @@ const COMPONENTS: Components = {
   td: (props) => <td className="border-b border-line px-2 py-1 align-top" {...props} />,
 };
 
+type PluggableList = NonNullable<Options["remarkPlugins"]>;
+
+const TEXT_PLUGINS: PluggableList = [remarkGfm, remarkBreaks];
+const MATH_PLUGINS: PluggableList = [...TEXT_PLUGINS, remarkMath];
+// A typo in the LaTeX shows the source in the text color, not KaTeX's red (red is the brand,
+// and errors elsewhere get an icon). KaTeX's defaults stay: no \href or other untrusted commands.
+const KATEX: PluggableList = [[rehypeKatex, { throwOnError: false, errorColor: "currentColor" }]];
+
 /**
- * Formatted text: headings, lists, numbered steps, code, tables and links, from Markdown. Raw
+ * Formatted text: headings, lists, numbered steps, code, tables and links (and math, when
+ * `math` is on), from Markdown. Raw
  * HTML is dropped and links can't run scripts (react-markdown's safe defaults), and a single
  * line break shows as one, so text a professor typed reads as they typed it.
  */
-export function RichText({ text, className = "" }: RichTextProps) {
+export function RichText({ text, className = "", math = false }: RichTextProps) {
   return (
-    <div className={`flex flex-col gap-3 break-words ${className}`}>
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} components={COMPONENTS} skipHtml>
+    // A wide equation scrolls sideways on its own instead of widening a narrow panel.
+    <div
+      className={`flex flex-col gap-3 break-words [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1 ${className}`}
+    >
+      <ReactMarkdown
+        remarkPlugins={math ? MATH_PLUGINS : TEXT_PLUGINS}
+        rehypePlugins={math ? KATEX : undefined}
+        components={COMPONENTS}
+        skipHtml
+      >
         {text}
       </ReactMarkdown>
     </div>
