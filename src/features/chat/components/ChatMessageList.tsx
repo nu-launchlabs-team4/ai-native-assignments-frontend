@@ -1,5 +1,9 @@
+// KaTeX's stylesheet for the math in tutor replies; its fonts are bundled, not fetched elsewhere.
+import "katex/dist/katex.min.css";
+
 import { useEffect, useRef } from "react";
 
+import { RichText } from "@/components/RichText";
 import { ChatRole } from "@/lib/constants";
 
 import type { ChatMessage } from "../types";
@@ -42,10 +46,15 @@ export function ChatMessageList({ messages, isWaiting }: ChatMessageListProps) {
       {messages.map((message) => (
         <div
           key={message.id}
-          className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${BUBBLE_STYLE[message.role]}`}
+          className={`max-w-[85%] min-w-0 rounded-lg px-3 py-2 text-sm ${BUBBLE_STYLE[message.role]}`}
         >
           <p className="sr-only">{ROLE_LABEL[message.role]} said:</p>
-          <p className="whitespace-pre-wrap break-words">{message.content}</p>
+          {/* The tutor writes Markdown and LaTeX; the student's own words stay exactly as typed. */}
+          {message.role === ChatRole.ASSISTANT ? (
+            <RichText text={message.content} math />
+          ) : (
+            <p className="whitespace-pre-wrap break-words">{message.content}</p>
+          )}
         </div>
       ))}
       {isWaiting && (

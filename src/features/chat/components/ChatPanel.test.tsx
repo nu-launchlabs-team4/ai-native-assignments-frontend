@@ -71,6 +71,18 @@ describe("ChatPanel", () => {
     expect(sendMock).toHaveBeenCalledWith("sub-1", "Why is my output off by one?");
   });
 
+  it("formats the tutor's reply but keeps the student's message as typed", async () => {
+    sendMock.mockResolvedValue({ ...REPLY, content: "Check **the last index**:\n\n- try `[]`\n- then $n = 1$" });
+    await renderUnlocked();
+
+    typeAndSend("Is **this** right?");
+
+    expect((await screen.findByText("the last index")).tagName).toBe("STRONG");
+    expect(screen.getByText("[]").tagName).toBe("CODE");
+    expect(document.querySelector(".katex")).not.toBeNull();
+    expect(screen.getByText("Is **this** right?")).toBeDefined();
+  });
+
   it("shows the rate-limit message on 429 and keeps the draft", async () => {
     sendMock.mockRejectedValue(
       new ApiError("Too many requests. Please wait a moment and try again.", 429, "rate_limited", null),
