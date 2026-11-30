@@ -95,6 +95,9 @@ export interface WorkspaceAssignment {
   instructions: readonly string[];
   questions: readonly WorkspaceQuestion[];
   currentStep: Step;
+  /** When it's due (ISO, with its zone) and what it's worth. Null when the professor didn't say. */
+  dueAt: string | null;
+  points: number | null;
 }
 
 /** The student's answers, keyed by question id. */

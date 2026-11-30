@@ -208,6 +208,18 @@
             "title": "Course Id",
             "type": "string"
           },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
           "final_check": {
             "$ref": "#/components/schemas/FinalCheck",
             "default": "ai_interview"
@@ -221,6 +233,19 @@
             "maxLength": 20000,
             "title": "Instructions",
             "type": "string"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
           },
           "previous_assignment_id": {
             "anyOf": [
@@ -283,6 +308,18 @@
             "title": "Created At",
             "type": "string"
           },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
           "final_check": {
             "$ref": "#/components/schemas/FinalCheck"
           },
@@ -297,6 +334,17 @@
           "instructions": {
             "title": "Instructions",
             "type": "string"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
           },
           "previous_assignment_id": {
             "anyOf": [
@@ -363,6 +411,8 @@
           "help_level",
           "final_check",
           "rubric_points_visible",
+          "due_at",
+          "points",
           "test_runs_enabled",
           "previous_assignment_id",
           "published_at",
@@ -406,6 +456,18 @@
             "$ref": "#/components/schemas/AIPolicy",
             "default": "permitted"
           },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
           "final_check": {
             "$ref": "#/components/schemas/FinalCheck",
             "default": "ai_interview"
@@ -419,6 +481,19 @@
             "maxLength": 20000,
             "title": "Instructions",
             "type": "string"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
           },
           "previous_assignment_id": {
             "anyOf": [
@@ -1765,10 +1840,33 @@
               }
             ]
           },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
           },
           "published_at": {
             "format": "date-time",
@@ -1808,6 +1906,8 @@
           "course_id",
           "course_title",
           "published_at",
+          "due_at",
+          "points",
           "submission_id",
           "status",
           "current_step"

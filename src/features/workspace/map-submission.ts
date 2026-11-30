@@ -83,6 +83,8 @@ export function toWorkspaceAssignment(submission: SubmissionOut): WorkspaceAssig
       .sort((a, b) => a.position - b.position)
       .map((question) => toWorkspaceQuestion(question, assignment.test_runs_enabled)),
     currentStep: submission.current_step,
+    dueAt: assignment.due_at ?? null,
+    points: assignment.points ?? null,
   };
 }
 

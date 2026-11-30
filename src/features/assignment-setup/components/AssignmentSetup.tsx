@@ -3,7 +3,8 @@
 import { useId, useState } from "react";
 
 import { ApiError } from "@/lib/api";
-import { MAX_ASSIGNMENT_TITLE_CHARS } from "@/lib/constants";
+import { MAX_ASSIGNMENT_POINTS, MAX_ASSIGNMENT_TITLE_CHARS } from "@/lib/constants";
+import { fromLocalInput, toLocalInput } from "@/lib/due-date";
 
 import { assignmentClientFor } from "../assignment-client";
 import { draftProblem, newQuestion } from "../questions";
@@ -25,6 +26,13 @@ const FALLBACK_ERROR = "Something went wrong. Your edits are still here, so try 
 const FIELD_CLASS =
   "rounded-lg border border-field bg-surface px-3 py-2 text-body text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
+/** A points field's value: a whole number in range, or null when it's empty. */
+function pointsFrom(value: string): number | null {
+  if (value.trim() === "") return null;
+  const points = Math.round(Number(value));
+  return Number.isFinite(points) ? Math.min(Math.max(points, 0), MAX_ASSIGNMENT_POINTS) : null;
+}
+
 /** The PDF line under the title. The backend stores a path, which means nothing to the professor. */
 function pdfLine(sourcePdf: string | null): string | null {
   if (!sourcePdf) return null;
@@ -43,6 +51,8 @@ export function AssignmentSetup({ initialAssignment }: AssignmentSetupProps) {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const titleId = useId();
+  const dueId = useId();
+  const pointsId = useId();
   const published = assignment.published_at !== null;
 
   function edit(change: (current: SetupAssignment) => SetupAssignment) {
@@ -144,6 +154,38 @@ export function AssignmentSetup({ initialAssignment }: AssignmentSetupProps) {
               onChange={(event) => edit((current) => ({ ...current, title: event.target.value }))}
               className={FIELD_CLASS}
             />
+          </div>
+
+          {/* Shown to students at the top of the assignment. Read from the PDF; both optional. */}
+          <div className="flex flex-wrap gap-4">
+            <div className="flex flex-col gap-2">
+              <label htmlFor={dueId} className="text-footnote font-semibold">
+                Due date
+              </label>
+              <input
+                id={dueId}
+                type="datetime-local"
+                value={toLocalInput(assignment.due_at)}
+                onChange={(event) => edit((current) => ({ ...current, due_at: fromLocalInput(event.target.value) }))}
+                className={FIELD_CLASS}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor={pointsId} className="text-footnote font-semibold">
+                Points
+              </label>
+              <input
+                id={pointsId}
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={MAX_ASSIGNMENT_POINTS}
+                step={1}
+                value={assignment.points ?? ""}
+                onChange={(event) => edit((current) => ({ ...current, points: pointsFrom(event.target.value) }))}
+                className={`${FIELD_CLASS} w-28`}
+              />
+            </div>
           </div>
 
           {/* Settings first: three choices that shape every question, kept in view above the long list. */}

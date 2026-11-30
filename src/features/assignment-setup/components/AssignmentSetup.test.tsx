@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/api";
@@ -137,5 +137,31 @@ describe("AssignmentSetup", () => {
 
     expect(screen.getByRole("button", { name: "Publish" })).toHaveProperty("disabled", true);
     expect(screen.getByText("Add at least one question to publish.")).toBeDefined();
+  });
+
+  it("saves the due date and points the professor sets", async () => {
+    const save = vi.spyOn(apiAssignmentClient, "save").mockImplementation(async (assignment) => assignment);
+    render(<AssignmentSetup initialAssignment={{ ...MOCK_DRAFT, id: "real-1" }} />);
+
+    fireEvent.change(screen.getByLabelText("Due date"), { target: { value: "2026-12-08T14:59" } });
+    fireEvent.change(screen.getByLabelText("Points"), { target: { value: "5" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save draft" })));
+
+    const saved = save.mock.calls[0][0];
+    expect(saved.due_at).toBe(new Date("2026-12-08T14:59").toISOString());
+    expect(saved.points).toBe(5);
+  });
+
+  it("clears the due date and points when their fields are emptied", async () => {
+    const save = vi.spyOn(apiAssignmentClient, "save").mockImplementation(async (assignment) => assignment);
+    render(
+      <AssignmentSetup initialAssignment={{ ...MOCK_DRAFT, id: "real-1", due_at: "2026-12-08T19:59:00Z", points: 5 }} />,
+    );
+
+    fireEvent.change(screen.getByLabelText("Due date"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Points"), { target: { value: "" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save draft" })));
+
+    expect(save.mock.calls[0][0]).toMatchObject({ due_at: null, points: null });
   });
 });

@@ -93,6 +93,9 @@ export const CaseOutcome = {
 } as const;
 export type CaseOutcome = typeof CaseOutcome[keyof typeof CaseOutcome];
 
+/** The most points an assignment can be worth (backend MAX_ASSIGNMENT_POINTS). */
+export const MAX_ASSIGNMENT_POINTS = 10_000;
+
 /** The backend's limits for a question's rubric (MAX_RUBRIC_*). */
 export const MAX_RUBRIC_CRITERIA = 20;
 export const MAX_RUBRIC_TITLE_CHARS = 120;
