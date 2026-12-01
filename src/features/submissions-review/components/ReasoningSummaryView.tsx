@@ -75,7 +75,7 @@ export function ReasoningSummaryView({ submissionId, studentName, summary, onWri
         <SummaryPart term="Initial approach">
           <p>{summary.initial_approach}</p>
           <p className="mt-1 text-callout text-muted">
-            Confidence before the AI unlocked: {summary.confidence} of {CONFIDENCE_MAX}
+            Confidence before AI feedback: {summary.confidence} of {CONFIDENCE_MAX}
           </p>
         </SummaryPart>
         <SummaryPart term="Main misconception">

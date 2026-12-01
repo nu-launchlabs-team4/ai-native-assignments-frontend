@@ -8,10 +8,11 @@ interface ChatComposerProps {
   onDraftChange: (draft: string) => void;
   onSend: () => void;
   isSending: boolean;
+  placeholder?: string;
 }
 
 /** Text box and send button for a new message to the tutor. */
-export function ChatComposer({ draft, onDraftChange, onSend, isSending }: ChatComposerProps) {
+export function ChatComposer({ draft, onDraftChange, onSend, isSending, placeholder = "Ask the tutor…" }: ChatComposerProps) {
   const inputId = useId();
   const canSend = draft.trim().length > 0 && !isSending;
 
@@ -42,7 +43,7 @@ export function ChatComposer({ draft, onDraftChange, onSend, isSending }: ChatCo
         onKeyDown={handleKeyDown}
         maxLength={CHAT_MAX_MESSAGE_LENGTH}
         rows={3}
-        placeholder="Ask the tutor…"
+        placeholder={placeholder}
         className="resize-none rounded-md border border-field bg-surface px-3 py-2 text-sm placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       />
       <Button type="submit" disabled={!canSend} className="self-end">

@@ -205,4 +205,59 @@ describe("ChatPanel", () => {
 
     expect(loadHistory).not.toHaveBeenCalled();
   });
+
+  describe("before the attempt, with question help", () => {
+    async function renderQuestionsOnly(onGoToSubmit = vi.fn()) {
+      const view = render(
+        <ChatPanel submissionId="sub-1" attemptSaved={false} questionHelp loadHistory={noHistory} onGoToSubmit={onGoToSubmit} />,
+      );
+      await act(async () => {});
+      return view;
+    }
+
+    it("explains what the tutor does now, and offers starter questions that send", async () => {
+      const onGoToSubmit = vi.fn();
+      sendMock.mockResolvedValueOnce({ ...REPLY, content: "Question 1 asks you to count vowels." });
+      await renderQuestionsOnly(onGoToSubmit);
+
+      expect(screen.getByRole("heading", { name: "Questions only, until your attempt" })).toBeDefined();
+      expect(screen.getByText(/can't see your work yet/)).toBeDefined();
+      expect(screen.getByPlaceholderText("Ask what a question means…")).toBeDefined();
+
+      fireEvent.click(screen.getByRole("button", { name: "Go to Submit attempt" }));
+      expect(onGoToSubmit).toHaveBeenCalledOnce();
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Summarize Question 1" }));
+      });
+      expect(sendMock).toHaveBeenCalledWith("sub-1", "Summarize Question 1");
+      expect(screen.getByText("Question 1 asks you to count vowels.")).toBeDefined();
+      // The starters are for an empty conversation only.
+      expect(screen.queryByRole("button", { name: "Summarize Question 1" })).toBeNull();
+    });
+
+    it("keeps the conversation when the attempt is submitted, then gives feedback", async () => {
+      sendMock.mockResolvedValueOnce({ ...REPLY, id: "r-1", content: "It asks for a count." });
+      const { rerender } = await renderQuestionsOnly();
+      await act(async () => typeAndSend("What does Q1 want?"));
+
+      rerender(<ChatPanel submissionId="sub-1" attemptSaved questionHelp loadHistory={noHistory} />);
+
+      expect(screen.queryByRole("heading", { name: "Questions only, until your attempt" })).toBeNull();
+      expect(screen.getByText("It asks for a count.")).toBeDefined();
+      expect(screen.getByPlaceholderText("Ask the tutor…")).toBeDefined();
+    });
+
+    it("lifts a lock from before the attempt once the attempt is in", async () => {
+      sendMock.mockRejectedValueOnce(new ApiError("AI chat is not available for this submission", 403, "forbidden", null));
+      const { rerender } = await renderQuestionsOnly();
+      await act(async () => typeAndSend("What does Q1 want?"));
+      expect(screen.getByText("AI chat is not available for this submission")).toBeDefined();
+
+      rerender(<ChatPanel submissionId="sub-1" attemptSaved questionHelp loadHistory={noHistory} />);
+
+      expect(screen.queryByText("AI chat is not available for this submission")).toBeNull();
+      expect(screen.getByLabelText("Message the AI tutor")).toBeDefined();
+    });
+  });
 });

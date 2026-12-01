@@ -247,6 +247,7 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
     <ChatPanel
       submissionId={submission.id}
       attemptSaved={!isAttemptStep}
+      questionHelp={assignment.questionHelp}
       loadHistory={loadChatHistory}
       onGoToSubmit={goToSubmit}
       questionLinks={questionLinks}

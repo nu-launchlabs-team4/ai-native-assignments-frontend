@@ -1,7 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { ChatRole, Step } from "@/lib/constants";
+
 import { getMockTrail } from "../mock-trail";
+import { TrailEntryKind } from "../types";
 import { TrailTimeline } from "./TrailTimeline";
 
 function renderTrail(submissionId: string) {
@@ -35,9 +38,27 @@ describe("TrailTimeline", () => {
 
     const attempt = screen.getByRole("article", { name: "First attempt" });
     expect(attempt.textContent).toContain("Attempt step");
-    expect(attempt.textContent).toContain("Confidence before the AI unlocked: 4 of 5");
+    expect(attempt.textContent).toContain("Confidence before AI feedback: 4 of 5");
     const evaluation = screen.getByRole("article", { name: /Judged the AI's feedback/ });
     expect(evaluation.textContent).toContain('count_vowels("") == 0');
+  });
+
+  it("marks questions asked before the attempt, when the tutor only explained the question", () => {
+    const chat = { kind: TrailEntryKind.CHAT, step: Step.ATTEMPT, created_at: "2026-11-20T16:00:00Z" } as const;
+    render(
+      <TrailTimeline
+        entries={[
+          { ...chat, id: "c1", role: ChatRole.STUDENT, content: "Summarize Question 1" },
+          { ...chat, id: "c2", role: ChatRole.ASSISTANT, content: "It asks for a count of vowels." },
+        ]}
+      />,
+    );
+
+    expect(entryHeadings()).toEqual([
+      "Student asked about the questions, before the attempt",
+      "AI tutor explained the question",
+    ]);
+    expect(screen.getByRole("article", { name: "AI tutor explained the question" }).textContent).toContain("Attempt step");
   });
 
   it("marks what the revision added and removed", () => {

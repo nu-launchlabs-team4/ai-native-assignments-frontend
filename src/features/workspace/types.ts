@@ -112,6 +112,8 @@ export interface WorkspaceAssignment {
   /** When it's due (ISO, with its zone) and what it's worth. Null when the professor didn't say. */
   dueAt: string | null;
   points: number | null;
+  /** Whether the tutor explains the questions before the attempt (it can't see the work then). */
+  questionHelp: boolean;
 }
 
 /** The student's answers, keyed by question id. */

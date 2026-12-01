@@ -16,13 +16,16 @@ import { AttemptFirstLock } from "./AttemptFirstLock";
 import { ChatComposer } from "./ChatComposer";
 import { ChatLocked } from "./ChatLocked";
 import { ChatMessageList } from "./ChatMessageList";
+import { QuestionHelpNote } from "./QuestionHelpNote";
 import type { QuestionLinks } from "./TutorReply";
 
 interface ChatPanelProps {
   /** The student's submission. Null until they start the assignment. */
   submissionId: string | null;
-  /** The tutor unlocks once step 1 (the attempt) is saved. */
+  /** The tutor gives feedback on the work once step 1 (the attempt) is saved. */
   attemptSaved: boolean;
+  /** Before that, whether it explains the questions (it can't see the work then). */
+  questionHelp?: boolean;
   /** The conversation so far, shown when the panel opens (after a reload or a pause). */
   loadHistory: () => Promise<ChatMessage[]>;
   /** Takes the student to Submit attempt, from the locked panel in step 1. */
@@ -44,11 +47,13 @@ const NO_LOCATIONS: FeedbackLocation[] = [];
 type HistoryStatus = "loading" | "ready" | "error";
 
 const UNEXPECTED_ERROR_MESSAGE = "Something went wrong. Please try again.";
+const QUESTIONS_ONLY_HINT = "Ask what a question means, or what a word in it means.";
 
 /** The AI tutor panel in the student workspace. */
 export function ChatPanel({
   submissionId,
   attemptSaved,
+  questionHelp = false,
   loadHistory,
   onGoToSubmit,
   questionLinks,
@@ -60,8 +65,9 @@ export function ChatPanel({
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The backend has the final say: it can lock chat even after the attempt
-  // is saved, for example during the AI interview.
-  const [serverLockReason, setServerLockReason] = useState<string | null>(null);
+  // is saved, for example during the AI interview. A lock before the attempt (the professor
+  // turned question help off) lifts once the attempt is in, so it remembers when it came.
+  const [serverLock, setServerLock] = useState<{ reason: string; beforeAttempt: boolean } | null>(null);
   // A counter, not crypto.randomUUID(): that only exists on HTTPS or localhost,
   // so it would crash when testing over http://<laptop-IP>:3000.
   const pendingCount = useRef(0);
@@ -69,7 +75,10 @@ export function ChatPanel({
   const [historyStatus, setHistoryStatus] = useState<HistoryStatus>("loading");
   const [historyLoads, setHistoryLoads] = useState(0);
 
-  const unlocked = Boolean(submissionId) && attemptSaved;
+  // Before the attempt the tutor only explains the questions; after it, it gives feedback.
+  const questionsOnly = !attemptSaved && questionHelp;
+  const unlocked = Boolean(submissionId) && (attemptSaved || questionHelp);
+  const serverLockReason = serverLock && serverLock.beforeAttempt === !attemptSaved ? serverLock.reason : null;
 
   // Show the conversation so far. It replaces what's on screen, so showing the panel
   // again (Next keeps the page alive while the student is away) never doubles it.
@@ -104,11 +113,11 @@ export function ChatPanel({
     setHistoryLoads((count) => count + 1);
   }
 
-  async function send() {
-    if (!submissionId) {
+  async function send(text: string = draft) {
+    const content = text.trim();
+    if (!submissionId || !content) {
       return;
     }
-    const content = draft.trim();
     const pending: ChatMessage = {
       id: `pending-${++pendingCount.current}`,
       role: ChatRole.STUDENT,
@@ -143,7 +152,7 @@ export function ChatPanel({
       return;
     }
     if (caught.status === 403) {
-      setServerLockReason(caught.message);
+      setServerLock({ reason: caught.message, beforeAttempt: !attemptSaved });
       return;
     }
     setError(caught.message);
@@ -172,13 +181,30 @@ export function ChatPanel({
               </Button>
             </div>
           )}
-          <ChatMessageList messages={messages} isWaiting={isSending} questionLinks={questionLinks} />
+          {questionsOnly && (
+            <QuestionHelpNote
+              onAsk={messages.length === 0 && !isSending ? (question) => void send(question) : undefined}
+              onGoToSubmit={onGoToSubmit}
+            />
+          )}
+          <ChatMessageList
+            messages={messages}
+            isWaiting={isSending}
+            questionLinks={questionLinks}
+            emptyHint={questionsOnly ? QUESTIONS_ONLY_HINT : undefined}
+          />
           {error && (
             <ErrorMessage role="alert" className="text-sm">
               {error}
             </ErrorMessage>
           )}
-          <ChatComposer draft={draft} onDraftChange={setDraft} onSend={send} isSending={isSending} />
+          <ChatComposer
+            draft={draft}
+            onDraftChange={setDraft}
+            onSend={() => void send()}
+            isSending={isSending}
+            placeholder={questionsOnly ? "Ask what a question means…" : undefined}
+          />
         </>
       )}
     </Panel>

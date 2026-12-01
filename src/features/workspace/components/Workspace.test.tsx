@@ -71,8 +71,8 @@ function fakeActivityClient(): ActivityClient {
   };
 }
 
-function renderWorkspace(client = fakeClient(), activityClient = fakeActivityClient()) {
-  render(<Workspace client={client} activityClient={activityClient} initialSubmission={submission} />);
+function renderWorkspace(client = fakeClient(), activityClient = fakeActivityClient(), initial = submission) {
+  render(<Workspace client={client} activityClient={activityClient} initialSubmission={initial} />);
   return client;
 }
 
@@ -127,8 +127,17 @@ describe("Workspace", () => {
     expect(within(list).getByRole("button", { name: /^Question 2/ }).textContent).toContain("answered");
   });
 
-  it("keeps the AI tutor locked during the attempt", () => {
+  it("opens the AI tutor for questions only during the attempt", async () => {
     renderWorkspace();
+    await act(async () => {});
+
+    expect(screen.getByRole("heading", { name: "Questions only, until your attempt" })).toBeDefined();
+    expect(screen.getByLabelText("Message the AI tutor")).toBeDefined();
+  });
+
+  it("keeps the AI tutor locked during the attempt when the professor turned question help off", () => {
+    const locked = buildSubmission({ assignment: { ...submission.assignment, question_help: false } });
+    renderWorkspace(fakeClient(), fakeActivityClient(), locked);
 
     expect(screen.getByRole("heading", { name: "The tutor opens after your attempt" })).toBeDefined();
     expect(screen.queryByLabelText("Message the AI tutor")).toBeNull();

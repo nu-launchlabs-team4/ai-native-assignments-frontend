@@ -13,6 +13,8 @@ interface ChatMessageListProps {
   isWaiting: boolean;
   /** Links "Question N" in the tutor's replies to the question. */
   questionLinks?: QuestionLinks;
+  /** What the empty conversation suggests asking. */
+  emptyHint?: string;
 }
 
 const ROLE_LABEL: Record<ChatRole, string> = {
@@ -26,7 +28,7 @@ const BUBBLE_STYLE: Record<ChatRole, string> = {
 };
 
 /** The scrolling conversation between the student and the tutor. */
-export function ChatMessageList({ messages, isWaiting, questionLinks }: ChatMessageListProps) {
+export function ChatMessageList({ messages, isWaiting, questionLinks, emptyHint }: ChatMessageListProps) {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export function ChatMessageList({ messages, isWaiting, questionLinks }: ChatMess
     >
       {messages.length === 0 && !isWaiting && (
         <p className="m-auto text-center text-sm text-muted">
-          Ask a question about your work. The tutor will guide you without giving away the answer.
+          {emptyHint ?? "Ask a question about your work. The tutor will guide you without giving away the answer."}
         </p>
       )}
       {messages.map((message) => (

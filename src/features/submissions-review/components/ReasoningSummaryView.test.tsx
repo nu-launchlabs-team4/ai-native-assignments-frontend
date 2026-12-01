@@ -33,7 +33,7 @@ describe("ReasoningSummaryView", () => {
     ["Initial approach", "Main misconception", "AI suggestions", "Revision change", "Test cases used", "Interview answers", "AI declaration"].forEach(
       (term) => expect(screen.getByText(term)).toBeDefined(),
     );
-    expect(screen.getByText("Confidence before the AI unlocked: 5 of 5")).toBeDefined();
+    expect(screen.getByText("Confidence before AI feedback: 5 of 5")).toBeDefined();
     expect(screen.getByText("Rejected")).toBeDefined();
   });
 
