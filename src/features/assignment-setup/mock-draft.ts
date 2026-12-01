@@ -18,6 +18,7 @@ export const MOCK_DRAFT: SetupAssignment = {
   final_check: FinalCheck.AI_INTERVIEW,
   rubric_points_visible: false,
   test_runs_enabled: false,
+  question_help: true,
   due_at: null,
   points: null,
   previous_assignment_id: null,

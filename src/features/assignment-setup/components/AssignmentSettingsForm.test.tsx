@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { AIPolicy, FinalCheck, HelpLevel } from "@/lib/constants";
@@ -12,6 +12,7 @@ const SETTINGS: AssignmentSettings = {
   final_check: FinalCheck.AI_INTERVIEW,
   rubric_points_visible: false,
   test_runs_enabled: false,
+  question_help: true,
 };
 
 describe("AssignmentSettingsForm", () => {
@@ -53,5 +54,17 @@ describe("AssignmentSettingsForm", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Students can run tests" }));
 
     expect(onChange).toHaveBeenCalledWith({ ...SETTINGS, test_runs_enabled: true });
+  });
+
+  it("lets the professor turn off question help before the attempt, and hides it when the AI is prohibited", () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<AssignmentSettingsForm settings={SETTINGS} onChange={onChange} />);
+
+    expect(screen.getByText(/ask what a question means before they attempt it/)).toBeDefined();
+    fireEvent.click(within(screen.getByRole("group", { name: "Before the attempt" })).getByRole("radio", { name: "Off" }));
+    expect(onChange).toHaveBeenCalledWith({ ...SETTINGS, question_help: false });
+
+    rerender(<AssignmentSettingsForm settings={{ ...SETTINGS, ai_policy: AIPolicy.PROHIBITED }} onChange={onChange} />);
+    expect(screen.queryByRole("group", { name: "Before the attempt" })).toBeNull();
   });
 });

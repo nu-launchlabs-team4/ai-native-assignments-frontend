@@ -43,7 +43,7 @@ function describe(entry: TrailEntry): { title: string; step: Step; body: ReactNo
               <span className="font-medium">Approach:</span> {entry.approach_note}
             </p>
             <p className="text-callout text-muted">
-              Confidence before the AI unlocked: {entry.confidence} of {CONFIDENCE_MAX}
+              Confidence before AI feedback: {entry.confidence} of {CONFIDENCE_MAX}
             </p>
             {entry.answers.map((answer) => (
               <Answer key={answer.question_number} answer={answer} />
@@ -53,7 +53,7 @@ function describe(entry: TrailEntry): { title: string; step: Step; body: ReactNo
       };
     case TrailEntryKind.CHAT:
       return {
-        title: entry.role === ChatRole.STUDENT ? "Student asked the AI tutor" : "AI tutor replied",
+        title: chatTitle(entry.role, entry.step),
         step: entry.step,
         body: <p className="whitespace-pre-wrap">{entry.content}</p>,
       };
@@ -153,6 +153,16 @@ function TrailFiles({ content }: { content: string }) {
       ))}
     </ul>
   );
+}
+
+/** Before the attempt the tutor only explained the questions; the professor sees which is which. */
+function chatTitle(role: ChatRole, step: Step): string {
+  if (step === Step.ATTEMPT) {
+    return role === ChatRole.STUDENT
+      ? "Student asked about the questions, before the attempt"
+      : "AI tutor explained the question";
+  }
+  return role === ChatRole.STUDENT ? "Student asked the AI tutor" : "AI tutor replied";
 }
 
 /** A code project for the professor: each file under its path. */

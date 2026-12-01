@@ -283,6 +283,11 @@
             ],
             "title": "Previous Assignment Id"
           },
+          "question_help": {
+            "default": true,
+            "title": "Question Help",
+            "type": "boolean"
+          },
           "questions": {
             "items": {
               "$ref": "#/components/schemas/QuestionCreate"
@@ -394,6 +399,10 @@
             ],
             "title": "Published At"
           },
+          "question_help": {
+            "title": "Question Help",
+            "type": "boolean"
+          },
           "questions": {
             "items": {
               "$ref": "#/components/schemas/QuestionOut"
@@ -438,6 +447,7 @@
           "due_at",
           "points",
           "test_runs_enabled",
+          "question_help",
           "previous_assignment_id",
           "published_at",
           "created_at",
@@ -611,6 +621,11 @@
               }
             ],
             "title": "Previous Assignment Id"
+          },
+          "question_help": {
+            "default": true,
+            "title": "Question Help",
+            "type": "boolean"
           },
           "questions": {
             "items": {
@@ -918,6 +933,14 @@
             "title": "Id",
             "type": "string"
           },
+          "locations": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FeedbackLocation"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
           "role": {
             "enum": [
               "student",
@@ -955,6 +978,14 @@
       "ChatResponse": {
         "description": "The AI tutor reply and its stored message ID.",
         "properties": {
+          "locations": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FeedbackLocation"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
           "message_id": {
             "format": "uuid",
             "title": "Message Id",
@@ -1358,6 +1389,47 @@
           "ai_declaration"
         ],
         "title": "ExplanationSave",
+        "type": "object"
+      },
+      "FeedbackLocation": {
+        "description": "Where a tutor reply points in the student's code: a code question, lines (1-based,\ninclusive), and a short note on what to look at, never the fix. `file` names the file in a\ncode project answer.",
+        "properties": {
+          "end_line": {
+            "title": "End Line",
+            "type": "integer"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "start_line": {
+            "title": "Start Line",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "question_id",
+          "start_line",
+          "end_line",
+          "note"
+        ],
+        "title": "FeedbackLocation",
         "type": "object"
       },
       "FileLinkOut": {

@@ -25,9 +25,9 @@ interface ChatResponse {
 
 /**
  * Send a student message to the AI tutor and return the tutor's reply.
- * Throws ApiError: 403 while chat is locked (outside the feedback, evaluate and
- * revise steps), 429 when the student hits the AI rate limit, and 503 when the
- * tutor is unavailable.
+ * Throws ApiError: 403 while chat is locked (before the attempt when the professor turned
+ * question help off, and outside the feedback, evaluate and revise steps), 429 when the
+ * student hits the AI rate limit, and 503 when the tutor is unavailable.
  */
 export async function sendChatMessage(submissionId: string, message: string): Promise<ChatMessage> {
   const path = `${API_PATHS.AI_SUBMISSIONS}/${encodeURIComponent(submissionId)}/chat`;

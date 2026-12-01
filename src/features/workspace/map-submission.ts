@@ -1,5 +1,5 @@
 import type { AnswerMap, QuestionOut, SubmissionOut } from "@/lib/api-types";
-import { AnswerType, Step, TEST_RUN_LANGUAGES } from "@/lib/constants";
+import { AIPolicy, AnswerType, Step, TEST_RUN_LANGUAGES } from "@/lib/constants";
 
 import { parseFiles } from "./files";
 import { parseGraph } from "./graph";
@@ -77,6 +77,7 @@ export function toWorkspaceAssignment(submission: SubmissionOut): WorkspaceAssig
     currentStep: submission.current_step,
     dueAt: assignment.due_at ?? null,
     points: assignment.points ?? null,
+    questionHelp: assignment.question_help && assignment.ai_policy !== AIPolicy.PROHIBITED,
   };
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { AnswerType, Step } from "@/lib/constants";
+import { AIPolicy, AnswerType, Step } from "@/lib/constants";
 
 import {
   attemptAnswers,
@@ -27,6 +27,16 @@ describe("toWorkspaceAssignment", () => {
       [...submission.assignment.questions].sort((a, b) => a.position - b.position)[0].prompt,
     );
     expect(assignment.currentStep).toBe(Step.ATTEMPT);
+  });
+
+  it("offers question help only when the professor allows it and the AI isn't prohibited", () => {
+    const { assignment } = buildSubmission();
+    const withPolicy = (overrides: Partial<typeof assignment>) =>
+      toWorkspaceAssignment(buildSubmission({ assignment: { ...assignment, ...overrides } })).questionHelp;
+
+    expect(withPolicy({})).toBe(true);
+    expect(withPolicy({ question_help: false })).toBe(false);
+    expect(withPolicy({ ai_policy: AIPolicy.PROHIBITED })).toBe(false);
   });
 
   it("names the code file from the language", () => {

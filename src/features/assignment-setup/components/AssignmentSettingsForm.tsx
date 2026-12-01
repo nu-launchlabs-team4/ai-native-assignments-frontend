@@ -22,7 +22,7 @@ interface Option<T extends string> {
 
 const AI_POLICY_OPTIONS: readonly Option<AIPolicy>[] = [
   { value: AIPolicy.PROHIBITED, description: "Students work without the AI tutor." },
-  { value: AIPolicy.PERMITTED, description: "Students may use the AI tutor after their attempt." },
+  { value: AIPolicy.PERMITTED, description: "Students may use the AI tutor for feedback after their attempt." },
   { value: AIPolicy.EXPECTED, description: "Students should use the AI tutor and evaluate its feedback." },
 ];
 
@@ -42,6 +42,11 @@ const RUBRIC_POINTS_SEGMENTS = [
   { value: "shown", label: "Shown to students" },
 ] as const;
 
+const QUESTION_HELP_SEGMENTS = [
+  { value: "on", label: "Tutor explains the questions" },
+  { value: "off", label: "Off" },
+] as const;
+
 const TEST_RUN_SEGMENTS = [
   { value: "off", label: "Off" },
   { value: "on", label: "Students can run tests" },
@@ -58,6 +63,19 @@ export function AssignmentSettingsForm({ settings, onChange }: AssignmentSetting
         value={settings.ai_policy}
         onChange={(ai_policy) => onChange({ ...settings, ai_policy })}
       />
+      {settings.ai_policy !== AIPolicy.PROHIBITED && (
+        <SegmentedControl
+          legend="Before the attempt"
+          segments={QUESTION_HELP_SEGMENTS}
+          value={settings.question_help ? "on" : "off"}
+          onChange={(choice) => onChange({ ...settings, question_help: choice === "on" })}
+          hint={
+            settings.question_help
+              ? "Students can ask what a question means before they attempt it. The tutor can't see their work yet, and it won't help them solve it."
+              : "The tutor opens only after each student submits their attempt."
+          }
+        />
+      )}
       <SettingControl
         legend="AI help level"
         options={HELP_LEVEL_OPTIONS}

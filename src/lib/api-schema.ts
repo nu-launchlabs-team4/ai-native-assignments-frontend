@@ -891,6 +891,11 @@ export interface components {
             points?: number | null;
             /** Previous Assignment Id */
             previous_assignment_id?: string | null;
+            /**
+             * Question Help
+             * @default true
+             */
+            question_help: boolean;
             /** Questions */
             questions: components["schemas"]["QuestionCreate"][];
             /**
@@ -936,6 +941,8 @@ export interface components {
             previous_assignment_id: string | null;
             /** Published At */
             published_at: string | null;
+            /** Question Help */
+            question_help: boolean;
             /** Questions */
             questions: components["schemas"]["QuestionOut"][];
             /** Rubric Points Visible */
@@ -1000,6 +1007,11 @@ export interface components {
             points?: number | null;
             /** Previous Assignment Id */
             previous_assignment_id?: string | null;
+            /**
+             * Question Help
+             * @default true
+             */
+            question_help: boolean;
             /** Questions */
             questions: components["schemas"]["QuestionCreate"][];
             /**
@@ -1136,6 +1148,11 @@ export interface components {
              */
             id: string;
             /**
+             * Locations
+             * @default []
+             */
+            locations: components["schemas"]["FeedbackLocation"][];
+            /**
              * Role
              * @enum {string}
              */
@@ -1154,6 +1171,11 @@ export interface components {
          * @description The AI tutor reply and its stored message ID.
          */
         ChatResponse: {
+            /**
+             * Locations
+             * @default []
+             */
+            locations: components["schemas"]["FeedbackLocation"][];
             /**
              * Message Id
              * Format: uuid
@@ -1346,6 +1368,27 @@ export interface components {
             ai_declaration: string;
             /** Interview Answers */
             interview_answers: components["schemas"]["InterviewAnswer"][];
+        };
+        /**
+         * FeedbackLocation
+         * @description Where a tutor reply points in the student's code: a code question, lines (1-based,
+         *     inclusive), and a short note on what to look at, never the fix. `file` names the file in a
+         *     code project answer.
+         */
+        FeedbackLocation: {
+            /** End Line */
+            end_line: number;
+            /** File */
+            file?: string | null;
+            /** Note */
+            note: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Start Line */
+            start_line: number;
         };
         /**
          * FileLinkOut
