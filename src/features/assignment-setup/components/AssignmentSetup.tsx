@@ -10,6 +10,7 @@ import { assignmentClientFor } from "../assignment-client";
 import { draftProblem, newQuestion } from "../questions";
 import type { AssignmentSettings, SetupAssignment, SetupQuestion } from "../types";
 import { AssignmentSettingsForm } from "./AssignmentSettingsForm";
+import { DeleteAssignment } from "./DeleteAssignment";
 import { PreviousAssignmentPicker } from "./PreviousAssignmentPicker";
 import { QuestionReviewList } from "./QuestionReviewList";
 import { type SetupAction, SetupActions } from "./SetupActions";
@@ -228,6 +229,14 @@ export function AssignmentSetup({ initialAssignment }: AssignmentSetupProps) {
           </section>
         </div>
       </fieldset>
+
+      {/* Outside the fieldset: a published assignment is read-only, but it can still be deleted. */}
+      <DeleteAssignment
+        client={client}
+        assignmentId={assignment.id}
+        title={assignment.title}
+        disabled={pending !== null}
+      />
     </main>
   );
 }

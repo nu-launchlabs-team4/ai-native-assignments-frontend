@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api";
+import type { AssignmentSubmissionsOut } from "@/lib/api-types";
 import { API_PATHS } from "@/lib/constants";
 
 import { MOCK_DRAFT } from "./mock-draft";
@@ -13,6 +14,10 @@ export interface AssignmentClient {
   publish(assignmentId: string): Promise<SetupAssignment>;
   /** The course's assignments, for choosing one this assignment builds on. */
   listCourseAssignments(courseId: string): Promise<SetupAssignment[]>;
+  /** How many students have started it: their work is deleted with it. */
+  countStudentsWithWork(assignmentId: string): Promise<number>;
+  /** Delete the assignment with every student's work on it. Can't be undone. */
+  remove(assignmentId: string): Promise<void>;
 }
 
 /** The editable fields, as PATCH /assignments/{id} takes them (POST /assignments adds course_id). */
@@ -62,6 +67,9 @@ export const apiAssignmentClient: AssignmentClient = {
     apiFetch<SetupAssignment>(assignmentPath(assignmentId, "publish"), { method: "POST" }),
   listCourseAssignments: (courseId) =>
     apiFetch<SetupAssignment[]>(`${API_PATHS.ASSIGNMENTS}?course_id=${encodeURIComponent(courseId)}`),
+  countStudentsWithWork: async (assignmentId) =>
+    (await apiFetch<AssignmentSubmissionsOut>(assignmentPath(assignmentId, "submissions"))).submissions.length,
+  remove: (assignmentId) => apiFetch<void>(assignmentPath(assignmentId), { method: "DELETE" }),
 };
 
 /** The sample draft stays in the browser. Every real assignment uses the backend. */
