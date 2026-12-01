@@ -232,6 +232,22 @@ export const ROUTES = {
   STATUS: "/status",
 } as const;
 
+/** The professor dashboard's tabs. The open one is kept in `?tab=`; the overview has none. */
+export const DashboardTab = {
+  OVERVIEW: "overview",
+  ASSIGNMENTS: "assignments",
+  COURSES: "courses",
+  ATTENTION: "attention",
+} as const;
+export type DashboardTab = (typeof DashboardTab)[keyof typeof DashboardTab];
+
+export const DASHBOARD_TAB_PARAM = "tab";
+
+/** A dashboard tab's address: "/professor?tab=courses", or "/professor" for the overview. */
+export function professorDashboardRoute(tab: DashboardTab): string {
+  return tab === DashboardTab.OVERVIEW ? ROUTES.PROFESSOR : `${ROUTES.PROFESSOR}?${DASHBOARD_TAB_PARAM}=${tab}`;
+}
+
 /** Where a role lands after logging in. */
 export function homeRouteFor(role: Role): string {
   return role === Role.PROFESSOR ? ROUTES.PROFESSOR : ROUTES.STUDENT;

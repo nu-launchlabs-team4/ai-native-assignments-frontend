@@ -36,8 +36,11 @@ src/
     auth/                  LoginForm, SignupForm, ForgotPasswordForm, ResetPasswordForm, LogoutButton,
                            auth-client.ts (the /auth calls), validation.ts,
                            next-path.ts (safe ?next= redirects)
-    professor-dashboard/   ProfessorDashboard (/professor): courses and their assignments, loaded in the browser,
-                           NewCourseForm, CourseCard (draft -> setup, published -> submissions)
+    professor-dashboard/   ProfessorDashboard (/professor, a wide ShellPage), loaded in the browser, in tabs kept in
+                           ?tab= (use-dashboard-tab.ts): Overview (attention, timeline, a CourseRow per course), Assignments (AssignmentTimeline: every
+                           assignment by due date with SubmissionProgress; timeline.ts groups them; draft -> setup,
+                           published -> submissions), Courses (a CourseCard per course: counts, next due, join code;
+                           NewCourseForm) and Needs attention
     landing/               the public landing page (Northeastern black, white and red): header, hero,
                            StepStrip, two RoleCard links, footer
     workspace/             the student workspace feature
@@ -56,7 +59,7 @@ src/
       types.ts             WorkspaceAssignment, WorkspaceQuestion (code | text | math | link | file | graph | code_project)
       mock-assignment.ts   the demo assignment, in the backend's AssignmentOut shape
   components/              UI shared across features (PagePlaceholder, HealthStatus, AppearanceControl, ProductMark)
-    ui/                    small building blocks used everywhere (Button, SegmentedControl, Panel)
+    ui/                    small building blocks used everywhere (Button, SegmentedControl, TabBar, Panel)
   lib/
     api.ts                 apiFetch: the only way to call the backend
     api-schema.ts          GENERATED from openapi.json by `npm run api-types`. Never edit it by hand.

@@ -322,6 +322,151 @@
         "title": "AssignmentCreate",
         "type": "object"
       },
+      "AssignmentListItem": {
+        "description": "An assignment in its course's list, with how far its students have got.",
+        "properties": {
+          "ai_policy": {
+            "$ref": "#/components/schemas/AIPolicy"
+          },
+          "course_id": {
+            "format": "uuid",
+            "title": "Course Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "final_check": {
+            "$ref": "#/components/schemas/FinalCheck"
+          },
+          "help_level": {
+            "$ref": "#/components/schemas/HelpLevel"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "in_progress_count": {
+            "default": 0,
+            "title": "In Progress Count",
+            "type": "integer"
+          },
+          "instructions": {
+            "title": "Instructions",
+            "type": "string"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          },
+          "previous_assignment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Assignment Id"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "question_help": {
+            "title": "Question Help",
+            "type": "boolean"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "rubric_points_visible": {
+            "title": "Rubric Points Visible",
+            "type": "boolean"
+          },
+          "source_pdf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Pdf"
+          },
+          "submitted_count": {
+            "default": 0,
+            "title": "Submitted Count",
+            "type": "integer"
+          },
+          "test_runs_enabled": {
+            "title": "Test Runs Enabled",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "course_id",
+          "title",
+          "instructions",
+          "source_pdf",
+          "ai_policy",
+          "help_level",
+          "final_check",
+          "rubric_points_visible",
+          "due_at",
+          "points",
+          "test_runs_enabled",
+          "question_help",
+          "previous_assignment_id",
+          "published_at",
+          "created_at",
+          "questions"
+        ],
+        "title": "AssignmentListItem",
+        "type": "object"
+      },
       "AssignmentOut": {
         "properties": {
           "ai_policy": {
@@ -3496,7 +3641,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/AssignmentOut"
+                    "$ref": "#/components/schemas/AssignmentListItem"
                   },
                   "title": "Response List Assignments Assignments Get",
                   "type": "array"
@@ -3619,6 +3764,46 @@
       }
     },
     "/assignments/{assignment_id}": {
+      "delete": {
+        "description": "Delete the assignment with every student's work on it, and its files. Can't be undone.",
+        "operationId": "delete_assignment_assignments__assignment_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Delete Assignment",
+        "tags": [
+          "assignments"
+        ]
+      },
       "get": {
         "operationId": "get_assignment_assignments__assignment_id__get",
         "parameters": [

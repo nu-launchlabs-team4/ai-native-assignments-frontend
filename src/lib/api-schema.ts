@@ -77,7 +77,11 @@ export interface paths {
         get: operations["get_assignment_assignments__assignment_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Assignment
+         * @description Delete the assignment with every student's work on it, and its files. Can't be undone.
+         */
+        delete: operations["delete_assignment_assignments__assignment_id__delete"];
         options?: never;
         head?: never;
         /** Update Assignment */
@@ -907,6 +911,62 @@ export interface components {
              * Test Runs Enabled
              * @default false
              */
+            test_runs_enabled: boolean;
+            /** Title */
+            title: string;
+        };
+        /**
+         * AssignmentListItem
+         * @description An assignment in its course's list, with how far its students have got.
+         */
+        AssignmentListItem: {
+            ai_policy: components["schemas"]["AIPolicy"];
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Due At */
+            due_at: string | null;
+            final_check: components["schemas"]["FinalCheck"];
+            help_level: components["schemas"]["HelpLevel"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * In Progress Count
+             * @default 0
+             */
+            in_progress_count: number;
+            /** Instructions */
+            instructions: string;
+            /** Points */
+            points: number | null;
+            /** Previous Assignment Id */
+            previous_assignment_id: string | null;
+            /** Published At */
+            published_at: string | null;
+            /** Question Help */
+            question_help: boolean;
+            /** Questions */
+            questions: components["schemas"]["QuestionOut"][];
+            /** Rubric Points Visible */
+            rubric_points_visible: boolean;
+            /** Source Pdf */
+            source_pdf: string | null;
+            /**
+             * Submitted Count
+             * @default 0
+             */
+            submitted_count: number;
+            /** Test Runs Enabled */
             test_runs_enabled: boolean;
             /** Title */
             title: string;
@@ -2214,7 +2274,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AssignmentOut"][];
+                    "application/json": components["schemas"]["AssignmentListItem"][];
                 };
             };
             /** @description Validation Error */
@@ -2313,6 +2373,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AssignmentOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_assignment_assignments__assignment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

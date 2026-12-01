@@ -13,6 +13,7 @@ const { router, replace } = vi.hoisted(() => {
 });
 vi.mock("next/navigation", () => ({
   useRouter: () => router,
+  useSearchParams: () => new URLSearchParams(window.location.search),
   usePathname: () => "/student/assignments/sample-1",
 }));
 vi.mock("@/features/auth/auth-client", () => ({ getMe: vi.fn(), logOut: vi.fn() }));

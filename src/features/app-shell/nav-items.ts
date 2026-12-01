@@ -1,6 +1,6 @@
-import { Role, ROUTES } from "@/lib/constants";
+import { DashboardTab, professorDashboardRoute, Role, ROUTES } from "@/lib/constants";
 
-export type NavIcon = "assignments" | "new";
+export type NavIcon = "overview" | "assignments" | "courses" | "attention" | "new";
 
 export interface NavItem {
   label: string;
@@ -10,8 +10,12 @@ export interface NavItem {
 
 const STUDENT_ITEMS: readonly NavItem[] = [{ label: "Assignments", href: ROUTES.STUDENT, icon: "assignments" }];
 
+// The dashboard's tabs, so each section is one click from anywhere, then the main action.
 const PROFESSOR_ITEMS: readonly NavItem[] = [
-  { label: "Assignments", href: ROUTES.PROFESSOR, icon: "assignments" },
+  { label: "Overview", href: professorDashboardRoute(DashboardTab.OVERVIEW), icon: "overview" },
+  { label: "Assignments", href: professorDashboardRoute(DashboardTab.ASSIGNMENTS), icon: "assignments" },
+  { label: "Courses", href: professorDashboardRoute(DashboardTab.COURSES), icon: "courses" },
+  { label: "Needs attention", href: professorDashboardRoute(DashboardTab.ATTENTION), icon: "attention" },
   { label: "New assignment", href: ROUTES.PROFESSOR_NEW_ASSIGNMENT, icon: "new" },
 ];
 
