@@ -264,7 +264,7 @@ export function submissionTrailRoute(submissionId: string): string {
   return `${submissionSummaryRoute(submissionId)}/trail`;
 }
 
-/** URL of the setup page for one of the professor's draft assignments. */
+/** URL of one of the professor's assignments: a draft's setup, or a published one's details. */
 export function assignmentSetupRoute(assignmentId: string): string {
   return `${ROUTES.PROFESSOR}/assignments/${encodeURIComponent(assignmentId)}`;
 }
