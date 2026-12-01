@@ -7,14 +7,10 @@ import { ReviewPriority, STEP_LABELS, STEP_ORDER } from "@/lib/constants";
 import { dueIn } from "../format";
 import { type AssignmentOverview, MIN_STUDENTS } from "../types";
 import { BarList } from "./BarList";
+import { HiddenNote } from "./HiddenNote";
 
 const PERCENT = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 0 });
 const PRIORITY_ORDER = [ReviewPriority.NEEDS_CONVERSATION, ReviewPriority.WORTH_REVIEWING, ReviewPriority.ROUTINE];
-
-/** Shown where a number would come from fewer than MIN_STUDENTS students. */
-export function TooFewStudents() {
-  return <p className="text-callout text-muted">Fewer than {MIN_STUDENTS} students so far, so this stays hidden.</p>;
-}
 
 function Card({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
   const id = `overview-${title.toLowerCase().replace(/\W+/g, "-")}`;
@@ -35,6 +31,10 @@ function Card({ title, children, className = "" }: { title: string; children: Re
 export function AssignmentOverviewView({ overview, now }: { overview: AssignmentOverview; now?: number }) {
   const { funnel } = overview;
   const notStarted = funnel.enrolled - funnel.started;
+  const hidden = [
+    !overview.review_priority && "review priority",
+    !overview.median_seconds_per_step && "median time per step",
+  ].filter((part): part is string => Boolean(part));
 
   return (
     <section aria-labelledby="overview-heading" className="flex flex-col gap-4">
@@ -50,7 +50,10 @@ export function AssignmentOverviewView({ overview, now }: { overview: Assignment
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <HiddenNote parts={hidden} />
+
+      {/* items-start: a short card keeps its height instead of stretching to its neighbour's. */}
+      <div className="grid items-start gap-4 md:grid-cols-2">
         <Card title="Progress">
           <BarList
             label="How far students have got"
@@ -65,10 +68,15 @@ export function AssignmentOverviewView({ overview, now }: { overview: Assignment
             Working now:{" "}
             {STEP_ORDER.map((step) => `${STEP_LABELS[step]} ${overview.on_step[step]}`).join(" · ")}
           </p>
+          {overview.timing && (
+            <p className="text-footnote text-muted">
+              Submitted on time: {overview.timing.on_time} · late: {overview.timing.late}
+            </p>
+          )}
         </Card>
 
-        <Card title="Review priority">
-          {overview.review_priority ? (
+        {overview.review_priority && (
+          <Card title="Review priority">
             <ul aria-label="Summaries by review priority" className="flex flex-col gap-2">
               {PRIORITY_ORDER.map((priority) => (
                 <li key={priority} className="flex items-center justify-between gap-3 text-callout">
@@ -77,18 +85,11 @@ export function AssignmentOverviewView({ overview, now }: { overview: Assignment
                 </li>
               ))}
             </ul>
-          ) : (
-            <TooFewStudents />
-          )}
-          {overview.timing && (
-            <p className="text-footnote text-muted">
-              Submitted on time: {overview.timing.on_time} · late: {overview.timing.late}
-            </p>
-          )}
-        </Card>
+          </Card>
+        )}
 
-        <Card title="Median time per step">
-          {overview.median_seconds_per_step ? (
+        {overview.median_seconds_per_step && (
+          <Card title="Median time per step">
             <table className="w-full text-left text-callout">
               <caption className="sr-only">Median time per step</caption>
               <tbody>
@@ -104,10 +105,8 @@ export function AssignmentOverviewView({ overview, now }: { overview: Assignment
                 ))}
               </tbody>
             </table>
-          ) : (
-            <TooFewStudents />
-          )}
-        </Card>
+          </Card>
+        )}
 
         <Card title="By question">
           <div className="overflow-x-auto">

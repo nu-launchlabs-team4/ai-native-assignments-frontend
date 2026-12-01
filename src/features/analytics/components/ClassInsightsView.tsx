@@ -12,8 +12,8 @@ import {
 } from "@/lib/constants";
 
 import type { AIUse, ClassInsights, ConfidenceRow, Misconception } from "../types";
-import { TooFewStudents } from "./AssignmentOverviewView";
 import { BarList } from "./BarList";
+import { HiddenNote } from "./HiddenNote";
 
 const PRIORITY_ORDER = [ReviewPriority.ROUTINE, ReviewPriority.WORTH_REVIEWING, ReviewPriority.NEEDS_CONVERSATION];
 const LINK =
@@ -36,6 +36,12 @@ function Card({ id, title, children }: { id: string; title: string; children: Re
  * or ranked, and each misconception links to the summaries behind it for the professor to read.
  */
 export function ClassInsightsView({ insights }: { insights: ClassInsights }) {
+  const hidden = [
+    !insights.misconceptions && "common misconceptions",
+    !insights.confidence && "confidence against review priority",
+    !insights.ai_use && "how the class uses the AI",
+  ].filter((part): part is string => Boolean(part));
+
   return (
     <section aria-labelledby="insights-heading" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -46,19 +52,28 @@ export function ClassInsightsView({ insights }: { insights: ClassInsights }) {
           From {insights.students} reasoning {insights.students === 1 ? "summary" : "summaries"}
         </p>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card id="insights-misconceptions" title="Common misconceptions">
-          {insights.misconceptions ? <Misconceptions items={insights.misconceptions} /> : <TooFewStudents />}
-        </Card>
-        <Card id="insights-confidence" title="Confidence and review priority">
-          {insights.confidence ? <ConfidenceTable rows={insights.confidence} /> : <TooFewStudents />}
-        </Card>
-        <div className="md:col-span-2">
-          <Card id="insights-ai" title="How the class uses the AI">
-            {insights.ai_use ? <AIUseView use={insights.ai_use} /> : <TooFewStudents />}
-          </Card>
+      <HiddenNote parts={hidden} />
+      {hidden.length < 3 && (
+        <div className="grid items-start gap-4 md:grid-cols-2">
+          {insights.misconceptions && (
+            <Card id="insights-misconceptions" title="Common misconceptions">
+              <Misconceptions items={insights.misconceptions} />
+            </Card>
+          )}
+          {insights.confidence && (
+            <Card id="insights-confidence" title="Confidence and review priority">
+              <ConfidenceTable rows={insights.confidence} />
+            </Card>
+          )}
+          {insights.ai_use && (
+            <div className="md:col-span-2">
+              <Card id="insights-ai" title="How the class uses the AI">
+                <AIUseView use={insights.ai_use} />
+              </Card>
+            </div>
+          )}
         </div>
-      </div>
+      )}
     </section>
   );
 }
