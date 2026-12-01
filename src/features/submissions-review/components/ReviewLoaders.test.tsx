@@ -66,6 +66,10 @@ describe("SubmissionsLoader", () => {
     expect(fetchSpy).toHaveBeenCalledWith(`/assignments/${ASSIGNMENT_ID}/submissions`);
     expect(screen.getByText("ada@uni.edu")).toBeDefined();
     expect(screen.queryByRole("heading", { name: "Overview" })).toBeNull();
+    // The way to the assignment's own page, with its settings and Delete.
+    expect(screen.getByRole("link", { name: "Assignment details" }).getAttribute("href")).toBe(
+      `/professor/assignments/${ASSIGNMENT_ID}`,
+    );
   });
 
   it("says when no student has started yet", async () => {

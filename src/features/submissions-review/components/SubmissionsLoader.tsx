@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback } from "react";
 
+import { buttonClassName } from "@/components/ui/Button";
+
 import { AssignmentAnalytics } from "@/features/analytics/components/AssignmentAnalytics";
-import { ROUTES } from "@/lib/constants";
+import { assignmentSetupRoute, ROUTES } from "@/lib/constants";
 
 import { reviewClient } from "../review-client";
 import { useReviewData } from "../use-review-data";
@@ -29,7 +32,18 @@ export function SubmissionsLoader({ assignmentId }: { assignmentId: string }) {
   }
   const { data } = state;
   return (
-    <ReviewLayout backHref={ROUTES.PROFESSOR} backLabel="Professor dashboard" eyebrow="Submissions" title={data.assignment_title}>
+    <ReviewLayout
+      backHref={ROUTES.PROFESSOR}
+      backLabel="Professor dashboard"
+      eyebrow="Submissions"
+      title={data.assignment_title}
+      // The assignment's own page: its questions and settings, and where it can be deleted.
+      actions={
+        <Link href={assignmentSetupRoute(assignmentId)} className={buttonClassName({ variant: "tinted" })}>
+          Assignment details
+        </Link>
+      }
+    >
       <AssignmentAnalytics assignmentId={assignmentId} />
       {data.submissions.length > 0 ? (
         <SubmissionsTable submissions={data.submissions} />
