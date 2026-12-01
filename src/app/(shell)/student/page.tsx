@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Student" };
 
 export default function StudentPage() {
   return (
-    <ShellPage title="Assignments" description="Join a course, then work through each assignment in five steps.">
+    <ShellPage wide title="Assignments" description="Pick up where you left off. Everything due soonest comes first.">
       <StudentHome />
     </ShellPage>
   );
