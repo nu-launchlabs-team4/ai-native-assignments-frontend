@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 
-export type ButtonVariant = "filled" | "tinted" | "plain";
+export type ButtonVariant = "filled" | "tinted" | "plain" | "destructive";
 export type ButtonSize = "regular" | "small" | "icon";
 
 const BASE =
@@ -15,6 +15,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
   filled: "bg-accent text-accent-foreground hover:opacity-90 active:opacity-80",
   tinted: "bg-accent-soft text-accent hover:opacity-90 active:opacity-80",
   plain: "text-accent hover:bg-surface-muted active:bg-surface-muted",
+  // Only for an action that destroys data, after the person has confirmed it.
+  destructive: "bg-danger text-surface hover:opacity-90 active:opacity-80",
 };
 
 // Mouse sizes match the desktop default (28 pt and up); touch screens get 44 px targets.

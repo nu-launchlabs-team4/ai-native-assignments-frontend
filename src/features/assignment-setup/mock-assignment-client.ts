@@ -35,6 +35,14 @@ export function createMockAssignmentClient(initial: SetupAssignment): Assignment
       saved = assignment;
       return saved;
     },
+    // Nobody has started the sample draft, and deleting it only leaves this page.
+    async countStudentsWithWork() {
+      await wait();
+      return 0;
+    },
+    async remove() {
+      await wait();
+    },
     async publish() {
       await wait();
       refuseIfPublished();

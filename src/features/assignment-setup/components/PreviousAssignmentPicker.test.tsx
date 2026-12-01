@@ -6,7 +6,7 @@ import { MOCK_DRAFT } from "../mock-draft";
 import { PreviousAssignmentPicker } from "./PreviousAssignmentPicker";
 
 function client(list: () => Promise<typeof MOCK_DRAFT[]>): AssignmentClient {
-  return { save: vi.fn(), publish: vi.fn(), listCourseAssignments: vi.fn(list) };
+  return { save: vi.fn(), publish: vi.fn(), listCourseAssignments: vi.fn(list), countStudentsWithWork: vi.fn(), remove: vi.fn() };
 }
 
 async function renderPicker(list: () => Promise<typeof MOCK_DRAFT[]>, value: string | null = null) {

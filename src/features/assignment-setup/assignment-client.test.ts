@@ -79,6 +79,19 @@ describe("apiAssignmentClient", () => {
 
     expect(apiFetch).toHaveBeenCalledWith("/assignments/a%201/publish", { method: "POST" });
   });
+
+  it("deletes with DELETE /assignments/{id}", async () => {
+    await apiAssignmentClient.remove(REAL.id);
+
+    expect(apiFetch).toHaveBeenCalledWith("/assignments/a%201", { method: "DELETE" });
+  });
+
+  it("counts the students with work from the professor's submissions list", async () => {
+    vi.mocked(apiFetch).mockResolvedValueOnce({ assignment_id: "a 1", assignment_title: "T", submissions: [{}, {}] });
+
+    expect(await apiAssignmentClient.countStudentsWithWork(REAL.id)).toBe(2);
+    expect(apiFetch).toHaveBeenCalledWith("/assignments/a%201/submissions");
+  });
 });
 
 describe("assignmentClientFor", () => {
