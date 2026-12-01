@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
 import { LogoutButton } from "@/features/auth/components/LogoutButton";
 import type { UserOut } from "@/lib/api-types";
@@ -31,26 +33,17 @@ interface ShellNavProps {
 
 /** The menu for the person's role, then their account (to Profile) and Log out. */
 export function ShellNav({ user, role, pathname, onNavigate }: ShellNavProps) {
-  const isCurrent = (item: Pick<NavItem, "href">) => pathname === item.href;
+  const items = role ? navItemsFor(role) : [];
+  const onProfile = pathname === ROUTES.PROFILE;
 
   return (
     <div className="flex flex-1 flex-col gap-6">
       <nav aria-label="Main">
-        <ul className="flex flex-col gap-0.5">
-          {(role ? navItemsFor(role) : []).map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                onClick={onNavigate}
-                aria-current={isCurrent(item) ? "page" : undefined}
-                className={itemClass(isCurrent(item))}
-              >
-                <NavIconGlyph icon={item.icon} />
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {/* Which item is current depends on the query (the dashboard's ?tab=), known only in the
+            browser: until then, the path alone decides. */}
+        <Suspense fallback={<NavList items={items} here={pathname} onNavigate={onNavigate} />}>
+          <CurrentNavList items={items} pathname={pathname} onNavigate={onNavigate} />
+        </Suspense>
       </nav>
 
       <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4">
@@ -58,8 +51,8 @@ export function ShellNav({ user, role, pathname, onNavigate }: ShellNavProps) {
           <Link
             href={ROUTES.PROFILE}
             onClick={onNavigate}
-            aria-current={isCurrent({ href: ROUTES.PROFILE }) ? "page" : undefined}
-            className={`${itemClass(isCurrent({ href: ROUTES.PROFILE }))} py-2`}
+            aria-current={onProfile ? "page" : undefined}
+            className={`${itemClass(onProfile)} py-2`}
           >
             <span
               aria-hidden="true"
@@ -81,5 +74,39 @@ export function ShellNav({ user, role, pathname, onNavigate }: ShellNavProps) {
         <LogoutButton className="px-1" />
       </div>
     </div>
+  );
+}
+
+interface NavListProps {
+  items: readonly NavItem[];
+  onNavigate?: () => void;
+}
+
+function CurrentNavList({ pathname, ...list }: NavListProps & { pathname: string }) {
+  const query = useSearchParams().toString();
+  return <NavList {...list} here={query ? `${pathname}?${query}` : pathname} />;
+}
+
+/** The menu links. The one whose address is `here` is marked current. */
+function NavList({ items, here, onNavigate }: NavListProps & { here: string }) {
+  return (
+    <ul className="flex flex-col gap-0.5">
+      {items.map((item) => {
+        const current = item.href === here;
+        return (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              onClick={onNavigate}
+              aria-current={current ? "page" : undefined}
+              className={itemClass(current)}
+            >
+              <NavIconGlyph icon={item.icon} />
+              {item.label}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

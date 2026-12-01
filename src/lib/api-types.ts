@@ -15,6 +15,9 @@ export type QuestionOut = Schemas["QuestionOut"];
 /** An assignment with its questions. `published_at` is null while it's a draft. */
 export type AssignmentOut = Schemas["AssignmentOut"];
 
+/** An assignment in its course's list, with how many students are working on it and have submitted. */
+export type AssignmentListItem = Schemas["AssignmentListItem"];
+
 /** The settings a professor chooses for an assignment: AI use, rubric points and running tests. */
 export type AssignmentSettings = Pick<
   AssignmentOut,

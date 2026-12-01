@@ -14,6 +14,7 @@ const { router, replace, pathname } = vi.hoisted(() => {
 });
 vi.mock("next/navigation", () => ({
   useRouter: () => router,
+  useSearchParams: () => new URLSearchParams(window.location.search),
   usePathname: () => pathname.current,
 }));
 vi.mock("@/features/auth/auth-client", () => ({ getMe: vi.fn(), logOut: vi.fn() }));
@@ -23,7 +24,7 @@ const student = { id: "u1", email: "student@uni.edu", role: Role.STUDENT };
 const professor = { id: "u2", email: "prof@uni.edu", role: Role.PROFESSOR };
 
 function renderShell(path: string) {
-  pathname.current = path;
+  pathname.current = path.split("?")[0];
   window.history.replaceState(null, "", path);
   render(
     <AppShell>
@@ -58,9 +59,24 @@ describe("AppShell", () => {
     await screen.findByText("Page content");
     const menu = screen.getAllByRole("navigation", { name: "Main" })[0];
     expect(within(menu).getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "Overview",
       "Assignments",
+      "Courses",
+      "Needs attention",
       "New assignment",
     ]);
+    expect(within(menu).getByRole("link", { name: "Overview" }).getAttribute("aria-current")).toBe("page");
+    expect(within(menu).getByRole("link", { name: "Courses" }).getAttribute("href")).toBe("/professor?tab=courses");
+  });
+
+  it("marks the dashboard tab that is open as the current item", async () => {
+    getMeMock.mockResolvedValue(professor);
+    renderShell("/professor?tab=attention");
+
+    await screen.findByText("Page content");
+    const menu = screen.getAllByRole("navigation", { name: "Main" })[0];
+    expect(within(menu).getByRole("link", { name: "Needs attention" }).getAttribute("aria-current")).toBe("page");
+    expect(within(menu).getByRole("link", { name: "Overview" }).getAttribute("aria-current")).toBeNull();
   });
 
   it("shows the page and the area's menu straight away, before the account loads", () => {
@@ -69,7 +85,7 @@ describe("AppShell", () => {
 
     screen.getByText("Page content");
     const menu = screen.getAllByRole("navigation", { name: "Main" })[0];
-    expect(within(menu).getAllByRole("link")).toHaveLength(2);
+    expect(within(menu).getAllByRole("link")).toHaveLength(5);
   });
 
   it("sends people with no real session to log in, then back", async () => {

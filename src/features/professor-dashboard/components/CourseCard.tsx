@@ -1,77 +1,80 @@
 import Link from "next/link";
 
+import { DueDate } from "@/components/DueDate";
 import { buttonClassName } from "@/components/ui/Button";
-import type { AssignmentOut } from "@/lib/api-types";
-import {
-  assignmentSetupRoute,
-  assignmentSubmissionsRoute,
-  courseInsightsRoute,
-  newAssignmentRoute,
-} from "@/lib/constants";
+import { assignmentSubmissionsRoute, courseInsightsRoute, newAssignmentRoute } from "@/lib/constants";
 
 import type { DashboardCourse } from "../dashboard-client";
+import { nextDue } from "../timeline";
 import { JoinCode } from "./JoinCode";
+import { SubmissionProgress } from "./SubmissionProgress";
 
-const DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+const LINK =
+  "font-medium text-foreground underline underline-offset-4 hover:text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-function AssignmentRow({ assignment }: { assignment: AssignmentOut }) {
-  const publishedAt = assignment.published_at;
-  const published = publishedAt !== null;
-  // A draft goes back to setup; a published assignment opens its submissions.
-  const href = published ? assignmentSubmissionsRoute(assignment.id) : assignmentSetupRoute(assignment.id);
-  const date = published
-    ? `Published ${DATE.format(new Date(publishedAt))}`
-    : `Created ${DATE.format(new Date(assignment.created_at))}`;
+const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
-  return (
-    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-      <Link
-        href={href}
-        className="font-medium text-foreground underline underline-offset-4 hover:text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      >
-        {assignment.title}
-      </Link>
-      <span className="flex items-center gap-3 text-footnote text-muted">
-        <span
-          className={`rounded-full px-2 py-0.5 text-caption font-medium ${published ? "bg-accent-soft text-accent" : "bg-fill text-foreground"}`}
-        >
-          {published ? "Published" : "Draft"}
-        </span>
-        {date}
-      </span>
-    </li>
-  );
+function countsLabel(course: DashboardCourse): string {
+  const drafts = course.assignments.filter((assignment) => assignment.published_at === null).length;
+  const published = course.assignments.length - drafts;
+  return [
+    plural(course.student_count, "student"),
+    course.assignments.length === 0 && "No assignments yet",
+    published > 0 && `${published} published`,
+    drafts > 0 && plural(drafts, "draft"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
-/** One course: its join code, its assignments, and a link to start a new one from a PDF. */
-export function CourseCard({ course }: { course: DashboardCourse }) {
+interface CourseCardProps {
+  course: DashboardCourse;
+  /** When the dashboard opened, so "Next due" agrees with the timeline. */
+  now: number;
+}
+
+/** One course at a glance: what's in it, what's due next, its join code and its actions. */
+export function CourseCard({ course, now }: CourseCardProps) {
   const headingId = `course-${course.id}`;
+  const next = nextDue(course, now);
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={headingId} className="text-headline">
+    <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
+      <div className="flex flex-col gap-0.5">
+        <h3 id={headingId} className="font-serif text-headline">
           {course.title}
-        </h2>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href={courseInsightsRoute(course.id)} className={buttonClassName({ variant: "tinted", size: "small" })}>
-            Class insights
-          </Link>
-          <Link href={newAssignmentRoute(course.id)} className={buttonClassName({ variant: "filled", size: "small" })}>
-            New assignment
-          </Link>
-        </div>
+        </h3>
+        <p className="text-footnote text-muted">{countsLabel(course)}</p>
       </div>
-      <JoinCode code={course.join_code} studentCount={course.student_count} />
-      {course.assignments.length === 0 ? (
-        <p className="text-callout text-muted">No assignments yet. Upload a PDF to start one.</p>
-      ) : (
-        <ul aria-label={`Assignments in ${course.title}`} className="divide-y divide-line">
-          {course.assignments.map((assignment) => (
-            <AssignmentRow key={assignment.id} assignment={assignment} />
-          ))}
-        </ul>
-      )}
+      <div className="flex flex-col gap-0.5 border-l-2 border-brand-text pl-3">
+        <span className="text-caption font-semibold uppercase tracking-wide text-muted">Next due</span>
+        {next?.due_at ? (
+          <>
+            <Link href={assignmentSubmissionsRoute(next.id)} className={`${LINK} text-callout`}>
+              {next.title}
+            </Link>
+            <DueDate iso={next.due_at} className="text-footnote text-muted" />
+            <span className="mt-1">
+              <SubmissionProgress
+                submitted={next.submitted_count}
+                inProgress={next.in_progress_count}
+                studentCount={course.student_count}
+              />
+            </span>
+          </>
+        ) : (
+          <span className="text-callout text-muted">Nothing due</span>
+        )}
+      </div>
+      <JoinCode code={course.join_code} />
+      <div className="mt-auto flex flex-wrap gap-2">
+        <Link href={newAssignmentRoute(course.id)} className={buttonClassName({ variant: "filled", size: "small" })}>
+          New assignment
+        </Link>
+        <Link href={courseInsightsRoute(course.id)} className={buttonClassName({ variant: "tinted", size: "small" })}>
+          Class insights
+        </Link>
+      </div>
     </section>
   );
 }

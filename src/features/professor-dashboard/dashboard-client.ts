@@ -1,10 +1,10 @@
 import { apiFetch } from "@/lib/api";
-import type { AssignmentOut, CourseOut } from "@/lib/api-types";
+import type { AssignmentListItem, CourseOut } from "@/lib/api-types";
 import { API_PATHS } from "@/lib/constants";
 
-/** One course and its assignments, oldest first, as the dashboard shows them. */
+/** One course and its assignments, oldest first, with their submission counts. */
 export interface DashboardCourse extends CourseOut {
-  assignments: readonly AssignmentOut[];
+  assignments: readonly AssignmentListItem[];
 }
 
 /** The professor's courses, each with its assignments. */
@@ -13,7 +13,7 @@ export async function loadCourses(): Promise<DashboardCourse[]> {
   return Promise.all(
     courses.map(async (course) => ({
       ...course,
-      assignments: await apiFetch<AssignmentOut[]>(
+      assignments: await apiFetch<AssignmentListItem[]>(
         `${API_PATHS.ASSIGNMENTS}?course_id=${encodeURIComponent(course.id)}`,
       ),
     })),

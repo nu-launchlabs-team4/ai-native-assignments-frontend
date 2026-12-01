@@ -17,7 +17,8 @@ function studentsLabel(count: number): string {
 
 interface JoinCodeProps {
   code: string;
-  studentCount: number;
+  /** Shown at the end when given. Leave it out where the count is already on screen. */
+  studentCount?: number;
 }
 
 /** The code students join the course with, ready to copy or read out in class. */
@@ -49,7 +50,9 @@ export function JoinCode({ code, studentCount }: JoinCodeProps) {
       <span role="status" className="text-footnote text-muted">
         {status}
       </span>
-      <span className="ml-auto text-footnote text-muted">{studentsLabel(studentCount)}</span>
+      {studentCount !== undefined && (
+        <span className="ml-auto text-footnote text-muted">{studentsLabel(studentCount)}</span>
+      )}
     </div>
   );
 }

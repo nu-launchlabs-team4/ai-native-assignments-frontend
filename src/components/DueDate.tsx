@@ -10,6 +10,11 @@ const browserTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 // The server and the first browser render agree on UTC; React then re-renders in the local zone.
 const serverTimeZone = () => undefined;
 
+/** The viewer's time zone, or undefined (UTC) on the server and the first render. */
+export function useBrowserTimeZone(): string | undefined {
+  return useSyncExternalStore(subscribe, browserTimeZone, serverTimeZone);
+}
+
 interface DueDateProps {
   iso: string;
   /** "stacked" puts how far away it is on its own line; "inline" follows the date with a dot. */
@@ -21,7 +26,7 @@ interface DueDateProps {
 
 /** A due date in the viewer's own time zone, with how far away it is. */
 export function DueDate({ iso, layout = "inline", hideRelative = false, className }: DueDateProps) {
-  const timeZone = useSyncExternalStore(subscribe, browserTimeZone, serverTimeZone);
+  const timeZone = useBrowserTimeZone();
   // Read once: a page left open overnight still says what it said when it opened.
   const [now] = useState(() => new Date());
   const { date, relative, past } = dueText(iso, now, timeZone);

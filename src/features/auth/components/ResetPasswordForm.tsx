@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/Button";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { ApiError } from "@/lib/api";
 import { homeRouteFor, ROUTES } from "@/lib/constants";
+import { useSearchParam } from "@/lib/use-search-param";
 
 import { resetPassword } from "../auth-client";
-import { useSearchParam } from "../use-next-path";
 import { passwordError } from "../validation";
 import { AuthField } from "./AuthField";
 import { AuthFooterLink } from "./AuthLayout";
