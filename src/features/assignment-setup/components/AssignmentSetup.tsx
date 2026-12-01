@@ -122,7 +122,7 @@ export function AssignmentSetup({ initialAssignment }: AssignmentSetupProps) {
   const pdfText = pdfLine(assignment.source_pdf);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-8 sm:px-8 sm:py-10">
+    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-8 sm:py-10">
       <SetupTopBar />
 
       <header className="flex flex-col gap-1">
@@ -131,68 +131,81 @@ export function AssignmentSetup({ initialAssignment }: AssignmentSetupProps) {
         {pdfText && <p className="text-callout text-muted">{pdfText}</p>}
       </header>
 
-      <SetupActions
-        pending={pending}
-        published={published}
-        canPublish={assignment.questions.length > 0}
-        notice={notice}
-        error={error}
-        onSave={() => run("save", persist, SAVED)}
-        onPublish={publish}
-      />
+      {/* Stays at the top while the professor scrolls a long question list, so Save and Publish
+          are always one click away. A published assignment has no buttons, only its status. */}
+      <div
+        className={
+          published
+            ? ""
+            : "sticky top-0 z-20 -mx-4 border-b border-line bg-background/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8"
+        }
+      >
+        <SetupActions
+          pending={pending}
+          published={published}
+          canPublish={assignment.questions.length > 0}
+          notice={notice}
+          error={error}
+          onSave={() => run("save", persist, SAVED)}
+          onPublish={publish}
+        />
+      </div>
 
       {/* A published assignment is read-only, and nothing changes mid-save. */}
       <fieldset disabled={published || pending !== null} className="m-0 min-w-0 border-0 p-0">
-        <div className="flex flex-col gap-8">
-          <div className="flex flex-col gap-2">
-            <label htmlFor={titleId} className="text-footnote font-semibold">
-              Title
-            </label>
-            <input
-              id={titleId}
-              value={assignment.title}
-              maxLength={MAX_ASSIGNMENT_TITLE_CHARS}
-              onChange={(event) => edit((current) => ({ ...current, title: event.target.value }))}
-              className={FIELD_CLASS}
-            />
-          </div>
-
-          {/* Shown to students at the top of the assignment. Read from the PDF; both optional. */}
-          <div className="flex flex-wrap gap-4">
+        {/* Wide screens: the questions, with the settings in a panel beside them that stays in view.
+            Narrow screens: the settings come first, since they shape every question. */}
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
+          <div className="flex flex-col gap-6 lg:col-start-1">
             <div className="flex flex-col gap-2">
-              <label htmlFor={dueId} className="text-footnote font-semibold">
-                Due date
+              <label htmlFor={titleId} className="text-footnote font-semibold">
+                Title
               </label>
               <input
-                id={dueId}
-                type="datetime-local"
-                value={toLocalInput(assignment.due_at)}
-                onChange={(event) => edit((current) => ({ ...current, due_at: fromLocalInput(event.target.value) }))}
+                id={titleId}
+                value={assignment.title}
+                maxLength={MAX_ASSIGNMENT_TITLE_CHARS}
+                onChange={(event) => edit((current) => ({ ...current, title: event.target.value }))}
                 className={FIELD_CLASS}
               />
             </div>
-            <div className="flex flex-col gap-2">
-              <label htmlFor={pointsId} className="text-footnote font-semibold">
-                Points
-              </label>
-              <input
-                id={pointsId}
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={MAX_ASSIGNMENT_POINTS}
-                step={1}
-                value={assignment.points ?? ""}
-                onChange={(event) => edit((current) => ({ ...current, points: pointsFrom(event.target.value) }))}
-                className={`${FIELD_CLASS} w-28`}
-              />
+
+            {/* Shown to students at the top of the assignment. Read from the PDF; both optional. */}
+            <div className="flex flex-wrap gap-4">
+              <div className="flex flex-col gap-2">
+                <label htmlFor={dueId} className="text-footnote font-semibold">
+                  Due date
+                </label>
+                <input
+                  id={dueId}
+                  type="datetime-local"
+                  value={toLocalInput(assignment.due_at)}
+                  onChange={(event) => edit((current) => ({ ...current, due_at: fromLocalInput(event.target.value) }))}
+                  className={FIELD_CLASS}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label htmlFor={pointsId} className="text-footnote font-semibold">
+                  Points
+                </label>
+                <input
+                  id={pointsId}
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={MAX_ASSIGNMENT_POINTS}
+                  step={1}
+                  value={assignment.points ?? ""}
+                  onChange={(event) => edit((current) => ({ ...current, points: pointsFrom(event.target.value) }))}
+                  className={`${FIELD_CLASS} w-28`}
+                />
+              </div>
             </div>
           </div>
 
-          {/* Settings first: three choices that shape every question, kept in view above the long list. */}
           <section
             aria-labelledby="settings-heading"
-            className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5"
+            className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto"
           >
             <h2 id="settings-heading" className="text-title">
               Settings
@@ -210,10 +223,15 @@ export function AssignmentSetup({ initialAssignment }: AssignmentSetupProps) {
             />
           </section>
 
-          <section aria-labelledby="questions-heading" className="flex flex-col gap-3">
-            <h2 id="questions-heading" className="text-title">
-              Questions
-            </h2>
+          <section aria-labelledby="questions-heading" className="flex flex-col gap-3 lg:col-start-1 lg:row-start-2">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2 id="questions-heading" className="text-title">
+                Questions
+              </h2>
+              <p className="text-callout text-muted">
+                {assignment.questions.length} {assignment.questions.length === 1 ? "question" : "questions"}
+              </p>
+            </div>
             {!published && (
               <p className="text-callout text-muted">
                 Check the order, the text and each question&apos;s answer type before you publish.

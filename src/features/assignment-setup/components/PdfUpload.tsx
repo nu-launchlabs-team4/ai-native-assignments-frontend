@@ -82,6 +82,19 @@ export function PdfUpload({
           dragging ? "border-accent bg-accent-soft" : "border-field bg-surface"
         }`}
       >
+        {/* A document with an up arrow. Decorative: the text says what to do. */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="mb-2 size-10 text-brand-text"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5" />
+        </svg>
         <span className="text-headline">Choose a PDF or drag it here</span>
         <input
           id={inputId}
