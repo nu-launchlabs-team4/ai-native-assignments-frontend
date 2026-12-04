@@ -9,10 +9,12 @@ interface RoleCardProps {
   description: string;
   action: string;
   icon: ReactNode;
+  /** What this role gets, in a few short lines. */
+  points: readonly string[];
 }
 
 /** A whole card that is one link, so it's a single tab stop and one big target. */
-export function RoleCard({ href, title, description, action, icon }: RoleCardProps) {
+export function RoleCard({ href, title, description, action, icon, points }: RoleCardProps) {
   return (
     <Link
       href={href}
@@ -26,6 +28,14 @@ export function RoleCard({ href, title, description, action, icon }: RoleCardPro
       <span className="flex flex-col gap-1">
         <span className="text-title text-foreground">{title}</span>
         <span className="text-body text-muted">{description}</span>
+      </span>
+      <span className="flex flex-col gap-1.5">
+        {points.map((point) => (
+          <span key={point} className="flex gap-2 text-callout text-foreground">
+            <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-brand" />
+            {point}
+          </span>
+        ))}
       </span>
       <span className="mt-auto flex items-center gap-1 text-callout font-semibold text-brand-action">
         {action}
