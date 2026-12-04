@@ -5,87 +5,125 @@ import { parseFiles } from "@/features/workspace/files";
 import { parseGraph } from "@/features/workspace/graph";
 import { parseProject } from "@/features/workspace/project";
 import { parseLinks } from "@/features/workspace/links";
-import { AnswerType, ChatRole, CONFIDENCE_MAX, EVALUATION_VERDICT_LABELS, Step, STEP_LABELS } from "@/lib/constants";
+import { AnswerType, CONFIDENCE_MAX, EVALUATION_VERDICT_LABELS, EvaluationVerdict } from "@/lib/constants";
 
-import { type TrailAnswer, type TrailEntry, TrailEntryKind } from "../types";
+import type { InterviewTrailEntry, WorkTrailEntry } from "../trail";
+import { type TrailAnswer, TrailEntryKind } from "../types";
 import { LocalTime } from "./LocalTime";
 import { RevisionDiff } from "./RevisionDiff";
 
-/** One entry in the trail: a heading, its step and time, and what the student or AI wrote. */
-export function TrailEntryView({ entry }: { entry: TrailEntry }) {
-  const { title, step, body } = describe(entry);
-  const headingId = `trail-${entry.id}`;
+// Each verdict in words and color; the words carry the meaning, so color is only a second cue.
+const VERDICT_STYLE: Record<EvaluationVerdict, string> = {
+  [EvaluationVerdict.CORRECT]: "border-success text-success",
+  [EvaluationVerdict.PARTLY_CORRECT]: "border-warning text-warning",
+  [EvaluationVerdict.INCORRECT]: "border-danger text-danger",
+};
 
+/** A card in the trail: a plain-language heading, the time, and what the student did. */
+function Card({ id, title, iso, children }: { id: string; title: string; iso: string; children: ReactNode }) {
+  const headingId = `trail-${id}`;
   return (
-    <article aria-labelledby={headingId} className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={headingId} className="text-headline">
+    <article aria-labelledby={headingId} className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 sm:p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 id={headingId} className="text-headline">
           {title}
-        </h2>
-        <p className="text-footnote text-muted">
-          {STEP_LABELS[step]} step · <LocalTime iso={entry.created_at} />
-        </p>
+        </h3>
+        <LocalTime iso={iso} show="time" className="text-footnote text-muted" />
       </div>
-      <div className="text-body">{body}</div>
+      <div className="flex flex-col gap-3 text-body">{children}</div>
     </article>
   );
 }
 
-function describe(entry: TrailEntry): { title: string; step: Step; body: ReactNode } {
+/** One piece of the student's own work in the trail: the attempt, a verdict, a revision or a declaration. */
+export function TrailEntryView({ entry }: { entry: WorkTrailEntry }) {
   switch (entry.kind) {
     case TrailEntryKind.ATTEMPT:
-      return {
-        title: "First attempt",
-        step: Step.ATTEMPT,
-        body: (
-          <div className="flex flex-col gap-3">
-            <p>
-              <span className="font-medium">Approach:</span> {entry.approach_note}
-            </p>
-            <p className="text-callout text-muted">
-              Confidence before AI feedback: {entry.confidence} of {CONFIDENCE_MAX}
-            </p>
-            {entry.answers.map((answer) => (
-              <Answer key={answer.question_number} answer={answer} />
-            ))}
+      return (
+        <Card id={entry.id} title="Answered on their own" iso={entry.created_at}>
+          <div className="flex flex-col gap-1 rounded-lg bg-surface-muted px-4 py-3">
+            <p className="text-footnote font-semibold text-muted">How they planned it</p>
+            <p className="max-w-prose">{entry.approach_note}</p>
           </div>
-        ),
-      };
-    case TrailEntryKind.CHAT:
-      return {
-        title: chatTitle(entry.role, entry.step),
-        step: entry.step,
-        body: <p className="whitespace-pre-wrap">{entry.content}</p>,
-      };
+          <Confidence value={entry.confidence} />
+          {entry.answers.map((answer) => (
+            <Answer key={answer.question_number} answer={answer} />
+          ))}
+        </Card>
+      );
     case TrailEntryKind.EVALUATION:
-      return {
-        title: `Judged the AI's feedback as ${EVALUATION_VERDICT_LABELS[entry.verdict].toLowerCase()}`,
-        step: Step.EVALUATE,
-        body: (
-          <div className="flex flex-col gap-2">
-            <p>{entry.reasoning}</p>
-            <p>
-              <span className="font-medium">Test case:</span> <code className="font-mono text-footnote">{entry.test_case}</code>
-            </p>
+      return (
+        <Card id={entry.id} title="Judged the AI's feedback" iso={entry.created_at}>
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="text-callout text-muted">They said the feedback was</span>
+            <span className={`rounded-full border px-2.5 py-0.5 text-callout font-semibold ${VERDICT_STYLE[entry.verdict]}`}>
+              {EVALUATION_VERDICT_LABELS[entry.verdict]}
+            </span>
+          </p>
+          <p className="max-w-prose">{entry.reasoning}</p>
+          <div className="flex flex-col gap-1 rounded-lg bg-surface-muted px-4 py-3">
+            <p className="text-footnote font-semibold text-muted">The test case they used to check it</p>
+            <p className="max-w-prose whitespace-pre-wrap break-words">{entry.test_case}</p>
           </div>
-        ),
-      };
+        </Card>
+      );
     case TrailEntryKind.REVISION:
-      return { title: "Revised the attempt", step: Step.REVISE, body: <RevisionDiff answers={entry.answers} /> };
-    case TrailEntryKind.INTERVIEW:
-      return {
-        title: `Interview: ${entry.question}`,
-        step: Step.EXPLAIN,
-        body: <p className="whitespace-pre-wrap">{entry.answer}</p>,
-      };
+      return (
+        <Card id={entry.id} title="Changed their answers" iso={entry.created_at}>
+          <RevisionDiff answers={entry.answers} />
+        </Card>
+      );
     case TrailEntryKind.DECLARATION:
-      return { title: "Declared what the AI contributed", step: Step.EXPLAIN, body: <p>{entry.text}</p> };
+      return (
+        <Card id={entry.id} title="What they say the AI contributed" iso={entry.created_at}>
+          <blockquote className="max-w-prose border-l-2 border-line pl-4">{entry.text}</blockquote>
+        </Card>
+      );
     default: {
       // TypeScript flags this line if a new entry kind is added without a case above.
       const unhandled: never = entry;
       return unhandled;
     }
   }
+}
+
+/** The follow-up interview: each question the AI wrote from the student's work, and their answer. */
+export function TrailInterview({ answers }: { answers: readonly InterviewTrailEntry[] }) {
+  return (
+    <section aria-label="Follow-up interview" className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
+      <p className="text-footnote text-muted">
+        <span className="font-semibold text-foreground">Follow-up interview.</span> Questions the AI wrote from this
+        student&apos;s own work, and their answers.
+      </p>
+      <ol className="flex flex-col gap-5">
+        {answers.map((item, index) => (
+          <li key={item.id} className="flex flex-col gap-2">
+            <p className="text-caption font-semibold uppercase tracking-wide text-muted">
+              Question {index + 1} of {answers.length} · <LocalTime iso={item.created_at} show="time" />
+            </p>
+            <p className="max-w-prose font-medium">{item.question}</p>
+            <p className="max-w-prose whitespace-pre-wrap border-l-2 border-brand-text pl-4">{item.answer}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** How sure the student was before any feedback, as five dots and in words. */
+function Confidence({ value }: { value: number }) {
+  return (
+    <p className="flex flex-wrap items-center gap-3 text-callout">
+      <span aria-hidden="true" className="flex gap-1">
+        {Array.from({ length: CONFIDENCE_MAX }, (_, index) => (
+          <span key={index} className={`size-2.5 rounded-full ${index < value ? "bg-foreground" : "bg-fill"}`} />
+        ))}
+      </span>
+      <span>
+        Confidence before any feedback: <span className="font-semibold">{value} of {CONFIDENCE_MAX}</span>
+      </span>
+    </p>
+  );
 }
 
 function Answer({ answer }: { answer: TrailAnswer }) {
@@ -103,7 +141,9 @@ function Answer({ answer }: { answer: TrailAnswer }) {
       ) : answer.answer_type === AnswerType.TEXT ? (
         <p className="whitespace-pre-wrap">{answer.content}</p>
       ) : (
-        <pre className="overflow-x-auto rounded-lg border border-line bg-surface-muted p-3 font-mono text-footnote">{answer.content}</pre>
+        <pre className="whitespace-pre-wrap break-words rounded-lg border border-line bg-surface-muted p-3 font-mono text-footnote">
+          {answer.content}
+        </pre>
       )}
     </figure>
   );
@@ -153,16 +193,6 @@ function TrailFiles({ content }: { content: string }) {
       ))}
     </ul>
   );
-}
-
-/** Before the attempt the tutor only explained the questions; the professor sees which is which. */
-function chatTitle(role: ChatRole, step: Step): string {
-  if (step === Step.ATTEMPT) {
-    return role === ChatRole.STUDENT
-      ? "Student asked about the questions, before the attempt"
-      : "AI tutor explained the question";
-  }
-  return role === ChatRole.STUDENT ? "Student asked the AI tutor" : "AI tutor replied";
 }
 
 /** A code project for the professor: each file under its path. */
