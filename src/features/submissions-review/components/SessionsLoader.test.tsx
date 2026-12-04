@@ -38,7 +38,7 @@ describe("SessionsLoader", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "student@example.edu" })).toBeDefined();
     expect(fetchSpy).toHaveBeenCalledWith(`/submissions/${SUBMISSION_ID}/sessions`);
     expect(screen.getByText("Work sessions · Week 5")).toBeDefined();
-    expect(screen.getByText("Pasted 120 characters")).toBeDefined();
+    expect(screen.getByText("120 characters")).toBeDefined();
   });
 
   it("says when the submission isn't one of the professor's", async () => {

@@ -30,6 +30,11 @@ export function timePerStep(sessions: readonly WorkSession[]): { step: Step; sec
   return STEP_ORDER.map((step) => ({ step, seconds: totals.get(step) ?? 0 }));
 }
 
+/** "about 4 min" or "under 1 min": a rough total, without saying "about under 1 min". */
+export function roughDuration(seconds: number): string {
+  return seconds < SECONDS_PER_MINUTE ? formatDuration(seconds) : `about ${formatDuration(seconds)}`;
+}
+
 /** A short, readable duration such as "under 1 min", "42 min" or "1 h 5 min". */
 export function formatDuration(seconds: number): string {
   const minutes = Math.floor(seconds / SECONDS_PER_MINUTE);
