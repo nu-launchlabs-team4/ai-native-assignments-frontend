@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { getMockSessions } from "../mock-sessions";
@@ -27,19 +27,47 @@ describe("SessionTimeline", () => {
       "Session 2",
     ]);
     const steps = within(screen.getByRole("list", { name: "Steps in session 1" })).getAllByRole("listitem");
-    expect(steps.map((step) => step.textContent)).toEqual(["Attempt 25 min", "Feedback 15 min"]);
+    // Each step also shows its number, as decoration beside the name.
+    expect(steps.map((step) => step.textContent)).toEqual(["1Attempt 25 min", "2Feedback 15 min"]);
   });
 
-  it("marks pastes and time away from the tab, and counts snapshots", () => {
+  it("sums up pastes, time away from the tab and snapshots, with each time away a click away", () => {
     renderSessions("sub-2");
 
-    const events = within(screen.getByRole("list", { name: "Marked events in session 1" })).getAllByRole("listitem");
-    expect(events.map((event) => event.textContent)).toEqual([
-      "1:31 AM UTCAttempt stepAway from the tab for 2 min",
-      "1:33 AM UTCAttempt stepPasted 610 characters",
-      "1:50 AM UTCRevise stepAway from the tab for 8 min",
+    const session = screen.getByRole("article", { name: "Session 1" });
+    expect(session.textContent).toContain("610 characters in Attempt · 1:33 AM UTC");
+    expect(session.textContent).toContain("2 times, about 10 min away in all");
+    expect(session.textContent).toContain("Attempt 1 · Revise 1");
+    expect(session.textContent).toContain("4 snapshots of the answers");
+    fireEvent.click(within(session).getByText("Show each time"));
+    const away = within(screen.getByRole("list", { name: "Times away in session 1" })).getAllByRole("listitem");
+    expect(away.map((item) => item.textContent)).toEqual(["1:31 AM UTCAttemptaway 2 min", "1:50 AM UTCReviseaway 8 min"]);
+  });
+
+  it("adds every session up at a glance", () => {
+    renderSessions("sub-1");
+
+    const glance = screen.getByRole("region", { name: "At a glance" });
+    // Each tile: its label, its number, and the detail line under it, if any.
+    const tiles = [...glance.querySelectorAll("dt")].map((term) => {
+      const value = term.nextElementSibling;
+      const detail = value?.querySelector("span")?.textContent;
+      return [term.textContent, value?.firstChild?.textContent, detail ?? null];
+    });
+    expect(tiles).toEqual([
+      ["Time working", "1 h 30 min", null],
+      ["Sessions", "2", null],
+      ["Pastes", "1", "42 characters in all"],
+      ["Left the tab", "1", "about 3 min away"],
     ]);
-    expect(screen.getByText("4 snapshots of the answers saved")).toBeDefined();
+  });
+
+  it("keeps a session where nothing happened to one line", () => {
+    const [session] = getMockSessions("sub-1")?.sessions ?? [];
+    render(<SessionTimeline sessions={[{ ...session, events: [] }]} />);
+
+    expect(screen.getByText(/Opened briefly/)).toBeDefined();
+    expect(screen.queryByRole("list", { name: "Steps in session 1" })).toBeNull();
   });
 
   it("says when a session is still open", () => {
