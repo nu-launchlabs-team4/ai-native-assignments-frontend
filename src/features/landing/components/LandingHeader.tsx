@@ -6,7 +6,7 @@ import { ROUTES } from "@/lib/constants";
 
 import { CONTAINER_CLASS, FOCUS_CLASS } from "../styles";
 
-/** Product name on the left; appearance and Log in on the right. Wraps on narrow screens. */
+/** Product name on the left; appearance, Log in and Sign up on the right. Wraps on narrow screens. */
 export function LandingHeader() {
   return (
     <header className="border-b border-line">
@@ -26,6 +26,16 @@ export function LandingHeader() {
             }
           >
             Log in
+          </Link>
+          <Link
+            href={ROUTES.SIGNUP}
+            className={
+              "hidden h-9 items-center rounded-lg bg-accent px-4 text-callout font-semibold text-accent-foreground transition-transform hover:opacity-90 sm:inline-flex " +
+              "active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 pointer-coarse:min-h-11 " +
+              FOCUS_CLASS
+            }
+          >
+            Sign up
           </Link>
         </div>
       </div>
