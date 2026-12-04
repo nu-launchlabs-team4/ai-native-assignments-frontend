@@ -13,12 +13,14 @@ interface ReviewLayoutProps {
   /** Links beside the heading, such as the assignment's own page. */
   actions?: ReactNode;
   children: ReactNode;
+  /** Room for a side menu beside the content, as the trail has. */
+  wide?: boolean;
 }
 
 /** Page frame for the professor's review screens: a back link, the heading and the content. */
-export function ReviewLayout({ backHref, backLabel, eyebrow, title, actions, children }: ReviewLayoutProps) {
+export function ReviewLayout({ backHref, backLabel, eyebrow, title, actions, children, wide = false }: ReviewLayoutProps) {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-10">
+    <main className={`mx-auto flex w-full flex-1 flex-col gap-8 px-6 py-10 ${wide ? "max-w-6xl" : "max-w-4xl"}`}>
       <div className="flex items-center justify-between gap-3">
         <SidebarMenuButton />
         <Link

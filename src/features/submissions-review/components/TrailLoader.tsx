@@ -29,6 +29,7 @@ export function TrailLoader({ submissionId }: { submissionId: string }) {
   const { data } = state;
   return (
     <ReviewLayout
+      wide
       backHref={submissionSummaryRoute(data.submission_id)}
       backLabel="Reasoning summary"
       eyebrow={`Full trail · ${data.assignment_title}`}

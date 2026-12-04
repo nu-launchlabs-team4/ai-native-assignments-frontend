@@ -1,49 +1,69 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ChatRole, Step } from "@/lib/constants";
 
 import { getMockTrail } from "../mock-trail";
 import { TrailEntryKind } from "../types";
+import { LONG_REPLY_CHARS } from "./TrailConversation";
 import { TrailTimeline } from "./TrailTimeline";
 
 function renderTrail(submissionId: string) {
   render(<TrailTimeline entries={getMockTrail(submissionId)?.entries ?? []} />);
 }
 
-function entryHeadings() {
-  const items = within(screen.getByRole("list", { name: "Trail, oldest first" })).getAllByRole("listitem");
-  return items.map((item) => within(item).getByRole("heading").textContent);
-}
+const step = (name: string) => screen.getByRole("region", { name });
 
 describe("TrailTimeline", () => {
-  it("shows attempt, chat, evaluation, revision, interview and declaration in order", () => {
+  it("lays the trail out as the five steps, each saying what it means", () => {
     renderTrail("sub-1");
 
-    expect(entryHeadings()).toEqual([
-      "First attempt",
-      "Student asked the AI tutor",
-      "AI tutor replied",
-      "Judged the AI's feedback as partly correct",
-      "Revised the attempt",
-      "Interview: Why did you lowercase the text first?",
-      "Interview: Which AI suggestion did you use, and why?",
-      "Interview: What would break if the input had accented vowels?",
-      "Declared what the AI contributed",
-    ]);
+    const steps = within(screen.getByRole("list", { name: "The five steps" })).getAllByRole("heading", { level: 2 });
+    expect(steps.map((heading) => heading.textContent)).toEqual(["Attempt", "Feedback", "Evaluate", "Revise", "Explain"]);
+    expect(step("Evaluate").textContent).toContain("backs it with a test case");
+    const menu = screen.getByRole("navigation", { name: "Jump to a step" });
+    expect(within(menu).getByRole("link", { name: /Explain/ }).getAttribute("href")).toBe("#trail-step-explain");
   });
 
-  it("shows the step and the student's confidence and test case", () => {
+  it("puts each piece of work under its step, in plain words", () => {
     renderTrail("sub-1");
 
-    const attempt = screen.getByRole("article", { name: "First attempt" });
-    expect(attempt.textContent).toContain("Attempt step");
-    expect(attempt.textContent).toContain("Confidence before AI feedback: 4 of 5");
-    const evaluation = screen.getByRole("article", { name: /Judged the AI's feedback/ });
+    expect(within(step("Attempt")).getByRole("article", { name: "Answered on their own" })).toBeDefined();
+    expect(within(step("Feedback")).getByRole("region", { name: "Conversation with the AI tutor" })).toBeDefined();
+    expect(within(step("Evaluate")).getByRole("article", { name: "Judged the AI's feedback" })).toBeDefined();
+    expect(within(step("Revise")).getByRole("article", { name: "Changed their answers" })).toBeDefined();
+    const explain = step("Explain");
+    expect(within(explain).getByRole("region", { name: "Follow-up interview" }).textContent).toContain("Question 3 of 3");
+    expect(within(explain).getByRole("article", { name: "What they say the AI contributed" })).toBeDefined();
+  });
+
+  it("sums up the trail at a glance", () => {
+    renderTrail("sub-1");
+
+    const glance = screen.getByRole("region", { name: "At a glance" });
+    const tiles = [...glance.querySelectorAll("dt")].map((term) => `${term.textContent}: ${term.nextElementSibling?.textContent}`);
+    expect(tiles.slice(0, 5)).toEqual([
+      "Confidence before feedback: 4 of 5",
+      "Questions to the AI tutor: 1",
+      "Their verdict on the feedback: Partly correct",
+      "Answers revised: 1",
+      "Interview questions answered: 3",
+    ]);
+    expect(tiles[5]).toMatch(/^Time in the trail: 2 h 25 min/);
+  });
+
+  it("shows the student's confidence, verdict and test case", () => {
+    renderTrail("sub-1");
+
+    expect(screen.getByRole("article", { name: "Answered on their own" }).textContent).toContain(
+      "Confidence before any feedback: 4 of 5",
+    );
+    const evaluation = screen.getByRole("article", { name: "Judged the AI's feedback" });
+    expect(evaluation.textContent).toContain("They said the feedback wasPartly correct");
     expect(evaluation.textContent).toContain('count_vowels("") == 0');
   });
 
-  it("marks questions asked before the attempt, when the tutor only explained the question", () => {
+  it("marks questions asked before the attempt, when the tutor could only explain the question", () => {
     const chat = { kind: TrailEntryKind.CHAT, step: Step.ATTEMPT, created_at: "2026-11-20T16:00:00Z" } as const;
     render(
       <TrailTimeline
@@ -54,21 +74,54 @@ describe("TrailTimeline", () => {
       />,
     );
 
-    expect(entryHeadings()).toEqual([
-      "Student asked about the questions, before the attempt",
-      "AI tutor explained the question",
-    ]);
-    expect(screen.getByRole("article", { name: "AI tutor explained the question" }).textContent).toContain("Attempt step");
+    const before = within(step("Attempt")).getByRole("region", { name: "Questions before the attempt" });
+    expect(before.textContent).toContain("could only explain what the questions ask");
+    expect(within(step("Feedback")).getByText("The student hasn't reached this step.")).toBeDefined();
+  });
+
+  it("formats the tutor's Markdown and math, and keeps the student's words as typed", () => {
+    const chat = { kind: TrailEntryKind.CHAT, step: Step.FEEDBACK, created_at: "2026-11-20T16:00:00Z" } as const;
+    render(
+      <TrailTimeline
+        entries={[
+          { ...chat, id: "c1", role: ChatRole.STUDENT, content: "is **this** right?" },
+          {
+            ...chat,
+            id: "c2",
+            role: ChatRole.ASSISTANT,
+            content: "**Mean:** divide by $n$.\n\n- one\n- two\n\n| Term | Meaning |\n|---|---|\n| Outlier | far away |",
+          },
+        ]}
+      />,
+    );
+
+    const conversation = screen.getByRole("region", { name: "Conversation with the AI tutor" });
+    expect(within(conversation).getByText("Mean:").tagName).toBe("STRONG");
+    expect(within(conversation).getByRole("table")).toBeDefined();
+    expect(conversation.querySelector(".katex")).not.toBeNull();
+    expect(within(conversation).getByText("is **this** right?")).toBeDefined();
+  });
+
+  it("folds a long tutor reply until the professor opens it", () => {
+    const chat = { kind: TrailEntryKind.CHAT, step: Step.FEEDBACK, created_at: "2026-11-20T16:00:00Z" } as const;
+    render(
+      <TrailTimeline entries={[{ ...chat, id: "c1", role: ChatRole.ASSISTANT, content: "Long. ".repeat(LONG_REPLY_CHARS) }]} />,
+    );
+
+    const toggle = screen.getByRole("button", { name: "Show full reply" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toggle);
+    expect(screen.getByRole("button", { name: "Show less" }).getAttribute("aria-expanded")).toBe("true");
   });
 
   it("marks what the revision added and removed", () => {
     renderTrail("sub-2");
 
-    const revision = screen.getByRole("article", { name: "Revised the attempt" });
+    const revision = screen.getByRole("article", { name: "Changed their answers" });
     const removed = within(revision).getAllByRole("deletion").map((line) => line.textContent);
     const added = within(revision).getAllByRole("insertion").map((line) => line.textContent);
-    expect(removed).toContain("-     for ch in text:");
-    expect(added).toContain("+     for ch in text.lower():");
+    expect(removed).toContain("−    for ch in text:");
+    expect(added).toContain("+    for ch in text.lower():");
   });
 
   it("shows an empty state before any work is saved", () => {
