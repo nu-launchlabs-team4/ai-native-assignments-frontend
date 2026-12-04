@@ -29,7 +29,8 @@ export function SetupActions({ pending, published, canPublish, notice, error, on
   const busy = pending !== null;
 
   return (
-    <div className="flex flex-col gap-2">
+    // One row: the buttons, then the last result beside them, so the sticky bar stays slim.
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {!published && (
         <div className="flex flex-wrap items-center gap-3">
           {confirming ? (
