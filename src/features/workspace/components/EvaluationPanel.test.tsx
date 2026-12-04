@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { EvaluationPanel } from "./EvaluationPanel";
 
 function reasonField() {
-  return screen.getByLabelText("Why? Give a test case or example that shows it");
+  return screen.getByLabelText("Show how you know");
 }
 
 describe("EvaluationPanel", () => {
@@ -24,10 +24,20 @@ describe("EvaluationPanel", () => {
     expect(onSubmit).toHaveBeenCalledWith("incorrect", "f(0) returns 1, not 0.");
   });
 
+  it("says why the step exists and shows what a good answer looks like", () => {
+    render(<EvaluationPanel isSubmitting={false} submitError={null} onSubmit={vi.fn()} />);
+
+    expect(screen.getByRole("heading", { name: "Check the tutor's feedback" })).toBeDefined();
+    expect(screen.getByText(/AI tutors can be wrong/)).toBeDefined();
+    // The example stays visible while typing, and screen readers hear it with the field.
+    const hint = document.getElementById(reasonField().getAttribute("aria-describedby") ?? "");
+    expect(hint?.textContent).toMatch(/^Try an example or a test case: an input, the right answer/);
+  });
+
   it("offers short answers to the question", () => {
     render(<EvaluationPanel isSubmitting={false} submitError={null} onSubmit={vi.fn()} />);
 
-    const group = screen.getByRole("group", { name: "Was the tutor's feedback right?" });
+    const group = screen.getByRole("group", { name: "Is the feedback right?" });
     expect([...group.querySelectorAll("label")].map((label) => label.textContent)).toEqual([
       "Yes",
       "Partly",

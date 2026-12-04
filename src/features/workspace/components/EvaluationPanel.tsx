@@ -7,7 +7,7 @@ import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { type Segment, SegmentedControl } from "@/components/ui/SegmentedControl";
 import { EvaluationVerdict, MAX_TEST_CASE_CHARS } from "@/lib/constants";
 
-// Short answers to "Was the tutor's feedback right?", so they fit the narrow side panel.
+// Short answers to "Is the feedback right?", so they fit the narrow side panel.
 // The professor's screens show the longer EVALUATION_VERDICT_LABELS for the same values.
 const VERDICTS: readonly Segment<EvaluationVerdict>[] = [
   { value: EvaluationVerdict.CORRECT, label: "Yes" },
@@ -26,21 +26,23 @@ export function EvaluationPanel({ isSubmitting, submitError, onSubmit }: Evaluat
   const [verdict, setVerdict] = useState<EvaluationVerdict | null>(null);
   const [testCase, setTestCase] = useState("");
   const reasonId = useId();
+  const hintId = useId();
   const canSubmit = verdict !== null && testCase.trim() !== "" && !isSubmitting;
 
   return (
     <section aria-labelledby="evaluate-feedback" className="flex flex-col gap-4 border-t border-line p-4">
       <div className="flex flex-col gap-1">
         <h3 id="evaluate-feedback" className="text-sm font-semibold">
-          Evaluate the feedback
+          Check the tutor&apos;s feedback
         </h3>
+        {/* Why this step exists: students tend to trust whatever the AI says. */}
         <p className="text-xs text-muted">
-          Ask the AI tutor about your attempt first. Then decide whether its feedback holds up.
+          AI tutors can be wrong. Before you change anything, decide if this feedback is actually right.
         </p>
       </div>
 
       <SegmentedControl
-        legend="Was the tutor's feedback right?"
+        legend="Is the feedback right?"
         segments={VERDICTS}
         value={verdict}
         onChange={setVerdict}
@@ -49,16 +51,21 @@ export function EvaluationPanel({ isSubmitting, submitError, onSubmit }: Evaluat
 
       <div className="flex flex-col gap-1">
         <label htmlFor={reasonId} className="text-sm font-medium">
-          Why? Give a test case or example that shows it
+          Show how you know
         </label>
+        <p id={hintId} className="text-xs text-muted">
+          Try an example or a test case: an input, the right answer, and whether the feedback matches. For example:
+          &ldquo;For an empty list my function returns 0, which is right, so the feedback that it crashes is wrong.&rdquo;
+        </p>
         <textarea
           id={reasonId}
+          aria-describedby={hintId}
           value={testCase}
           onChange={(event) => setTestCase(event.target.value)}
           maxLength={MAX_TEST_CASE_CHARS}
           rows={4}
           disabled={isSubmitting}
-          placeholder="An input, what the right answer is, and what the feedback claimed."
+          placeholder="Your example or test case"
           className="resize-none rounded-md border border-field bg-surface px-3 py-2 text-sm placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         />
         <p className="text-right text-xs text-muted">
