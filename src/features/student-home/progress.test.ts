@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { StudentAssignmentOut } from "@/lib/api-types";
 import { Step, SubmissionStatus } from "@/lib/constants";
 
-import { progressLabel } from "./progress";
+import { progressLabel, splitByProgress } from "./progress";
 
 const BASE: StudentAssignmentOut = {
   id: "a1",
@@ -31,5 +31,26 @@ describe("progressLabel", () => {
   it("says submitted once handed in", () => {
     const done = { ...BASE, submission_id: "s1", status: SubmissionStatus.SUBMITTED, current_step: Step.EXPLAIN };
     expect(progressLabel(done)).toBe("Submitted");
+  });
+});
+
+describe("splitByProgress", () => {
+  it("puts what's left soonest due first, undated last, and keeps handed-in work apart", () => {
+    const later = { ...BASE, id: "later", due_at: "2026-12-20T00:00:00Z" };
+    const sooner = { ...BASE, id: "sooner", due_at: "2026-12-05T00:00:00Z" };
+    const undated = { ...BASE, id: "undated" };
+    const done = { ...BASE, id: "done", status: SubmissionStatus.SUBMITTED, current_step: Step.EXPLAIN };
+
+    const { toDo, submitted } = splitByProgress([undated, later, done, sooner]);
+
+    expect(toDo.map((a) => a.id)).toEqual(["sooner", "later", "undated"]);
+    expect(submitted.map((a) => a.id)).toEqual(["done"]);
+  });
+
+  it("puts started work first when the due dates tie", () => {
+    const fresh = { ...BASE, id: "fresh" };
+    const begun = { ...BASE, id: "begun", status: SubmissionStatus.IN_PROGRESS, current_step: Step.REVISE };
+
+    expect(splitByProgress([fresh, begun]).toDo.map((a) => a.id)).toEqual(["begun", "fresh"]);
   });
 });

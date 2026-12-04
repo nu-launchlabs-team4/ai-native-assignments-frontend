@@ -57,25 +57,36 @@ describe("StudentHome", () => {
     expect(screen.getByText("Loading your assignments…").getAttribute("role")).toBe("status");
   });
 
-  it("lists each assignment with its course and progress, linking to the workspace", async () => {
+  it("puts started work up next, with the rest of what's left below, each linking to the workspace", async () => {
     loadMock.mockResolvedValue([NOT_STARTED, IN_PROGRESS]);
     await renderHome();
 
-    const rows = within(screen.getByRole("list", { name: "Your assignments" })).getAllByRole("listitem");
-    expect(rows[0].textContent).toContain("Intro to Programming");
-    expect(rows[0].textContent).toContain("Not started");
-    expect(rows[1].textContent).toContain("Step 2 of 5: Feedback");
-    expect(within(rows[1]).getByRole("link", { name: "Week 3: Counting and loops" }).getAttribute("href")).toBe(
+    const upNext = screen.getByRole("region", { name: "Up next" });
+    expect(upNext.textContent).toContain("Week 3: Counting and loops");
+    expect(upNext.textContent).toContain("Step 2 of 5: Feedback");
+    expect(within(upNext).getByRole("link", { name: "Continue: Week 3: Counting and loops" }).getAttribute("href")).toBe(
       "/student/assignments/a1",
     );
+    const [row] = within(screen.getByRole("list", { name: "Also to do" })).getAllByRole("listitem");
+    expect(row.textContent).toContain("Intro to Programming");
+    expect(row.textContent).toContain("Not started");
+    expect(within(row).getByRole("link", { name: "Week 4: Lists" }).getAttribute("href")).toBe("/student/assignments/a2");
+  });
+
+  it("counts what's in progress, not started and submitted", async () => {
+    loadMock.mockResolvedValue([NOT_STARTED, IN_PROGRESS, { ...IN_PROGRESS, id: "a3", status: SubmissionStatus.SUBMITTED }]);
+    await renderHome();
+
+    const counts = [...document.querySelectorAll("dt")].map((term) => `${term.textContent} ${term.nextElementSibling?.textContent}`);
+    expect(counts).toEqual(["In progress 1", "Not started 1", "Submitted 1"]);
   });
 
   it("invites the student to join a course, with the sample to try meanwhile", async () => {
     loadMock.mockResolvedValue([]);
     await renderHome();
 
-    expect(screen.getByText("Join a course with the code from your professor.")).toBeDefined();
-    expect(screen.getByRole("link", { name: "Try the sample assignment" }).getAttribute("href")).toBe(
+    expect(screen.getByText("No assignments yet")).toBeDefined();
+    expect(screen.getAllByRole("link", { name: "Try the sample assignment" })[0].getAttribute("href")).toBe(
       "/student/assignments/sample-1",
     );
   });
@@ -89,7 +100,7 @@ describe("StudentHome", () => {
 
     expect(joinMock).toHaveBeenCalledWith("7k4q-m2xp");
     expect(screen.getByText("Joined Intro to Programming. Its assignments are below.")).toBeDefined();
-    expect(screen.getByRole("link", { name: "Week 4: Lists" })).toBeDefined();
+    expect(screen.getByRole("link", { name: "Start: Week 4: Lists" })).toBeDefined();
     expect((screen.getByLabelText("Join a course") as HTMLInputElement).value).toBe("");
   });
 
@@ -128,7 +139,7 @@ describe("StudentHome", () => {
       fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     });
 
-    expect(screen.getByRole("link", { name: "Week 3: Counting and loops" })).toBeDefined();
+    expect(screen.getByRole("link", { name: "Continue: Week 3: Counting and loops" })).toBeDefined();
   });
 
   it("shows each assignment's due date, without the countdown once it's handed in", async () => {
@@ -138,7 +149,8 @@ describe("StudentHome", () => {
     ]);
     await renderHome();
 
-    const [open, handedIn] = within(screen.getByRole("list", { name: "Your assignments" })).getAllByRole("listitem");
+    const open = screen.getByRole("region", { name: "Up next" });
+    const [handedIn] = within(screen.getByRole("list", { name: "Submitted" })).getAllByRole("listitem");
     expect(open.querySelector("time")?.getAttribute("dateTime")).toBe("2099-12-08T19:59:00Z");
     expect(open.textContent).toContain("In ");
     expect(handedIn.querySelector("time")).not.toBeNull();
