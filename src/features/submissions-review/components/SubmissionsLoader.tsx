@@ -44,12 +44,25 @@ export function SubmissionsLoader({ assignmentId }: { assignmentId: string }) {
         </Link>
       }
     >
+      {/* The students first: reviewing them is why the professor came. The class numbers follow. */}
+      <section aria-labelledby="students-heading" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 id="students-heading" className="text-title">
+            Students
+          </h2>
+          <p className="text-callout text-muted">
+            {data.submissions.length} {data.submissions.length === 1 ? "has" : "have"} started
+          </p>
+        </div>
+        {data.submissions.length > 0 ? (
+          <SubmissionsTable submissions={data.submissions} />
+        ) : (
+          <p className="rounded-lg border border-line bg-surface p-4 text-body text-muted">
+            No student has started this assignment yet.
+          </p>
+        )}
+      </section>
       <AssignmentAnalytics assignmentId={assignmentId} />
-      {data.submissions.length > 0 ? (
-        <SubmissionsTable submissions={data.submissions} />
-      ) : (
-        <p className="text-body text-muted">No student has started this assignment yet.</p>
-      )}
     </ReviewLayout>
   );
 }

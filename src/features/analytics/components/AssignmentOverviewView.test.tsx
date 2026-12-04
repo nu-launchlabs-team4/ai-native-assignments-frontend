@@ -66,7 +66,12 @@ describe("AssignmentOverviewView", () => {
       />,
     );
 
-    expect(screen.getAllByText("Fewer than 5 students so far, so this stays hidden.")).toHaveLength(2);
+    expect(
+      screen.getByText(
+        "Review priority and median time per step show once 5 or more students have work in, so no one student can be picked out.",
+      ),
+    ).toBeDefined();
+    expect(screen.queryByRole("region", { name: "Median time per step" })).toBeNull();
     expect(screen.queryByText(/Submitted on time/)).toBeNull();
     expect(screen.getByRole("row", { name: "Question 1 72% Under 5 31" })).toBeDefined();
   });

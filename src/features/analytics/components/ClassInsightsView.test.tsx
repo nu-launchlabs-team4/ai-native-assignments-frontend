@@ -44,6 +44,11 @@ describe("ClassInsightsView", () => {
   it("hides each part behind fewer than 5 students", () => {
     render(<ClassInsightsView insights={{ ...SAMPLE, misconceptions: null, ai_use: null, confidence: null }} />);
 
-    expect(screen.getAllByText("Fewer than 5 students so far, so this stays hidden.")).toHaveLength(3);
+    expect(
+      screen.getByText(
+        "Common misconceptions, confidence against review priority, and how the class uses the AI show once 5 or more students have work in, so no one student can be picked out.",
+      ),
+    ).toBeDefined();
+    expect(screen.queryByRole("region", { name: "Common misconceptions" })).toBeNull();
   });
 });
