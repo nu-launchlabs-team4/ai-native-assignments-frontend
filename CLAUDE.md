@@ -41,6 +41,12 @@ src/
                            assignment by due date with SubmissionProgress; timeline.ts groups them; draft -> setup,
                            published -> submissions), Courses (a CourseCard per course: counts, next due, join code;
                            NewCourseForm) and Needs attention
+    materials/             course materials: a lecture PDF read into topics with practice questions.
+                           CourseMaterials (/professor/courses/[courseId]/materials: upload + list) and
+                           MaterialSetup (/professor/materials/[materialId]: reading progress, polled every 3 s,
+                           Try again, then TopicEditor per topic with Edit / Preview, PracticeEditor, Save,
+                           Publish, Open original PDF, Delete); materials-client.ts (the calls), materials.ts
+                           (drafts, checks, progress text)
     landing/               the public landing page (Northeastern black, white and red): header, hero,
                            StepStrip, two RoleCard links, footer
     workspace/             the student workspace feature

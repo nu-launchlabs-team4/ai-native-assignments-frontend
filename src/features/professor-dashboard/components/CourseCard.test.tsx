@@ -29,6 +29,12 @@ describe("CourseCard", () => {
     expect(screen.getByRole("link", { name: "Loops" }).getAttribute("href")).toBe("/professor/assignments/a1/submissions");
   });
 
+  it("links to the course's materials", () => {
+    render(<CourseCard course={INTRO} now={NOW} />);
+
+    expect(screen.getByRole("link", { name: "Materials" }).getAttribute("href")).toBe("/professor/courses/c1/materials");
+  });
+
   it("says when nothing is due", () => {
     render(<CourseCard course={{ ...INTRO, assignments: [] }} now={NOW} />);
 

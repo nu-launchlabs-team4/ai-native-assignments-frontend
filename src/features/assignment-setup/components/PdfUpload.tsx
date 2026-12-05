@@ -18,6 +18,8 @@ interface PdfUploadProps {
   submitLabel?: string;
   pendingLabel?: string;
   pendingStatus?: string;
+  /** The line under the drop area that says what to upload. */
+  hint?: string;
 }
 
 /** Choose or drop the assignment PDF, then hand it on with `onUpload`. */
@@ -26,6 +28,7 @@ export function PdfUpload({
   submitLabel = "Turn into questions",
   pendingLabel = "Reading your PDF…",
   pendingStatus = "Finding each question and its answer type. This can take a minute.",
+  hint = `Your assignment instructions as a PDF, up to ${MAX_PDF_MB} MB.`,
 }: PdfUploadProps) {
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +64,8 @@ export function PdfUpload({
     setUploading(true);
     try {
       await onUpload(file);
+      // Next keeps a page's state when people come back to it, so the done file mustn't stay selected.
+      setFile(null);
     } catch (uploadError) {
       setError(uploadError instanceof ApiError ? uploadError.message : FALLBACK_ERROR);
     } finally {
@@ -111,7 +116,7 @@ export function PdfUpload({
         />
       </label>
       <p id={hintId} className="-mt-2 text-center text-footnote text-muted">
-        Your assignment instructions as a PDF, up to {MAX_PDF_MB} MB.
+        {hint}
       </p>
 
       {file && (

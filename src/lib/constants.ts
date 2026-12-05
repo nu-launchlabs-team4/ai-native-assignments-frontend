@@ -138,6 +138,27 @@ export const MAX_PDF_MB = 10;
 export const MAX_ASSIGNMENT_TITLE_CHARS = 200;
 export const MAX_QUESTIONS = 100;
 
+/** Where a course material is: being read into topics, ready to review, or reading failed. */
+export const MaterialStatus = {
+  PROCESSING: "processing",
+  READY: "ready",
+  FAILED: "failed"
+} as const;
+export type MaterialStatus = typeof MaterialStatus[keyof typeof MaterialStatus];
+
+/** The backend's limits on a course material (app/core/constants.py, app/materials/schemas.py). */
+export const MATERIAL_MAX_PAGES = 100;
+/** The backend reads a PDF this many pages at a time, so progress moves in these steps. */
+export const MATERIAL_PAGES_PER_CHUNK = 8;
+export const MAX_MATERIAL_TITLE_CHARS = 200;
+export const MAX_MATERIAL_TOPICS = 60;
+export const MAX_MATERIAL_TOPIC_CHARS = 20_000;
+export const MAX_PRACTICE_PER_TOPIC = 3;
+export const MAX_PRACTICE_CHARS = 1000;
+
+/** How often the material page checks on a PDF being read into topics. */
+export const MATERIAL_POLL_INTERVAL_MS = 3000;
+
 export const Role = {
   STUDENT: "student",
   PROFESSOR: "professor"
@@ -295,6 +316,16 @@ export function courseInsightsRoute(courseId: string): string {
   return `${ROUTES.PROFESSOR}/courses/${encodeURIComponent(courseId)}/insights`;
 }
 
+/** URL of one course's materials: the lecture PDFs read into topics. */
+export function courseMaterialsRoute(courseId: string): string {
+  return `${ROUTES.PROFESSOR}/courses/${encodeURIComponent(courseId)}/materials`;
+}
+
+/** URL of the professor's review page for one course material. */
+export function materialSetupRoute(materialId: string): string {
+  return `${ROUTES.PROFESSOR}/materials/${encodeURIComponent(materialId)}`;
+}
+
 /** URL of the work sessions timeline for one submission. */
 export function submissionSessionsRoute(submissionId: string): string {
   return `${submissionSummaryRoute(submissionId)}/sessions`;
@@ -326,6 +357,8 @@ export const API_PATHS = {
   PROFESSOR_ATTENTION: "/professor/attention",
   OVERVIEW: "/overview",
   INSIGHTS: "/insights",
+  // Course materials: GET/POST /courses/{id}/materials, then /materials/{id} and its actions.
+  MATERIALS: "/materials",
 } as const;
 
 export const ChatRole = {
