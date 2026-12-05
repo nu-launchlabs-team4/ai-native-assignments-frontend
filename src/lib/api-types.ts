@@ -90,3 +90,18 @@ export type MaterialUpdate = Schemas["MaterialUpdate"];
 
 /** A short-lived link to a material's original PDF. */
 export type PdfLinkOut = Schemas["PdfLinkOut"];
+
+/** One of the student's courses, with how many materials are published in it. */
+export type StudentCourseOut = Schemas["StudentCourseOut"];
+
+/** What a student sends the materials tutor: the question, the passage they selected and its topic. */
+export type MaterialChatIn = Schemas["MaterialChatIn"];
+
+/** The materials tutor's reply. */
+export type MaterialChatOut = Schemas["MaterialChatOut"];
+
+/** One message in a student's conversation about a material. Student messages keep their quote. */
+export type MaterialChatMessageOut = Schemas["MaterialChatMessageOut"];
+
+/** The student's own conversation about a material, oldest first. */
+export type MaterialChatHistoryOut = Schemas["MaterialChatHistoryOut"];

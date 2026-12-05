@@ -155,6 +155,8 @@ export const MAX_MATERIAL_TOPICS = 60;
 export const MAX_MATERIAL_TOPIC_CHARS = 20_000;
 export const MAX_PRACTICE_PER_TOPIC = 3;
 export const MAX_PRACTICE_CHARS = 1000;
+/** The longest passage a student can ask the tutor about at once (MAX_QUOTE_CHARS). */
+export const MAX_QUOTE_CHARS = 2000;
 
 /** How often the material page checks on a PDF being read into topics. */
 export const MATERIAL_POLL_INTERVAL_MS = 3000;
@@ -326,6 +328,16 @@ export function materialSetupRoute(materialId: string): string {
   return `${ROUTES.PROFESSOR}/materials/${encodeURIComponent(materialId)}`;
 }
 
+/** URL of one of the student's courses: its published materials. */
+export function studentCourseRoute(courseId: string): string {
+  return `${ROUTES.STUDENT}/courses/${encodeURIComponent(courseId)}`;
+}
+
+/** URL of the reader for one course material, with the AI tutor beside it. */
+export function studentMaterialRoute(materialId: string): string {
+  return `${ROUTES.STUDENT}/materials/${encodeURIComponent(materialId)}`;
+}
+
 /** URL of the work sessions timeline for one submission. */
 export function submissionSessionsRoute(submissionId: string): string {
   return `${submissionSummaryRoute(submissionId)}/sessions`;
@@ -359,6 +371,7 @@ export const API_PATHS = {
   INSIGHTS: "/insights",
   // Course materials: GET/POST /courses/{id}/materials, then /materials/{id} and its actions.
   MATERIALS: "/materials",
+  STUDENT_COURSES: "/student/courses",
 } as const;
 
 export const ChatRole = {

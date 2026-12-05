@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "@/lib/api";
 
-import { materialsClient } from "./materials-client";
+import { materialsClient, studentMaterialsClient } from "./materials-client";
 import { READY_MATERIAL } from "./testing";
 
 describe("materialsClient", () => {
@@ -44,5 +44,19 @@ describe("materialsClient", () => {
     vi.spyOn(api, "apiFetch").mockResolvedValue([{ id: "other", title: "Other" }]);
 
     await expect(materialsClient.course("c1")).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("asks the materials tutor with the passage and loads the student's conversation", async () => {
+    const fetchSpy = vi.spyOn(api, "apiFetch").mockResolvedValue({ messages: [] });
+
+    await studentMaterialsClient.history("m1");
+    await studentMaterialsClient.ask("m1", { message: "Why?", quote: "Outliers", topic_id: "t1" });
+    await studentMaterialsClient.courses();
+
+    expect(fetchSpy.mock.calls).toEqual([
+      ["/materials/m1/chat"],
+      ["/materials/m1/chat", { method: "POST", body: { message: "Why?", quote: "Outliers", topic_id: "t1" } }],
+      ["/student/courses"],
+    ]);
   });
 });

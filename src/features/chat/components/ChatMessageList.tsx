@@ -57,7 +57,15 @@ export function ChatMessageList({ messages, isWaiting, questionLinks, emptyHint 
           {message.role === ChatRole.ASSISTANT ? (
             <TutorReply content={message.content} locations={message.locations} questionLinks={questionLinks} />
           ) : (
-            <p className="whitespace-pre-wrap break-words">{message.content}</p>
+            <>
+              {message.quote && (
+                <blockquote className="mb-1.5 line-clamp-4 border-l-2 border-current pl-2 text-xs whitespace-pre-wrap break-words opacity-85">
+                  <span className="sr-only">About this passage: </span>
+                  {message.quote}
+                </blockquote>
+              )}
+              <p className="whitespace-pre-wrap break-words">{message.content}</p>
+            </>
           )}
         </div>
       ))}

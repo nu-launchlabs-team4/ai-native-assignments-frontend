@@ -2,20 +2,22 @@
 
 import { useState } from "react";
 
-import { Button } from "@/components/ui/Button";
+import { Button, type ButtonSize, type ButtonVariant } from "@/components/ui/Button";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { ApiError } from "@/lib/api";
 
 const FALLBACK_ERROR = "Couldn't open the PDF. Try again.";
 
 interface OpenPdfButtonProps {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
   /** Gets a short-lived link to the PDF. */
   link: () => Promise<string>;
   label?: string;
 }
 
 /** Opens the material's original PDF in a new tab, through a link that works for a few minutes. */
-export function OpenPdfButton({ link, label = "Open original PDF" }: OpenPdfButtonProps) {
+export function OpenPdfButton({ link, label = "Open original PDF", variant = "tinted", size = "regular" }: OpenPdfButtonProps) {
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,8 +34,8 @@ export function OpenPdfButton({ link, label = "Open original PDF" }: OpenPdfButt
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <Button variant="tinted" disabled={opening} onClick={() => void open()}>
+    <div className="flex flex-col items-start gap-1">
+      <Button variant={variant} size={size} disabled={opening} onClick={() => void open()}>
         {opening ? "Opening…" : label}
         <span className="sr-only"> (opens in a new tab)</span>
       </Button>
