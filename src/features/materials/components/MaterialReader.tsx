@@ -51,6 +51,13 @@ export function MaterialReader({ material, client }: MaterialReaderProps) {
     if (topicId) event.dataTransfer.setData(TOPIC_DRAG_TYPE, topicId);
   }
 
+  // A topic dragged from the list would carry its link; the tutor takes the title instead.
+  function onTopicDragStart(event: DragEvent<HTMLAnchorElement>, topic: { id: string; title: string }) {
+    event.dataTransfer.clearData();
+    event.dataTransfer.setData("text/plain", topic.title);
+    event.dataTransfer.setData(TOPIC_DRAG_TYPE, topic.id);
+  }
+
   // A plain #anchor would scroll every box around the topic, the page's frame too (it hid the
   // header). Only the lecture pane scrolls, or the page when the panes are stacked on a phone.
   function goToTopic(event: MouseEvent<HTMLAnchorElement>, topicId: string) {
@@ -98,6 +105,7 @@ export function MaterialReader({ material, client }: MaterialReaderProps) {
                 <a
                   href={`#topic-${topic.id}`}
                   onClick={(event) => goToTopic(event, topic.id)}
+                  onDragStart={(event) => onTopicDragStart(event, topic)}
                   className="flex gap-2 rounded-md px-2 py-1.5 text-footnote text-foreground hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus pointer-coarse:py-3"
                 >
                   <span aria-hidden="true" className="w-4 shrink-0 text-right font-semibold text-brand-text">
