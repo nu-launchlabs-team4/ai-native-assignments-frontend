@@ -29,14 +29,18 @@ const BUBBLE_STYLE: Record<ChatRole, string> = {
 
 /** The scrolling conversation between the student and the tutor. */
 export function ChatMessageList({ messages, isWaiting, questionLinks, emptyHint }: ChatMessageListProps) {
-  const endRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
 
+  // Scroll the conversation's own box to its newest message. scrollIntoView would scroll every
+  // box around it too, so on a phone, where the panes stack, the page jumped down to the chat.
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
   }, [messages, isWaiting]);
 
   return (
     <div
+      ref={logRef}
       role="log"
       aria-live="polite"
       aria-label="Conversation with the AI tutor"
@@ -57,14 +61,21 @@ export function ChatMessageList({ messages, isWaiting, questionLinks, emptyHint 
           {message.role === ChatRole.ASSISTANT ? (
             <TutorReply content={message.content} locations={message.locations} questionLinks={questionLinks} />
           ) : (
-            <p className="whitespace-pre-wrap break-words">{message.content}</p>
+            <>
+              {message.quote && (
+                <blockquote className="mb-1.5 line-clamp-4 border-l-2 border-current pl-2 text-xs whitespace-pre-wrap break-words opacity-85">
+                  <span className="sr-only">About this passage: </span>
+                  {message.quote}
+                </blockquote>
+              )}
+              <p className="whitespace-pre-wrap break-words">{message.content}</p>
+            </>
           )}
         </div>
       ))}
       {isWaiting && (
         <p className="self-start text-sm text-muted">Tutor is thinking…</p>
       )}
-      <div ref={endRef} />
     </div>
   );
 }

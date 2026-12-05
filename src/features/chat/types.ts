@@ -21,4 +21,6 @@ export interface ChatMessage {
   created_at: string;
   /** Tutor replies only: where in the code the reply points. Empty when it points nowhere. */
   locations?: FeedbackLocation[];
+  /** Student messages about course materials: the passage they asked about, shown above it. */
+  quote?: string | null;
 }
