@@ -57,6 +57,23 @@ describe("MaterialChatPanel", () => {
     expect(history).toHaveBeenCalledWith("m1");
   });
 
+  it("scrolls only the conversation to its newest message, never the page around it", async () => {
+    const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView);
+    scrollIntoView.mockClear();
+    const height = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(640);
+    renderPanel({
+      history: vi.fn<History>().mockResolvedValue({
+        messages: [{ id: "1", role: "assistant", content: "Hello", quote: null, topic_id: null, created_at: "2026-12-04T10:00:00Z" }],
+      }),
+    });
+
+    await screen.findByText("Hello");
+
+    expect(screen.getByRole("log").scrollTop).toBe(640);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    height.mockRestore();
+  });
+
   it("says how to ask before the first question", async () => {
     renderPanel();
     expect(await screen.findByText(/Select any passage in the lecture and choose Ask AI, or drag it here/)).toBeDefined();
