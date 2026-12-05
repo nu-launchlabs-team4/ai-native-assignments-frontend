@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { DueDate } from "@/components/DueDate";
-import { assignmentSubmissionsRoute, courseInsightsRoute, newAssignmentRoute } from "@/lib/constants";
+import { assignmentSubmissionsRoute, courseInsightsRoute, courseMaterialsRoute, newAssignmentRoute } from "@/lib/constants";
 
 import type { DashboardCourse } from "../dashboard-client";
 import { nextDue } from "../timeline";
@@ -9,7 +9,7 @@ import { nextDue } from "../timeline";
 const LINK =
   "underline underline-offset-4 hover:text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-/** One course in the overview's short list: its size, what's due next and its two actions. */
+/** One course in the overview's short list: its size, what's due next and its actions. */
 export function CourseRow({ course, now }: { course: DashboardCourse; now: number }) {
   const next = nextDue(course, now);
   const published = course.assignments.filter((assignment) => assignment.published_at !== null).length;
@@ -40,6 +40,9 @@ export function CourseRow({ course, now }: { course: DashboardCourse; now: numbe
         </Link>
         <Link href={courseInsightsRoute(course.id)} className={`${LINK} text-foreground`}>
           Class insights
+        </Link>
+        <Link href={courseMaterialsRoute(course.id)} className={`${LINK} text-foreground`}>
+          Materials
         </Link>
       </p>
     </li>

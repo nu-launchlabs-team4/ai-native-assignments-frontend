@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { DueDate } from "@/components/DueDate";
 import { buttonClassName } from "@/components/ui/Button";
-import { assignmentSubmissionsRoute, courseInsightsRoute, newAssignmentRoute } from "@/lib/constants";
+import { assignmentSubmissionsRoute, courseInsightsRoute, courseMaterialsRoute, newAssignmentRoute } from "@/lib/constants";
 
 import type { DashboardCourse } from "../dashboard-client";
 import { nextDue } from "../timeline";
@@ -73,6 +73,9 @@ export function CourseCard({ course, now }: CourseCardProps) {
         </Link>
         <Link href={courseInsightsRoute(course.id)} className={buttonClassName({ variant: "tinted", size: "small" })}>
           Class insights
+        </Link>
+        <Link href={courseMaterialsRoute(course.id)} className={buttonClassName({ variant: "tinted", size: "small" })}>
+          Materials
         </Link>
       </div>
     </section>

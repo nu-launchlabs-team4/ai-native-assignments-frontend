@@ -373,6 +373,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/courses/{course_id}/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Materials */
+        get: operations["list_materials_courses__course_id__materials_get"];
+        put?: never;
+        /**
+         * Upload Material
+         * @description Upload a lecture PDF. It's read into topics in the background: poll the material until
+         *     its status is ready (or failed).
+         */
+        post: operations["upload_material_courses__course_id__materials_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -405,6 +427,106 @@ export interface paths {
         get: operations["open_local_file_local_files__bucket___path__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/materials/{material_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Material */
+        get: operations["get_material_materials__material_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Material
+         * @description Delete the material, its topics, students' questions about it and its PDF.
+         */
+        delete: operations["delete_material_materials__material_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Material */
+        patch: operations["update_material_materials__material_id__patch"];
+        trace?: never;
+    };
+    "/materials/{material_id}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Material Chat History
+         * @description The student's own conversation with the tutor about this material.
+         */
+        get: operations["material_chat_history_materials__material_id__chat_get"];
+        put?: never;
+        /**
+         * Ask About Material
+         * @description Ask the tutor about the material, optionally about a passage the student selected.
+         */
+        post: operations["ask_about_material_materials__material_id__chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/materials/{material_id}/pdf-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Material Pdf Link */
+        get: operations["material_pdf_link_materials__material_id__pdf_link_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/materials/{material_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish Material */
+        post: operations["publish_material_materials__material_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/materials/{material_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Material
+         * @description Read a material again after its reading failed, in the background.
+         */
+        post: operations["retry_material_materials__material_id__retry_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -474,6 +596,23 @@ export interface paths {
         };
         /** List My Assignments */
         get: operations["list_my_assignments_student_assignments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Student Courses */
+        get: operations["list_student_courses_student_courses_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1145,6 +1284,11 @@ export interface components {
             /** File */
             file: string;
         };
+        /** Body_upload_material_courses__course_id__materials_post */
+        Body_upload_material_courses__course_id__materials_post: {
+            /** File */
+            file: string;
+        };
         /**
          * CaseOutcome
          * @description One test's result in a run.
@@ -1526,6 +1670,145 @@ export interface components {
             /** Password */
             password: string;
         };
+        /**
+         * MaterialChatHistoryOut
+         * @description The student's own conversation about the material, oldest first.
+         */
+        MaterialChatHistoryOut: {
+            /** Messages */
+            messages: components["schemas"]["MaterialChatMessageOut"][];
+        };
+        /**
+         * MaterialChatIn
+         * @description A student's question, with the passage they selected (quote) and its topic, if any.
+         */
+        MaterialChatIn: {
+            /** Message */
+            message: string;
+            /** Quote */
+            quote?: string | null;
+            /** Topic Id */
+            topic_id?: string | null;
+        };
+        /** MaterialChatMessageOut */
+        MaterialChatMessageOut: {
+            /** Content */
+            content: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Quote */
+            quote: string | null;
+            /** Role */
+            role: string;
+            /** Topic Id */
+            topic_id: string | null;
+        };
+        /**
+         * MaterialChatOut
+         * @description The tutor's reply and its stored message id.
+         */
+        MaterialChatOut: {
+            /**
+             * Message Id
+             * Format: uuid
+             */
+            message_id: string;
+            /** Reply */
+            reply: string;
+        };
+        /** MaterialListItem */
+        MaterialListItem: {
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error */
+            error: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Pages Done */
+            pages_done: number;
+            /** Pages Total */
+            pages_total: number;
+            /** Published At */
+            published_at: string | null;
+            status: components["schemas"]["MaterialStatus"];
+            /** Title */
+            title: string;
+            /** Topic Count */
+            topic_count: number;
+        };
+        /**
+         * MaterialOut
+         * @description A material with its topics. Topics stay empty until processing finishes.
+         */
+        MaterialOut: {
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Course Title */
+            course_title: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error */
+            error: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Pages Done */
+            pages_done: number;
+            /** Pages Total */
+            pages_total: number;
+            /** Published At */
+            published_at: string | null;
+            status: components["schemas"]["MaterialStatus"];
+            /** Title */
+            title: string;
+            /** Topic Count */
+            topic_count: number;
+            /** Topics */
+            topics: components["schemas"]["TopicOut"][];
+        };
+        /**
+         * MaterialStatus
+         * @description Where a course material is in being turned from its PDF into topics.
+         * @enum {string}
+         */
+        MaterialStatus: "processing" | "ready" | "failed";
+        /**
+         * MaterialUpdate
+         * @description The professor's edits: the title and the whole list of topics, in order.
+         */
+        MaterialUpdate: {
+            /** Title */
+            title: string;
+            /** Topics */
+            topics: components["schemas"]["TopicIn"][];
+        };
         /** MessageBucket */
         MessageBucket: {
             /** Label */
@@ -1548,6 +1831,24 @@ export interface components {
         PasteDetail: {
             /** Characters */
             characters: number;
+        };
+        /**
+         * PdfLinkOut
+         * @description A short-lived link to the original PDF.
+         */
+        PdfLinkOut: {
+            /** Url */
+            url: string;
+        };
+        /**
+         * PracticeQuestion
+         * @description A question a student can check themselves with, and its short answer.
+         */
+        PracticeQuestion: {
+            /** Answer */
+            answer: string;
+            /** Question */
+            question: string;
         };
         /** PriorityCounts */
         PriorityCounts: {
@@ -1880,6 +2181,21 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * StudentCourseOut
+         * @description A course the student is in, with how many materials are published in it.
+         */
+        StudentCourseOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Material Count */
+            material_count: number;
+            /** Title */
+            title: string;
+        };
         /** SubmissionListItem */
         SubmissionListItem: {
             /**
@@ -2087,6 +2403,45 @@ export interface components {
             late: number;
             /** On Time */
             on_time: number;
+        };
+        /**
+         * TopicIn
+         * @description One topic as the professor saves it.
+         */
+        TopicIn: {
+            /** Content */
+            content: string;
+            /** Page End */
+            page_end?: number | null;
+            /** Page Start */
+            page_start?: number | null;
+            /**
+             * Practice
+             * @default []
+             */
+            practice: components["schemas"]["PracticeQuestion"][];
+            /** Title */
+            title: string;
+        };
+        /** TopicOut */
+        TopicOut: {
+            /** Content */
+            content: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Page End */
+            page_end: number | null;
+            /** Page Start */
+            page_start: number | null;
+            /** Position */
+            position: number;
+            /** Practice */
+            practice: components["schemas"]["PracticeQuestion"][];
+            /** Title */
+            title: string;
         };
         /** TrailAnswer */
         TrailAnswer: {
@@ -2966,6 +3321,72 @@ export interface operations {
             };
         };
     };
+    list_materials_courses__course_id__materials_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialListItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_material_courses__course_id__materials_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_material_courses__course_id__materials_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;
@@ -3007,6 +3428,260 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_material_materials__material_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_material_materials__material_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_material_materials__material_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    material_chat_history_materials__material_id__chat_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialChatHistoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_about_material_materials__material_id__chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialChatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialChatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    material_pdf_link_materials__material_id__pdf_link_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_material_materials__material_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_material_materials__material_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -3117,6 +3792,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StudentAssignmentOut"][];
+                };
+            };
+        };
+    };
+    list_student_courses_student_courses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentCourseOut"][];
                 };
             };
         };

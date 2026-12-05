@@ -43,6 +43,7 @@ describe("CourseRow", () => {
     expect(screen.getByRole("link", { name: "Loops" }).getAttribute("href")).toBe("/professor/assignments/a1/submissions");
     expect(screen.getByRole("link", { name: "New assignment" }).getAttribute("href")).toBe("/professor/assignments/new?course=c1");
     expect(screen.getByRole("link", { name: "Class insights" }).getAttribute("href")).toBe("/professor/courses/c1/insights");
+    expect(screen.getByRole("link", { name: "Materials" }).getAttribute("href")).toBe("/professor/courses/c1/materials");
   });
 
   it("says when nothing is due", () => {

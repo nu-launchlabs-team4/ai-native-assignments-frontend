@@ -41,6 +41,18 @@ src/
                            assignment by due date with SubmissionProgress; timeline.ts groups them; draft -> setup,
                            published -> submissions), Courses (a CourseCard per course: counts, next due, join code;
                            NewCourseForm) and Needs attention
+    materials/             course materials: a lecture PDF read into topics with practice questions.
+                           CourseMaterials (/professor/courses/[courseId]/materials: upload + list) and
+                           MaterialSetup (/professor/materials/[materialId]: reading progress, polled every 3 s,
+                           Try again, then TopicEditor per topic with Edit / Preview, PracticeEditor, Save,
+                           Publish, Open original PDF, Delete). Students: "Your courses" on the home page,
+                           /student/courses/[courseId] (published materials) and MaterialReader
+                           (/student/materials/[materialId]: topics | the lecture with "Check yourself" practice |
+                           MaterialChatPanel). Selecting text shows a floating AskAiButton (use-text-selection.ts);
+                           a selection can also be dragged into the tutor, or sent with "Ask about selection".
+                           selection.ts reads a passage (math as LaTeX) and its topic (data-topic-id).
+                           materials-client.ts (materialsClient, studentMaterialsClient), materials.ts (drafts,
+                           checks, progress text)
     landing/               the public landing page (Northeastern black, white and red): header, hero,
                            StepStrip, two RoleCard links, footer
     workspace/             the student workspace feature

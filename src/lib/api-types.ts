@@ -72,3 +72,36 @@ export type SubmissionTrailOut = Schemas["SubmissionTrailOut"];
 /** The one-screen reasoning summary: a review priority with reasons, never a score. */
 export type ReasoningSummaryOut = Schemas["ReasoningSummary"];
 
+
+/** A lecture PDF read into topics. `status` says whether it's still being read; `published_at` is null while it's a draft. */
+export type MaterialListItem = Schemas["MaterialListItem"];
+
+/** A course material with its topics, empty until the PDF has been read. */
+export type MaterialOut = Schemas["MaterialOut"];
+
+/** One topic of a material: Markdown content, its pages in the PDF and its practice questions. */
+export type TopicOut = Schemas["TopicOut"];
+
+/** A question students can check themselves with, and its short answer. */
+export type PracticeQuestion = Schemas["PracticeQuestion"];
+
+/** The professor's edits to a material: its title and every topic, in order. */
+export type MaterialUpdate = Schemas["MaterialUpdate"];
+
+/** A short-lived link to a material's original PDF. */
+export type PdfLinkOut = Schemas["PdfLinkOut"];
+
+/** One of the student's courses, with how many materials are published in it. */
+export type StudentCourseOut = Schemas["StudentCourseOut"];
+
+/** What a student sends the materials tutor: the question, the passage they selected and its topic. */
+export type MaterialChatIn = Schemas["MaterialChatIn"];
+
+/** The materials tutor's reply. */
+export type MaterialChatOut = Schemas["MaterialChatOut"];
+
+/** One message in a student's conversation about a material. Student messages keep their quote. */
+export type MaterialChatMessageOut = Schemas["MaterialChatMessageOut"];
+
+/** The student's own conversation about a material, oldest first. */
+export type MaterialChatHistoryOut = Schemas["MaterialChatHistoryOut"];

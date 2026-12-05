@@ -25,6 +25,14 @@ describe("PdfUpload", () => {
     expect(screen.getByRole("button", { name: "Reading your PDF…" })).toHaveProperty("disabled", true);
     expect(screen.getByRole("status").textContent).toMatch(/Finding each question/);
     await act(async () => finish());
+    // Done: coming back to the page later shouldn't offer the same file again.
+    expect(screen.queryByText(/week-3\.pdf/)).toBeNull();
+  });
+
+  it("says what to upload with the page's own hint", () => {
+    render(<PdfUpload onUpload={vi.fn(async () => {})} hint="Lecture slides as a PDF." />);
+
+    expect(screen.getByText("Lecture slides as a PDF.")).toBeDefined();
   });
 
   it("rejects a file that is not a PDF without uploading it", () => {

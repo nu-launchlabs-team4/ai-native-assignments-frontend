@@ -5,13 +5,17 @@ import { ApiError } from "@/lib/api";
 import type { StudentAssignmentOut } from "@/lib/api-types";
 import { Step, SubmissionStatus } from "@/lib/constants";
 
+import { studentMaterialsClient } from "@/features/materials/materials-client";
+
 import { joinCourse, loadStudentAssignments } from "../student-client";
 import { StudentHome } from "./StudentHome";
 
 vi.mock("../student-client", () => ({ loadStudentAssignments: vi.fn(), joinCourse: vi.fn() }));
+vi.mock("@/features/materials/materials-client", () => ({ studentMaterialsClient: { courses: vi.fn() } }));
 
 const loadMock = vi.mocked(loadStudentAssignments);
 const joinMock = vi.mocked(joinCourse);
+const coursesMock = vi.mocked(studentMaterialsClient.courses);
 
 const NOT_STARTED: StudentAssignmentOut = {
   id: "a2",
@@ -37,6 +41,7 @@ const IN_PROGRESS: StudentAssignmentOut = {
 beforeEach(() => {
   loadMock.mockReset();
   joinMock.mockReset();
+  coursesMock.mockReset().mockResolvedValue([]);
 });
 
 async function renderHome() {
@@ -50,6 +55,24 @@ function typeCodeAndJoin(code: string) {
 }
 
 describe("StudentHome", () => {
+  it("lists the student's courses beside the assignments, for their lecture materials", async () => {
+    loadMock.mockResolvedValue([]);
+    coursesMock.mockResolvedValue([{ id: "c1", title: "Intro to Programming", material_count: 1 }]);
+    await renderHome();
+
+    const courses = screen.getByRole("region", { name: "Your courses" });
+    expect(within(courses).getByRole("link", { name: "Intro to Programming" }).getAttribute("href")).toBe("/student/courses/c1");
+  });
+
+  it("leaves the courses out when they can't be loaded, and keeps the assignments", async () => {
+    loadMock.mockResolvedValue([NOT_STARTED]);
+    coursesMock.mockRejectedValue(new Error("offline"));
+    await renderHome();
+
+    expect(screen.queryByRole("region", { name: "Your courses" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Start: Week 4: Lists" })).toBeDefined();
+  });
+
   it("shows a loading state first", () => {
     loadMock.mockReturnValue(new Promise(() => {}));
     render(<StudentHome />);
@@ -99,6 +122,7 @@ describe("StudentHome", () => {
     await act(async () => typeCodeAndJoin(" 7k4q-m2xp "));
 
     expect(joinMock).toHaveBeenCalledWith("7k4q-m2xp");
+    expect(coursesMock).toHaveBeenCalledTimes(2); // the new course joins "Your courses" too
     expect(screen.getByText("Joined Intro to Programming. Its assignments are below.")).toBeDefined();
     expect(screen.getByRole("link", { name: "Start: Week 4: Lists" })).toBeDefined();
     expect((screen.getByLabelText("Join a course") as HTMLInputElement).value).toBe("");

@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
+import { studentMaterialsClient } from "@/features/materials/materials-client";
 import { MOCK_ASSIGNMENT_ID } from "@/features/workspace/mock-assignment";
 import { ApiError } from "@/lib/api";
-import type { StudentAssignmentOut } from "@/lib/api-types";
+import type { StudentAssignmentOut, StudentCourseOut } from "@/lib/api-types";
 import { STEP_LABELS, STEP_ORDER, Step, studentAssignmentRoute, SubmissionStatus } from "@/lib/constants";
 
 import { splitByProgress } from "../progress";
@@ -14,6 +15,7 @@ import { joinCourse, loadStudentAssignments } from "../student-client";
 import { JoinCourseForm } from "./JoinCourseForm";
 import { StudentAssignmentList } from "./StudentAssignmentList";
 import { UpNextCard } from "./UpNextCard";
+import { YourCourses } from "./YourCourses";
 
 type LoadState =
   | { kind: "loading" }
@@ -52,15 +54,22 @@ export function StudentHome() {
     }
   }, []);
 
+  // The courses, for their lecture materials. Not needed for the assignments, so a failure only hides the card.
+  const [courses, setCourses] = useState<StudentCourseOut[]>([]);
+  const loadCourses = useCallback(() => studentMaterialsClient.courses().catch(() => []), []);
+
   useEffect(() => {
     let cancelled = false;
     load().then((next) => {
       if (!cancelled) setState(next);
     });
+    loadCourses().then((next) => {
+      if (!cancelled) setCourses(next);
+    });
     return () => {
       cancelled = true;
     };
-  }, [load]);
+  }, [load, loadCourses]);
 
   async function retry() {
     setState({ kind: "loading" });
@@ -69,8 +78,10 @@ export function StudentHome() {
 
   async function join(code: string) {
     const enrollment = await joinCourse(code);
-    // The new course's assignments join the list.
-    setState(await load());
+    // The new course's assignments and materials join the lists.
+    const [next, nextCourses] = await Promise.all([load(), loadCourses()]);
+    setState(next);
+    setCourses(nextCourses);
     return enrollment;
   }
 
@@ -85,6 +96,7 @@ export function StudentHome() {
         <div className="rounded-xl border border-line bg-surface p-4">
           <JoinCourseForm onJoin={join} />
         </div>
+        {courses.length > 0 && <YourCourses courses={courses} />}
         <FiveSteps />
       </aside>
     </div>
