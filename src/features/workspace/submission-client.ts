@@ -1,4 +1,4 @@
-import { loadChatHistory } from "@/features/chat/api";
+import { loadChatHistory, requestFirstFeedback } from "@/features/chat/api";
 import type { ChatMessage } from "@/features/chat/types";
 import { apiFetch } from "@/lib/api";
 import type {
@@ -44,8 +44,12 @@ export interface SubmissionClient {
   saveEvaluation(submissionId: string, body: EvaluationBody): Promise<SubmissionOut>;
   /** Save draft revision answers. Only the questions sent change; the attempt stays as it was. */
   saveRevisionAnswers(submissionId: string, answers: AnswerMap, options?: SaveOptions): Promise<SubmissionOut>;
-  /** Hand in the revision: moves the submission to the explain step. */
-  finishRevision(submissionId: string): Promise<SubmissionOut>;
+  /** Go from the feedback straight to revising, when the professor turned the evaluate step off. */
+  startRevision(submissionId: string): Promise<SubmissionOut>;
+  /** Hand in the revision, with why each changed answer changed: moves to the explain step. */
+  finishRevision(submissionId: string, reasons: Readonly<Record<string, string>>): Promise<SubmissionOut>;
+  /** The tutor's first feedback on the attempt. Written once; asking again returns the same reply. */
+  requestFirstFeedback(submissionId: string): Promise<ChatMessage>;
   /** The conversation with the AI tutor so far, oldest first. */
   getChatHistory(submissionId: string): Promise<ChatMessage[]>;
   /** Store a PDF, PNG or JPEG for a file question. The answer lists it afterwards. */
@@ -90,8 +94,11 @@ export const apiSubmissionClient: SubmissionClient = {
       body: { answers },
       keepalive: options?.keepalive,
     }),
-  finishRevision: (submissionId) =>
-    apiFetch<SubmissionOut>(submissionPath(submissionId, "revision"), { method: "POST" }),
+  startRevision: (submissionId) =>
+    apiFetch<SubmissionOut>(submissionPath(submissionId, "revision", "start"), { method: "POST" }),
+  finishRevision: (submissionId, reasons) =>
+    apiFetch<SubmissionOut>(submissionPath(submissionId, "revision"), { method: "POST", body: { reasons } }),
+  requestFirstFeedback,
   getChatHistory: loadChatHistory,
   uploadAnswerFile: (submissionId, questionId, file) => {
     const form = new FormData();

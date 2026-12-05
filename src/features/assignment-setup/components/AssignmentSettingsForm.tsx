@@ -42,6 +42,11 @@ const RUBRIC_POINTS_SEGMENTS = [
   { value: "shown", label: "Shown to students" },
 ] as const;
 
+const EVALUATE_STEP_SEGMENTS = [
+  { value: "on", label: "Students say what they make of it" },
+  { value: "off", label: "Straight to revising" },
+] as const;
+
 const QUESTION_HELP_SEGMENTS = [
   { value: "on", label: "Tutor explains the questions" },
   { value: "off", label: "Off" },
@@ -82,6 +87,17 @@ export function AssignmentSettingsForm({ settings, onChange }: AssignmentSetting
         labels={HELP_LEVEL_LABELS}
         value={settings.help_level}
         onChange={(help_level) => onChange({ ...settings, help_level })}
+      />
+      <SegmentedControl
+        legend="After the feedback"
+        segments={EVALUATE_STEP_SEGMENTS}
+        value={settings.evaluate_step ? "on" : "off"}
+        onChange={(choice) => onChange({ ...settings, evaluate_step: choice === "on" })}
+        hint={
+          settings.evaluate_step
+            ? "Before revising, students say whether they agree with the tutor and what they'll change."
+            : "Students go from the tutor's feedback straight to revising their answers."
+        }
       />
       <SettingControl
         legend="Final check"

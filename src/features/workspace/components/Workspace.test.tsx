@@ -45,14 +45,27 @@ const submission = buildSubmission();
 const [Q1, Q2, Q3] = ["q1", "q2", "q3"];
 const QUESTIONS = ["Why a loop?", "What changed in your revision?", "What would T(n) be for consonants?"];
 
+const FIRST_FEEDBACK = {
+  id: "fb-1",
+  role: ChatRole.ASSISTANT,
+  content: "Question 1 returns 0 for every word. What should it count?",
+  created_at: "2026-12-05T12:00:05Z",
+  locations: [],
+};
+const ATTEMPT_IN = "2026-12-05T12:00:00Z";
+
 function fakeClient(): SubmissionClient {
   return {
     start: vi.fn(),
     saveAttemptAnswers: vi.fn().mockResolvedValue(submission),
-    finishAttempt: vi.fn().mockResolvedValue(buildSubmission({ current_step: Step.FEEDBACK })),
+    finishAttempt: vi
+      .fn()
+      .mockResolvedValue(buildSubmission({ current_step: Step.FEEDBACK, attempt_submitted_at: ATTEMPT_IN })),
     saveEvaluation: vi.fn(),
     saveRevisionAnswers: vi.fn(),
+    startRevision: vi.fn(),
     finishRevision: vi.fn(),
+    requestFirstFeedback: vi.fn().mockResolvedValue(FIRST_FEEDBACK),
     getChatHistory: vi.fn().mockResolvedValue([]),
     uploadAnswerFile: vi.fn(),
     getFileLink: vi.fn(),
@@ -171,7 +184,10 @@ describe("Workspace", () => {
 
     expect(client.saveAttemptAnswers).toHaveBeenCalled();
     expect(client.finishAttempt).toHaveBeenCalledWith("sub-1", { confidence: 4, approach_note: "Count in a loop." });
-    expect(screen.getByRole("heading", { name: "Check the tutor's feedback" })).toBeDefined();
+    // Handing in the attempt starts the tutor's feedback; the next step waits for it.
+    expect(client.requestFirstFeedback).toHaveBeenCalledWith("sub-1");
+    expect(await screen.findByText(/What should it count\?/)).toBeDefined();
+    expect(screen.getByRole("heading", { name: "What do you make of the feedback?" })).toBeDefined();
     expect((screen.getByLabelText("Your answer to question 3") as HTMLTextAreaElement).readOnly).toBe(true);
     expect(screen.queryByText("AI tutor is locked")).toBeNull();
     expect(screen.getByLabelText("Message the AI tutor")).toBeDefined();
@@ -187,11 +203,11 @@ describe("Workspace", () => {
     render(<Workspace client={client} activityClient={fakeActivityClient()} initialSubmission={feedback} />);
 
     fireEvent.click(screen.getByRole("radio", { name: "Partly" }));
-    fireEvent.change(screen.getByLabelText("Show how you know"), {
+    fireEvent.change(screen.getByLabelText("What will you change, or why will you keep your answer?"), {
       target: { value: "AEIOU should give 5." },
     });
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Submit evaluation" }));
+      fireEvent.click(screen.getByRole("button", { name: "Continue to revising" }));
     });
     expect(client.saveEvaluation).toHaveBeenCalledWith("sub-1", { verdict: "partly_correct", test_case: "AEIOU should give 5." });
 
@@ -206,6 +222,11 @@ describe("Workspace", () => {
       "Loop over each letter and count vowels.",
     );
 
+    // A changed answer needs its reason before the revision can go in.
+    expect(screen.getByRole("button", { name: "Submit revision" })).toHaveProperty("disabled", true);
+    fireEvent.change(screen.getByLabelText("Why did you change question 2?"), {
+      target: { value: "The tutor asked what my loop counts." },
+    });
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Submit revision" }));
     });
@@ -214,7 +235,7 @@ describe("Workspace", () => {
       { [Q2]: "Loop over each letter and count vowels." },
       undefined,
     );
-    expect(client.finishRevision).toHaveBeenCalledWith("sub-1");
+    expect(client.finishRevision).toHaveBeenCalledWith("sub-1", { [Q2]: "The tutor asked what my loop counts." });
     expect(screen.getByRole("heading", { name: "Explain your work" })).toBeDefined();
     expect((screen.getByLabelText("Your answer to question 2") as HTMLTextAreaElement).readOnly).toBe(true);
   });
@@ -245,6 +266,10 @@ describe("Workspace", () => {
       interview_answers: QUESTIONS.map((question, index) => ({ question, answer: `Answer ${index + 1}` })),
       ai_declaration: "Used only this app's AI tutor.",
     });
+    // A moment to mark finishing, with no score in it, then back to the summary.
+    const wellDone = screen.getByRole("dialog", { name: "Well done!" });
+    expect(within(wellDone).getByRole("link", { name: "Back to my assignments" }).getAttribute("href")).toBe("/student");
+    expect(wellDone.textContent).not.toMatch(/score|grade|points/i);
     expect(screen.getByRole("heading", { name: "Your follow-up answers" })).toBeDefined();
     expect(screen.getByRole("heading", { name: "Submitted" })).toBeDefined();
     const steps = screen.getByRole("navigation", { name: "Assignment steps" });
@@ -252,6 +277,27 @@ describe("Workspace", () => {
     expect(within(steps).getAllByText("(completed)")).toHaveLength(5);
     // Nothing is tracked after submitting, so the notice goes too.
     expect(screen.queryByRole("complementary", { name: /What your professor sees/ })).toBeNull();
+  });
+
+  it("goes from the feedback straight to revising when the professor turned the evaluate step off", async () => {
+    const attempt = { [Q1]: "def count_vowels(text):\n    return 0", [Q2]: "Loop.", [Q3]: "5n+5" };
+    const feedback = buildSubmission({ current_step: Step.FEEDBACK, attempt_answers: attempt });
+    const noEvaluate = { ...feedback, assignment: { ...feedback.assignment, evaluate_step: false } };
+    const client = fakeClient();
+    vi.mocked(client.startRevision).mockResolvedValue({
+      ...noEvaluate,
+      current_step: Step.REVISE,
+      revision_answers: { ...attempt },
+    });
+    render(<Workspace client={client} activityClient={fakeActivityClient()} initialSubmission={noEvaluate} />);
+
+    expect(screen.queryByRole("heading", { name: "What do you make of the feedback?" })).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Start revising" }));
+    });
+
+    expect(client.startRevision).toHaveBeenCalledWith("sub-1");
+    expect(screen.getByRole("heading", { name: "Revise your answers" })).toBeDefined();
   });
 
   it("says what the professor sees, until the student dismisses it", () => {

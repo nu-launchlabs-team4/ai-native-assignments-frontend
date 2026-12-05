@@ -23,7 +23,7 @@ describe("ClassInsightsView", () => {
 
     const suggestions = within(screen.getByRole("list", { name: "What students did with the tutor's suggestions" })).getAllByRole("listitem");
     expect(suggestions.map((row) => row.textContent)).toEqual(["Accepted14 of 27", "Changed9 of 27", "Rejected4 of 27"]);
-    expect(within(screen.getByRole("list", { name: "How students judged the tutor's feedback" })).getByText("Partly correct")).toBeDefined();
+    expect(within(screen.getByRole("list", { name: "Whether students agreed with the tutor's feedback" })).getByText("Partly correct")).toBeDefined();
     const messages = within(screen.getByRole("list", { name: "Students by how many tutor messages they sent" })).getAllByRole("listitem");
     expect(messages.map((row) => row.textContent)).toEqual([
       "0 messages1 student",

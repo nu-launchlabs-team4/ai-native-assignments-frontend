@@ -21,6 +21,11 @@ export function RevisionDiff({ answers }: { answers: readonly RevisedAnswer[] })
       {answers.map((answer) => (
         <figure key={answer.question_number} className="flex flex-col gap-1">
           <figcaption className="text-footnote font-medium text-muted">Question {answer.question_number}</figcaption>
+          {answer.reason && (
+            <p className="max-w-prose rounded-lg bg-surface-muted px-3 py-2 text-callout">
+              <span className="font-semibold">Why they changed it:</span> {answer.reason}
+            </p>
+          )}
           {answer.before === answer.after ? (
             <p className="text-callout text-muted">No change.</p>
           ) : (

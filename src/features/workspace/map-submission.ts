@@ -78,6 +78,7 @@ export function toWorkspaceAssignment(submission: SubmissionOut): WorkspaceAssig
     dueAt: assignment.due_at ?? null,
     points: assignment.points ?? null,
     questionHelp: assignment.question_help && assignment.ai_policy !== AIPolicy.PROHIBITED,
+    evaluateStep: assignment.evaluate_step,
   };
 }
 

@@ -28,6 +28,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/submissions/{submission_id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * First Feedback
+         * @description The tutor's first feedback on the attempt, right after it's handed in. Asking again
+         *     returns the same reply.
+         */
+        post: operations["first_feedback_ai_submissions__submission_id__feedback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assignments": {
         parameters: {
             query?: never;
@@ -816,7 +837,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Finish Revision */
+        /**
+         * Finish Revision
+         * @description Hand in the revision, with why each changed answer changed.
+         */
         post: operations["finish_revision_submissions__submission_id__revision_post"];
         delete?: never;
         options?: never;
@@ -835,6 +859,26 @@ export interface paths {
         /** Save Revision Answers */
         put: operations["save_revision_answers_submissions__submission_id__revision_answers_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/submissions/{submission_id}/revision/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Revision
+         * @description Go from the feedback straight to revising, when the evaluate step is off.
+         */
+        post: operations["start_revision_submissions__submission_id__revision_start_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1021,6 +1065,11 @@ export interface components {
             course_id: string;
             /** Due At */
             due_at?: string | null;
+            /**
+             * Evaluate Step
+             * @default true
+             */
+            evaluate_step: boolean;
             /** @default ai_interview */
             final_check: components["schemas"]["FinalCheck"];
             /** @default hints */
@@ -1072,6 +1121,8 @@ export interface components {
             created_at: string;
             /** Due At */
             due_at: string | null;
+            /** Evaluate Step */
+            evaluate_step: boolean;
             final_check: components["schemas"]["FinalCheck"];
             help_level: components["schemas"]["HelpLevel"];
             /**
@@ -1125,6 +1176,8 @@ export interface components {
             created_at: string;
             /** Due At */
             due_at: string | null;
+            /** Evaluate Step */
+            evaluate_step: boolean;
             final_check: components["schemas"]["FinalCheck"];
             help_level: components["schemas"]["HelpLevel"];
             /**
@@ -1193,6 +1246,11 @@ export interface components {
             ai_policy: components["schemas"]["AIPolicy"];
             /** Due At */
             due_at?: string | null;
+            /**
+             * Evaluate Step
+             * @default true
+             */
+            evaluate_step: boolean;
             /** @default ai_interview */
             final_check: components["schemas"]["FinalCheck"];
             /** @default hints */
@@ -1266,12 +1324,18 @@ export interface components {
              * Format: uuid
              */
             course_id: string;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_answer_file_submissions__submission_id__files_post */
         Body_upload_answer_file_submissions__submission_id__files_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /**
              * Question Id
@@ -1281,12 +1345,18 @@ export interface components {
         };
         /** Body_upload_assignment_pdf_assignments__assignment_id__pdf_post */
         Body_upload_assignment_pdf_assignments__assignment_id__pdf_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_material_courses__course_id__materials_post */
         Body_upload_material_courses__course_id__materials_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /**
@@ -2008,6 +2078,8 @@ export interface components {
             before: string;
             /** Question Number */
             question_number: number;
+            /** Reason */
+            reason?: string | null;
         };
         /** RevisionEntry */
         RevisionEntry: {
@@ -2025,6 +2097,20 @@ export interface components {
              * @enum {string}
              */
             kind: "revision";
+        };
+        /**
+         * RevisionFinish
+         * @description Handing in the revision: why the student changed each answer they changed, by question.
+         *     Unchanged answers need no reason.
+         */
+        RevisionFinish: {
+            /**
+             * Reasons
+             * @default {}
+             */
+            reasons: {
+                [key: string]: string;
+            };
         };
         /**
          * Role
@@ -2250,6 +2336,10 @@ export interface components {
             revision_answers: {
                 [key: string]: string;
             };
+            /** Revision Reasons */
+            revision_reasons?: {
+                [key: string]: string;
+            } | null;
             /** Started From Submission Id */
             started_from_submission_id?: string | null;
             status: components["schemas"]["SubmissionStatus"];
@@ -2591,6 +2681,37 @@ export interface operations {
                 "application/json": components["schemas"]["ChatRequest"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    first_feedback_ai_submissions__submission_id__feedback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -4166,7 +4287,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RevisionFinish"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -4202,6 +4327,37 @@ export interface operations {
                 "application/json": components["schemas"]["AnswersSave"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_revision_submissions__submission_id__revision_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

@@ -42,6 +42,23 @@ export async function sendChatMessage(submissionId: string, message: string): Pr
   };
 }
 
+/**
+ * The tutor's first feedback on the attempt, asked for as soon as it's handed in. The backend
+ * writes it once; asking again returns the same reply. Throws ApiError: 409 before the attempt,
+ * 429 at the AI rate limit and 503 when the tutor is unavailable.
+ */
+export async function requestFirstFeedback(submissionId: string): Promise<ChatMessage> {
+  const path = `${API_PATHS.AI_SUBMISSIONS}/${encodeURIComponent(submissionId)}/feedback`;
+  const response = await apiFetch<ChatResponse>(path, { method: "POST" });
+  return {
+    id: response.message_id,
+    role: ChatRole.ASSISTANT,
+    content: response.reply,
+    created_at: new Date().toISOString(),
+    locations: response.locations ?? [],
+  };
+}
+
 /** The conversation so far, oldest first, so the panel can show it after a reload. */
 export async function loadChatHistory(submissionId: string): Promise<ChatMessage[]> {
   const path = `${API_PATHS.AI_SUBMISSIONS}/${encodeURIComponent(submissionId)}/chat`;

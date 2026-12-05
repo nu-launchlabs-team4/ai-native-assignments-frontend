@@ -1,20 +1,20 @@
 import type { ReactNode } from "react";
 
-import { EVALUATION_VERDICT_LABELS, Step, STEP_LABELS, STEP_ORDER } from "@/lib/constants";
+import { Step, STEP_LABELS, STEP_ORDER } from "@/lib/constants";
 
 import { groupTrail, spanLabel, summarizeTrail, type TrailBlock, type TrailStep } from "../trail";
 import type { TrailEntry } from "../types";
 import { LocalTime } from "./LocalTime";
 import { TrailConversation } from "./TrailConversation";
-import { TrailEntryView, TrailInterview } from "./TrailEntryView";
+import { AGREED, TrailEntryView, TrailInterview } from "./TrailEntryView";
 
 // What each step asks of the student, in plain words, so the trail reads without knowing the app.
 const STEP_MEANING: Record<Step, string> = {
   [Step.ATTEMPT]:
     "The student answers on their own. Until they hand in the attempt, the AI tutor can only explain what a question asks.",
   [Step.FEEDBACK]: "The AI tutor gives feedback on the attempt, and the student can ask it questions.",
-  [Step.EVALUATE]: "The student decides whether the tutor's feedback was right, and backs it with a test case.",
-  [Step.REVISE]: "The student improves their answers with what they learned.",
+  [Step.EVALUATE]: "The student says whether they agree with the tutor's feedback, and what they'll change.",
+  [Step.REVISE]: "The student improves their answers with what they learned, and says why each one changed.",
   [Step.EXPLAIN]: "The student answers follow-up questions about their own work and says what the AI contributed.",
 };
 
@@ -58,8 +58,8 @@ function TrailSummaryView({ entries }: { entries: readonly TrailEntry[] }) {
     },
     { label: "Questions to the AI tutor", value: summary.questionsToTutor },
     {
-      label: "Their verdict on the feedback",
-      value: summary.verdict === null ? "Not yet" : EVALUATION_VERDICT_LABELS[summary.verdict],
+      label: "Agreed with the feedback",
+      value: summary.verdict === null ? "Not yet" : AGREED[summary.verdict],
     },
     { label: "Answers revised", value: summary.questionsRevised ?? "Not yet" },
     { label: "Interview questions answered", value: summary.interviewAnswers },
