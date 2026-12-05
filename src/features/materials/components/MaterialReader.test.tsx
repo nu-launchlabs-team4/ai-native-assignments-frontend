@@ -125,4 +125,22 @@ describe("MaterialReader", () => {
       "application/x-material-topic": "t2",
     });
   });
+
+  it("drags a topic from the list as its title, not the link", async () => {
+    await renderReader();
+    const link = within(screen.getByRole("navigation", { name: "Topics" })).getByRole("link", { name: /The median/ });
+    // What the browser puts on a dragged link before the page's handler runs.
+    const data: Record<string, string> = {
+      "text/uri-list": "http://localhost/#topic-t2",
+      "text/plain": "http://localhost/#topic-t2",
+    };
+    const dataTransfer = {
+      clearData: () => Object.keys(data).forEach((type) => delete data[type]),
+      setData: (type: string, value: string) => (data[type] = value),
+    };
+
+    fireEvent.dragStart(link, { dataTransfer });
+
+    expect(data).toEqual({ "text/plain": "The median", "application/x-material-topic": "t2" });
+  });
 });
