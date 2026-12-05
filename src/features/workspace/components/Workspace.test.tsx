@@ -171,7 +171,7 @@ describe("Workspace", () => {
 
     expect(client.saveAttemptAnswers).toHaveBeenCalled();
     expect(client.finishAttempt).toHaveBeenCalledWith("sub-1", { confidence: 4, approach_note: "Count in a loop." });
-    expect(screen.getByRole("heading", { name: "Evaluate the feedback" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Check the tutor's feedback" })).toBeDefined();
     expect((screen.getByLabelText("Your answer to question 3") as HTMLTextAreaElement).readOnly).toBe(true);
     expect(screen.queryByText("AI tutor is locked")).toBeNull();
     expect(screen.getByLabelText("Message the AI tutor")).toBeDefined();
@@ -187,7 +187,7 @@ describe("Workspace", () => {
     render(<Workspace client={client} activityClient={fakeActivityClient()} initialSubmission={feedback} />);
 
     fireEvent.click(screen.getByRole("radio", { name: "Partly" }));
-    fireEvent.change(screen.getByLabelText("Why? Give a test case or example that shows it"), {
+    fireEvent.change(screen.getByLabelText("Show how you know"), {
       target: { value: "AEIOU should give 5." },
     });
     await act(async () => {
