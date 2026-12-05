@@ -20,7 +20,7 @@ describe("TrailTimeline", () => {
 
     const steps = within(screen.getByRole("list", { name: "The five steps" })).getAllByRole("heading", { level: 2 });
     expect(steps.map((heading) => heading.textContent)).toEqual(["Attempt", "Feedback", "Evaluate", "Revise", "Explain"]);
-    expect(step("Evaluate").textContent).toContain("backs it with a test case");
+    expect(step("Evaluate").textContent).toContain("whether they agree with the tutor's feedback");
     const menu = screen.getByRole("navigation", { name: "Jump to a step" });
     expect(within(menu).getByRole("link", { name: /Explain/ }).getAttribute("href")).toBe("#trail-step-explain");
   });
@@ -30,7 +30,7 @@ describe("TrailTimeline", () => {
 
     expect(within(step("Attempt")).getByRole("article", { name: "Answered on their own" })).toBeDefined();
     expect(within(step("Feedback")).getByRole("region", { name: "Conversation with the AI tutor" })).toBeDefined();
-    expect(within(step("Evaluate")).getByRole("article", { name: "Judged the AI's feedback" })).toBeDefined();
+    expect(within(step("Evaluate")).getByRole("article", { name: "What they made of the feedback" })).toBeDefined();
     expect(within(step("Revise")).getByRole("article", { name: "Changed their answers" })).toBeDefined();
     const explain = step("Explain");
     expect(within(explain).getByRole("region", { name: "Follow-up interview" }).textContent).toContain("Question 3 of 3");
@@ -45,7 +45,7 @@ describe("TrailTimeline", () => {
     expect(tiles.slice(0, 5)).toEqual([
       "Confidence before feedback: 4 of 5",
       "Questions to the AI tutor: 1",
-      "Their verdict on the feedback: Partly correct",
+      "Agreed with the feedback: Partly",
       "Answers revised: 1",
       "Interview questions answered: 3",
     ]);
@@ -58,8 +58,8 @@ describe("TrailTimeline", () => {
     expect(screen.getByRole("article", { name: "Answered on their own" }).textContent).toContain(
       "Confidence before any feedback: 4 of 5",
     );
-    const evaluation = screen.getByRole("article", { name: "Judged the AI's feedback" });
-    expect(evaluation.textContent).toContain("They said the feedback wasPartly correct");
+    const evaluation = screen.getByRole("article", { name: "What they made of the feedback" });
+    expect(evaluation.textContent).toContain("Agreed with the tutor:Partly");
     expect(evaluation.textContent).toContain('count_vowels("") == 0');
   });
 
@@ -122,6 +122,38 @@ describe("TrailTimeline", () => {
     const added = within(revision).getAllByRole("insertion").map((line) => line.textContent);
     expect(removed).toContain("−    for ch in text:");
     expect(added).toContain("+    for ch in text.lower():");
+  });
+
+  it("shows why the student changed each revised answer", () => {
+    const trail = getMockTrail("sub-2")?.entries ?? [];
+    const entries = trail.map((entry) =>
+      entry.kind === TrailEntryKind.REVISION
+        ? { ...entry, answers: entry.answers.map((answer) => ({ ...answer, reason: "Only a and e were counted." })) }
+        : entry,
+    );
+    render(<TrailTimeline entries={entries} />);
+
+    const revision = screen.getByRole("article", { name: "Changed their answers" });
+    expect(revision.textContent).toContain("Why they changed it: Only a and e were counted.");
+  });
+
+  it("labels the tutor's automatic feedback on the attempt", () => {
+    const chat = { kind: TrailEntryKind.CHAT, step: Step.FEEDBACK, created_at: "2026-11-20T16:00:00Z" } as const;
+    render(
+      <TrailTimeline
+        entries={[
+          { ...chat, id: "c1", role: ChatRole.ASSISTANT, content: "Look at Question 1 again." },
+          { ...chat, id: "c2", role: ChatRole.STUDENT, content: "Why?" },
+          { ...chat, id: "c3", role: ChatRole.ASSISTANT, content: "Try an empty string." },
+        ]}
+      />,
+    );
+
+    const conversation = screen.getByRole("region", { name: "Conversation with the AI tutor" });
+    expect(within(conversation).getAllByText(/^AI tutor/).map((label) => label.textContent)).toEqual([
+      "AI tutor, feedback on the attempt",
+      "AI tutor",
+    ]);
   });
 
   it("shows an empty state before any work is saved", () => {

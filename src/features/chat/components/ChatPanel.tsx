@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
@@ -34,6 +34,15 @@ interface ChatPanelProps {
   questionLinks?: QuestionLinks;
   /** Told what the latest tutor reply points to, so the list and the editor can mark it. */
   onFeedbackChange?: (feedback: LatestFeedback) => void;
+  /**
+   * When the attempt was handed in (ISO), during the steps that start from the tutor's feedback.
+   * If the tutor hasn't written it since then, the panel asks for it straight away.
+   */
+  feedbackSince?: string | null;
+  /** Asks the tutor for its first feedback on the attempt. */
+  requestFirstFeedback?: () => Promise<ChatMessage>;
+  /** Told whether the tutor's feedback on the attempt is on screen yet. */
+  onFeedbackReady?: (ready: boolean) => void;
 }
 
 /** What the newest tutor reply points to: questions by number (1-based), and lines of code. */
@@ -45,6 +54,7 @@ export interface LatestFeedback {
 const NO_LOCATIONS: FeedbackLocation[] = [];
 
 type HistoryStatus = "loading" | "ready" | "error";
+type FirstFeedbackStatus = "idle" | "loading" | "error";
 
 const UNEXPECTED_ERROR_MESSAGE = "Something went wrong. Please try again.";
 const QUESTIONS_ONLY_HINT = "Ask what a question means, or what a word in it means.";
@@ -58,6 +68,9 @@ export function ChatPanel({
   onGoToSubmit,
   questionLinks,
   onFeedbackChange,
+  feedbackSince = null,
+  requestFirstFeedback,
+  onFeedbackReady,
 }: ChatPanelProps) {
   const router = useRouter();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -74,6 +87,8 @@ export function ChatPanel({
 
   const [historyStatus, setHistoryStatus] = useState<HistoryStatus>("loading");
   const [historyLoads, setHistoryLoads] = useState(0);
+  const [firstFeedback, setFirstFeedback] = useState<FirstFeedbackStatus>("idle");
+  const [firstFeedbackError, setFirstFeedbackError] = useState<string | null>(null);
 
   // Before the attempt the tutor only explains the questions; after it, it gives feedback.
   const questionsOnly = !attemptSaved && questionHelp;
@@ -107,6 +122,39 @@ export function ChatPanel({
   useEffect(() => {
     onFeedbackChange?.({ questions: mentionedQuestions(latestReply, questionCount), locations: latestLocations });
   }, [latestReply, latestLocations, questionCount, onFeedbackChange]);
+
+  // The tutor's feedback on the attempt: any reply since it was handed in.
+  const hasFeedback =
+    feedbackSince === null ||
+    messages.some(
+      (message) => message.role === ChatRole.ASSISTANT && Date.parse(message.created_at) >= Date.parse(feedbackSince),
+    );
+  useEffect(() => {
+    onFeedbackReady?.(hasFeedback);
+  }, [hasFeedback, onFeedbackReady]);
+
+  const askForFeedback = useCallback(async () => {
+    if (!requestFirstFeedback) return;
+    setFirstFeedback("loading");
+    setFirstFeedbackError(null);
+    try {
+      const reply = await requestFirstFeedback();
+      setMessages((current) => (current.some((message) => message.id === reply.id) ? current : [...current, reply]));
+      setFirstFeedback("idle");
+    } catch (caught) {
+      setFirstFeedback("error");
+      setFirstFeedbackError(caught instanceof ApiError ? caught.message : UNEXPECTED_ERROR_MESSAGE);
+    }
+  }, [requestFirstFeedback]);
+
+  // Handing in the attempt starts the feedback: once the conversation has loaded and there's
+  // no reply since, ask for it, so the student never has to guess what to type first.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (historyStatus !== "ready" || hasFeedback || asked.current || !requestFirstFeedback) return;
+    asked.current = true;
+    void askForFeedback();
+  }, [historyStatus, hasFeedback, requestFirstFeedback, askForFeedback]);
 
   function retryHistory() {
     setHistoryStatus("loading");
@@ -189,10 +237,25 @@ export function ChatPanel({
           )}
           <ChatMessageList
             messages={messages}
-            isWaiting={isSending}
+            isWaiting={isSending || firstFeedback === "loading"}
             questionLinks={questionLinks}
             emptyHint={questionsOnly ? QUESTIONS_ONLY_HINT : undefined}
           />
+          {firstFeedback === "loading" && (
+            <p role="status" className="text-sm text-muted">
+              Reading your attempt… The tutor&apos;s feedback can take up to a minute.
+            </p>
+          )}
+          {firstFeedback === "error" && (
+            <div role="alert" className="flex flex-col items-start gap-2 text-sm">
+              <ErrorMessage className="text-sm">
+                {firstFeedbackError ?? "The tutor couldn't give its feedback just now."}
+              </ErrorMessage>
+              <Button variant="tinted" size="small" onClick={() => void askForFeedback()}>
+                Get feedback
+              </Button>
+            </div>
+          )}
           {error && (
             <ErrorMessage role="alert" className="text-sm">
               {error}

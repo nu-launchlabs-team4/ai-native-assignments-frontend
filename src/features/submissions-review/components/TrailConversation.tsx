@@ -37,7 +37,7 @@ export function TrailConversation({ messages, beforeAttempt }: TrailConversation
         )}
       </p>
       <ol className="flex flex-col gap-4">
-        {messages.map((message) =>
+        {messages.map((message, index) =>
           message.role === ChatRole.STUDENT ? (
             <li key={message.id} className="flex flex-col items-end gap-1">
               <Speaker name="Student" iso={message.created_at} />
@@ -47,7 +47,11 @@ export function TrailConversation({ messages, beforeAttempt }: TrailConversation
             </li>
           ) : (
             <li key={message.id} className="flex flex-col items-start gap-1">
-              <Speaker name="AI tutor" iso={message.created_at} />
+              {/* A conversation that opens with the tutor began with its automatic feedback. */}
+              <Speaker
+                name={!beforeAttempt && index === 0 ? "AI tutor, feedback on the attempt" : "AI tutor"}
+                iso={message.created_at}
+              />
               <TutorBubble content={message.content} />
             </li>
           ),

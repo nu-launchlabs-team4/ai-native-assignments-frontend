@@ -58,7 +58,9 @@ src/
     workspace/             the student workspace feature
       components/          WorkspaceLoader (starts the submission), Workspace, WorkspaceShell,
                            AssignmentPanel + QuestionList + the step's panel (FinishAttemptPanel + ConfidenceRating,
-                           EvaluationPanel, FinishRevisionPanel, ExplainStepNote),
+                           WaitingForFeedback while the tutor's first feedback is written, EvaluationPanel or
+                           StartRevisionPanel when the professor turned Evaluate off, FinishRevisionPanel with why each
+                           changed answer changed, ExplainStepNote), WellDoneDialog after the final submit,
                            InterviewPanel / SubmittedSummary (step 5, in place of the AI tutor),
                            AnswerPanel + AnswerEditor (CodeEditor | TextAnswer | MathAnswer),
                            StepStepper, StatusBar, ... (+ *.test.tsx)

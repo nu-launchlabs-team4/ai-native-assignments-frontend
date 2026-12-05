@@ -177,9 +177,9 @@ function AIUseView({ use }: { use: AIUse }) {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <h4 className="text-footnote font-medium text-muted">How students judged its feedback</h4>
+        <h4 className="text-footnote font-medium text-muted">Whether students agreed with its feedback</h4>
         <BarList
-          label="How students judged the tutor's feedback"
+          label="Whether students agreed with the tutor's feedback"
           bars={[EvaluationVerdict.CORRECT, EvaluationVerdict.PARTLY_CORRECT, EvaluationVerdict.INCORRECT].map((verdict) => ({
             key: verdict,
             label: EVALUATION_VERDICT_LABELS[verdict],

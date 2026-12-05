@@ -16,7 +16,9 @@ function fakeClient(overrides: Partial<SubmissionClient> = {}): SubmissionClient
     finishAttempt: vi.fn().mockResolvedValue(buildSubmission({ current_step: Step.FEEDBACK })),
     saveEvaluation: vi.fn(),
     saveRevisionAnswers: vi.fn().mockResolvedValue(buildSubmission({ current_step: Step.REVISE })),
+    startRevision: vi.fn().mockResolvedValue(buildSubmission({ current_step: Step.REVISE })),
     finishRevision: vi.fn().mockResolvedValue(buildSubmission({ current_step: Step.EXPLAIN })),
+    requestFirstFeedback: vi.fn(),
     getChatHistory: vi.fn().mockResolvedValue([]),
     uploadAnswerFile: vi.fn(),
     getFileLink: vi.fn(),
@@ -181,7 +183,7 @@ describe("useAnswers", () => {
     const { result } = renderHook(() => useAnswers(client, revising));
 
     act(() => result.current.setAnswer("q3", "d"));
-    await act(() => result.current.finishRevision());
+    await act(() => result.current.finishRevision({}));
 
     expect(calls).toEqual(["save", "finish"]);
     expect(result.current.submission.current_step).toBe(Step.EXPLAIN);

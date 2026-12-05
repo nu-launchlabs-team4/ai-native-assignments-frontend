@@ -33,6 +33,7 @@ export function toUpdateBody(assignment: SetupAssignment) {
     points: assignment.points,
     test_runs_enabled: assignment.test_runs_enabled,
     question_help: assignment.question_help,
+    evaluate_step: assignment.evaluate_step,
     previous_assignment_id: assignment.previous_assignment_id,
     questions: assignment.questions.map(({ prompt, answer_type, language, starter_code, link_labels, starter_files, rubric }) => ({
       prompt,

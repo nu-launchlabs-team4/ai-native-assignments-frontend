@@ -19,6 +19,7 @@ export const MOCK_DRAFT: SetupAssignment = {
   rubric_points_visible: false,
   test_runs_enabled: false,
   question_help: true,
+  evaluate_step: true,
   due_at: null,
   points: null,
   previous_assignment_id: null,

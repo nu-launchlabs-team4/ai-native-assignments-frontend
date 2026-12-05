@@ -22,14 +22,17 @@ import { AssignmentPanel } from "./AssignmentPanel";
 import { EvaluationPanel } from "./EvaluationPanel";
 import { ExplainStepNote } from "./ExplainStepNote";
 import { FINISH_ATTEMPT_ID, FinishAttemptPanel } from "./FinishAttemptPanel";
-import { FinishRevisionPanel } from "./FinishRevisionPanel";
+import { type ChangedQuestion, FinishRevisionPanel } from "./FinishRevisionPanel";
 import { InterviewPanel } from "./InterviewPanel";
 import { PauseButton } from "./PauseButton";
 import { isResuming, ResumeBanner } from "./ResumeBanner";
 import { StartedFromNote } from "./StartedFromNote";
+import { StartRevisionPanel } from "./StartRevisionPanel";
 import { StatusBar } from "./StatusBar";
 import { StepStepper } from "./StepStepper";
 import { SubmittedSummary } from "./SubmittedSummary";
+import { WaitingForFeedback } from "./WaitingForFeedback";
+import { WellDoneDialog } from "./WellDoneDialog";
 import { WorkspaceShell, type WorkspaceShellHandle } from "./WorkspaceShell";
 
 type Version = "revision" | "attempt";
@@ -62,6 +65,11 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
   const submissionId = submission.id;
   const loadInterviewQuestions = useCallback(() => client.getInterviewQuestions(submissionId), [client, submissionId]);
   const loadChatHistory = useCallback(() => client.getChatHistory(submissionId), [client, submissionId]);
+  const requestFirstFeedback = useCallback(() => client.requestFirstFeedback(submissionId), [client, submissionId]);
+  // Whether the tutor's feedback on the attempt is on screen: the next step waits for it.
+  const [feedbackReady, setFeedbackReady] = useState(false);
+  // The "Well done" moment, shown once right after the final submit (not on a later visit).
+  const [celebrating, setCelebrating] = useState(false);
   const shell = useRef<WorkspaceShellHandle>(null);
   // What the tutor's latest reply points to. Highlights the student has since edited are
   // cleared; new feedback brings a fresh set.
@@ -203,6 +211,28 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
   };
 
   const progress = { answeredCount: answeredIds.size, questionCount: assignment.questions.length };
+  // The questions whose answer changed since the attempt: each needs a reason when handed in.
+  const changedQuestions = useMemo<ChangedQuestion[]>(
+    () =>
+      step === Step.REVISE
+        ? assignment.questions.flatMap((item, index) =>
+            (answers[item.id] ?? "").trim() !== (submission.attempt_answers[item.id] ?? "").trim()
+              ? [{ id: item.id, number: index + 1 }]
+              : [],
+          )
+        : [],
+    [step, assignment.questions, answers, submission.attempt_answers],
+  );
+  const { submitExplanation } = work;
+  const submitAndCelebrate = useCallback(
+    async (body: Parameters<typeof submitExplanation>[0]) => {
+      const submitted = await submitExplanation(body);
+      if (submitted) setCelebrating(true);
+      return submitted;
+    },
+    [submitExplanation],
+  );
+  const isFeedbackStep = step === Step.FEEDBACK || step === Step.EVALUATE;
   const stepPanel =
     step === Step.ATTEMPT ? (
       <FinishAttemptPanel
@@ -213,11 +243,16 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
         finishError={work.submitError}
         onFinish={work.finishAttempt}
       />
-    ) : step === Step.FEEDBACK || step === Step.EVALUATE ? (
+    ) : isFeedbackStep && !feedbackReady ? (
+      <WaitingForFeedback />
+    ) : isFeedbackStep && assignment.evaluateStep ? (
       <EvaluationPanel isSubmitting={work.isSubmitting} submitError={work.submitError} onSubmit={work.submitEvaluation} />
+    ) : isFeedbackStep ? (
+      <StartRevisionPanel isSubmitting={work.isSubmitting} submitError={work.submitError} onStart={work.startRevision} />
     ) : step === Step.REVISE ? (
       <FinishRevisionPanel
         {...progress}
+        changedQuestions={changedQuestions}
         saveStatus={work.saveStatus}
         lastSavedAt={work.lastSavedAt}
         isSubmitting={work.isSubmitting}
@@ -241,7 +276,7 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
       loadQuestions={loadInterviewQuestions}
       isSubmitting={work.isSubmitting}
       submitError={work.submitError}
-      onSubmit={work.submitExplanation}
+      onSubmit={submitAndCelebrate}
     />
   ) : (
     <ChatPanel
@@ -252,6 +287,9 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
       onGoToSubmit={goToSubmit}
       questionLinks={questionLinks}
       onFeedbackChange={takeFeedback}
+      feedbackSince={isFeedbackStep ? (submission.attempt_submitted_at ?? null) : null}
+      requestFirstFeedback={requestFirstFeedback}
+      onFeedbackReady={setFeedbackReady}
     />
   );
 
@@ -259,83 +297,92 @@ export function Workspace({ client, activityClient, initialSubmission }: Workspa
   const aiLabel = isSubmitted ? "Your submission" : step === Step.EXPLAIN ? "Follow-up questions" : "AI tutor";
 
   return (
-    <WorkspaceShell
-      ref={shell}
-      collapsible
-      aiLabel={aiLabel}
-      header={
-        <>
-          <SidebarMenuButton />
-          <h1 className="truncate text-sm font-semibold">{assignment.title}</h1>
-          <StepStepper currentStep={assignment.currentStep} complete={isSubmitted} />
-          <div className="ml-auto flex items-center gap-3">
-            {!isSubmitted && <PauseButton onSave={work.saveNow} />}
-            <AppearanceControl />
-          </div>
-        </>
-      }
-      notice={
-        <>
-          {showResumeBanner && !startedFromInAttempt && !isSubmitted && (
-            <ResumeBanner submission={initialSubmission} onDismiss={() => setShowResumeBanner(false)} />
-          )}
-          {showStartedFrom && startedFromInAttempt && (
-            <StartedFromNote onDismiss={() => setShowStartedFrom(false)} />
-          )}
-          {tracking && showActivityNotice && <ActivityNotice onDismiss={() => setShowActivityNotice(false)} />}
-        </>
-      }
-      instructions={
-        <AssignmentPanel
-          instructions={assignment.instructions}
-          dueAt={assignment.dueAt}
-          points={assignment.points}
-          questions={assignment.questions}
-          selectedQuestionId={selectedQuestionId}
-          answeredIds={answeredIds}
-          mentionedIds={mentionedIds}
-          onSelectQuestion={selectQuestion}
-          footer={stepPanel}
+    <>
+      <WorkspaceShell
+        ref={shell}
+        collapsible
+        aiLabel={aiLabel}
+        header={
+          <>
+            <SidebarMenuButton />
+            <h1 className="truncate text-sm font-semibold">{assignment.title}</h1>
+            <StepStepper currentStep={assignment.currentStep} complete={isSubmitted} />
+            <div className="ml-auto flex items-center gap-3">
+              {!isSubmitted && <PauseButton onSave={work.saveNow} />}
+              <AppearanceControl />
+            </div>
+          </>
+        }
+        notice={
+          <>
+            {showResumeBanner && !startedFromInAttempt && !isSubmitted && (
+              <ResumeBanner submission={initialSubmission} onDismiss={() => setShowResumeBanner(false)} />
+            )}
+            {showStartedFrom && startedFromInAttempt && (
+              <StartedFromNote onDismiss={() => setShowStartedFrom(false)} />
+            )}
+            {tracking && showActivityNotice && <ActivityNotice onDismiss={() => setShowActivityNotice(false)} />}
+          </>
+        }
+        instructions={
+          <AssignmentPanel
+            instructions={assignment.instructions}
+            dueAt={assignment.dueAt}
+            points={assignment.points}
+            questions={assignment.questions}
+            selectedQuestionId={selectedQuestionId}
+            answeredIds={answeredIds}
+            mentionedIds={mentionedIds}
+            onSelectQuestion={selectQuestion}
+            footer={stepPanel}
+          />
+        }
+        editor={
+          <AnswerPanel
+            // A new key per question, step and version gives a fresh editor that starts from the
+            // right answer, and remounts it read-only when the step or the version changes.
+            key={`${question.id}-${step}-${version}`}
+            question={question}
+            questionNumber={questionNumber}
+            answer={shownAnswer}
+            onAnswerChange={(value) => work.setAnswer(question.id, value)}
+            readOnly={!isEditable}
+            onPaste={recordPaste}
+            fileActions={fileActions}
+            // Tests run the latest saved work, so not after submitting or beside the old attempt.
+            testActions={isSubmitted || showingAttempt ? undefined : testActions}
+            feedback={answerFeedback}
+            toolbar={
+              hasRevision && (
+                <SegmentedControl
+                  legend="Which version to show"
+                  hideLegend
+                  segments={VERSIONS}
+                  value={version}
+                  onChange={setVersion}
+                  className="max-w-xs"
+                />
+              )
+            }
+          />
+        }
+        aiPanel={aiPanel}
+        statusBar={
+          <StatusBar
+            question={question}
+            questionNumber={questionNumber}
+            questionCount={assignment.questions.length}
+            currentStep={assignment.currentStep}
+          />
+        }
+      />
+      {celebrating && (
+        <WellDoneDialog
+          assignmentTitle={assignment.title}
+          revisedCount={Object.keys(submission.revision_reasons ?? {}).length}
+          onClose={() => setCelebrating(false)}
         />
-      }
-      editor={
-        <AnswerPanel
-          // A new key per question, step and version gives a fresh editor that starts from the
-          // right answer, and remounts it read-only when the step or the version changes.
-          key={`${question.id}-${step}-${version}`}
-          question={question}
-          questionNumber={questionNumber}
-          answer={shownAnswer}
-          onAnswerChange={(value) => work.setAnswer(question.id, value)}
-          readOnly={!isEditable}
-          onPaste={recordPaste}
-          fileActions={fileActions}
-          // Tests run the latest saved work, so not after submitting or beside the old attempt.
-          testActions={isSubmitted || showingAttempt ? undefined : testActions}
-          feedback={answerFeedback}
-          toolbar={
-            hasRevision && (
-              <SegmentedControl
-                legend="Which version to show"
-                hideLegend
-                segments={VERSIONS}
-                value={version}
-                onChange={setVersion}
-                className="max-w-xs"
-              />
-            )
-          }
-        />
-      }
-      aiPanel={aiPanel}
-      statusBar={
-        <StatusBar
-          question={question}
-          questionNumber={questionNumber}
-          questionCount={assignment.questions.length}
-          currentStep={assignment.currentStep}
-        />
-      }
-    />
+      )}
+    </>
   );
 }

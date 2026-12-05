@@ -166,9 +166,15 @@ export function useAnswers(client: SubmissionClient, initialSubmission: Submissi
     [client, submit, submissionId],
   );
 
-  /** Step 4: save any changes, then hand in the revision. */
+  /** Step 3 when the professor turned it off: go from the feedback straight to revising. */
+  const startRevision = useCallback(
+    () => submit(() => client.startRevision(submissionId), false),
+    [client, submit, submissionId],
+  );
+
+  /** Step 4: save any changes, then hand in the revision with why each changed answer changed. */
   const finishRevision = useCallback(
-    () => submit(() => client.finishRevision(submissionId), true),
+    (reasons: Readonly<Record<string, string>>) => submit(() => client.finishRevision(submissionId, reasons), true),
     [client, submit, submissionId],
   );
 
@@ -191,6 +197,7 @@ export function useAnswers(client: SubmissionClient, initialSubmission: Submissi
     submitError,
     finishAttempt,
     submitEvaluation,
+    startRevision,
     finishRevision,
     submitExplanation,
     saveNow,

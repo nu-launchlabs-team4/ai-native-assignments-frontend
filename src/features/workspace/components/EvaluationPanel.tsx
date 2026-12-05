@@ -7,7 +7,7 @@ import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { type Segment, SegmentedControl } from "@/components/ui/SegmentedControl";
 import { EvaluationVerdict, MAX_TEST_CASE_CHARS } from "@/lib/constants";
 
-// Short answers to "Is the feedback right?", so they fit the narrow side panel.
+// Short answers to "Do you agree with the tutor?", so they fit the narrow side panel.
 // The professor's screens show the longer EVALUATION_VERDICT_LABELS for the same values.
 const VERDICTS: readonly Segment<EvaluationVerdict>[] = [
   { value: EvaluationVerdict.CORRECT, label: "Yes" },
@@ -21,7 +21,7 @@ interface EvaluationPanelProps {
   onSubmit: (verdict: EvaluationVerdict, testCase: string) => void;
 }
 
-/** Step 3, under the question list: was the AI tutor's feedback right, and why. */
+/** Step 3, under the question list: what the student makes of the tutor's feedback, and what they'll change. */
 export function EvaluationPanel({ isSubmitting, submitError, onSubmit }: EvaluationPanelProps) {
   const [verdict, setVerdict] = useState<EvaluationVerdict | null>(null);
   const [testCase, setTestCase] = useState("");
@@ -33,16 +33,17 @@ export function EvaluationPanel({ isSubmitting, submitError, onSubmit }: Evaluat
     <section aria-labelledby="evaluate-feedback" className="flex flex-col gap-4 border-t border-line p-4">
       <div className="flex flex-col gap-1">
         <h3 id="evaluate-feedback" className="text-sm font-semibold">
-          Check the tutor&apos;s feedback
+          What do you make of the feedback?
         </h3>
-        {/* Why this step exists: students tend to trust whatever the AI says. */}
+        {/* A plan, not a review of the tutor: deciding what to change is where students think it
+            through, and it still means weighing the feedback instead of copying it. */}
         <p className="text-xs text-muted">
-          AI tutors can be wrong. Before you change anything, decide if this feedback is actually right.
+          Read the tutor&apos;s feedback on the right. Then say whether you agree, and what you&apos;ll do about it.
         </p>
       </div>
 
       <SegmentedControl
-        legend="Is the feedback right?"
+        legend="Do you agree with the tutor?"
         segments={VERDICTS}
         value={verdict}
         onChange={setVerdict}
@@ -51,11 +52,11 @@ export function EvaluationPanel({ isSubmitting, submitError, onSubmit }: Evaluat
 
       <div className="flex flex-col gap-1">
         <label htmlFor={reasonId} className="text-sm font-medium">
-          Show how you know
+          What will you change, or why will you keep your answer?
         </label>
         <p id={hintId} className="text-xs text-muted">
-          Try an example or a test case: an input, the right answer, and whether the feedback matches. For example:
-          &ldquo;For an empty list my function returns 0, which is right, so the feedback that it crashes is wrong.&rdquo;
+          Point to something specific: a part of your answer, an example or a test case. For example: &ldquo;I&apos;ll
+          handle the empty list, since my function crashes on [].&rdquo;
         </p>
         <textarea
           id={reasonId}
@@ -65,7 +66,7 @@ export function EvaluationPanel({ isSubmitting, submitError, onSubmit }: Evaluat
           maxLength={MAX_TEST_CASE_CHARS}
           rows={4}
           disabled={isSubmitting}
-          placeholder="Your example or test case"
+          placeholder="What you'll change, and why"
           className="resize-none rounded-md border border-field bg-surface px-3 py-2 text-sm placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         />
         <p className="text-right text-xs text-muted">
@@ -84,7 +85,7 @@ export function EvaluationPanel({ isSubmitting, submitError, onSubmit }: Evaluat
         onClick={() => verdict !== null && onSubmit(verdict, testCase)}
         className="w-full"
       >
-        {isSubmitting ? "Submitting…" : "Submit evaluation"}
+        {isSubmitting ? "Saving…" : "Continue to revising"}
       </Button>
       <p className="-mt-2 text-xs text-muted">Next, you revise your answers. Your attempt is kept as it was.</p>
     </section>

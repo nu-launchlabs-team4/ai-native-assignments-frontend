@@ -13,6 +13,7 @@ const SETTINGS: AssignmentSettings = {
   rubric_points_visible: false,
   test_runs_enabled: false,
   question_help: true,
+  evaluate_step: true,
 };
 
 describe("AssignmentSettingsForm", () => {
@@ -34,6 +35,19 @@ describe("AssignmentSettingsForm", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Fixed questionnaire" }));
 
     expect(onChange).toHaveBeenCalledWith({ ...SETTINGS, final_check: FinalCheck.QUESTIONNAIRE });
+  });
+
+  it("lets the professor send students from the feedback straight to revising", () => {
+    const onChange = vi.fn();
+    render(<AssignmentSettingsForm settings={SETTINGS} onChange={onChange} />);
+
+    const group = screen.getByRole("group", { name: "After the feedback" });
+    expect(within(group).getByRole<HTMLInputElement>("radio", { name: "Students say what they make of it" }).checked).toBe(
+      true,
+    );
+    fireEvent.click(within(group).getByRole("radio", { name: "Straight to revising" }));
+
+    expect(onChange).toHaveBeenCalledWith({ ...SETTINGS, evaluate_step: false });
   });
 
   it("hides rubric points from students unless the professor shows them", () => {

@@ -21,7 +21,13 @@ export type AssignmentListItem = Schemas["AssignmentListItem"];
 /** The settings a professor chooses for an assignment: AI use, rubric points and running tests. */
 export type AssignmentSettings = Pick<
   AssignmentOut,
-  "ai_policy" | "help_level" | "final_check" | "rubric_points_visible" | "test_runs_enabled" | "question_help"
+  | "ai_policy"
+  | "help_level"
+  | "final_check"
+  | "rubric_points_visible"
+  | "test_runs_enabled"
+  | "question_help"
+  | "evaluate_step"
 >;
 
 /** One rubric criterion. `points` is null for students when the professor hides points. */

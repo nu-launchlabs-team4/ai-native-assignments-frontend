@@ -5,7 +5,7 @@ import { parseFiles } from "@/features/workspace/files";
 import { parseGraph } from "@/features/workspace/graph";
 import { parseProject } from "@/features/workspace/project";
 import { parseLinks } from "@/features/workspace/links";
-import { AnswerType, CONFIDENCE_MAX, EVALUATION_VERDICT_LABELS, EvaluationVerdict } from "@/lib/constants";
+import { AnswerType, CONFIDENCE_MAX, EvaluationVerdict } from "@/lib/constants";
 
 import type { InterviewTrailEntry, WorkTrailEntry } from "../trail";
 import { type TrailAnswer, TrailEntryKind } from "../types";
@@ -13,6 +13,13 @@ import { LocalTime } from "./LocalTime";
 import { RevisionDiff } from "./RevisionDiff";
 
 // Each verdict in words and color; the words carry the meaning, so color is only a second cue.
+// Whether the student agreed with the tutor, in the words the student was asked.
+export const AGREED: Record<EvaluationVerdict, string> = {
+  [EvaluationVerdict.CORRECT]: "Yes",
+  [EvaluationVerdict.PARTLY_CORRECT]: "Partly",
+  [EvaluationVerdict.INCORRECT]: "No",
+};
+
 const VERDICT_STYLE: Record<EvaluationVerdict, string> = {
   [EvaluationVerdict.CORRECT]: "border-success text-success",
   [EvaluationVerdict.PARTLY_CORRECT]: "border-warning text-warning",
@@ -53,16 +60,16 @@ export function TrailEntryView({ entry }: { entry: WorkTrailEntry }) {
       );
     case TrailEntryKind.EVALUATION:
       return (
-        <Card id={entry.id} title="Judged the AI's feedback" iso={entry.created_at}>
+        <Card id={entry.id} title="What they made of the feedback" iso={entry.created_at}>
           <p className="flex flex-wrap items-center gap-2">
-            <span className="text-callout text-muted">They said the feedback was</span>
+            <span className="text-callout text-muted">Agreed with the tutor:</span>
             <span className={`rounded-full border px-2.5 py-0.5 text-callout font-semibold ${VERDICT_STYLE[entry.verdict]}`}>
-              {EVALUATION_VERDICT_LABELS[entry.verdict]}
+              {AGREED[entry.verdict]}
             </span>
           </p>
           <p className="max-w-prose">{entry.reasoning}</p>
           <div className="flex flex-col gap-1 rounded-lg bg-surface-muted px-4 py-3">
-            <p className="text-footnote font-semibold text-muted">The test case they used to check it</p>
+            <p className="text-footnote font-semibold text-muted">What they&apos;ll change, or why they kept their answer</p>
             <p className="max-w-prose whitespace-pre-wrap break-words">{entry.test_case}</p>
           </div>
         </Card>

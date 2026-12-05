@@ -244,6 +244,11 @@
             ],
             "title": "Due At"
           },
+          "evaluate_step": {
+            "default": true,
+            "title": "Evaluate Step",
+            "type": "boolean"
+          },
           "final_check": {
             "$ref": "#/components/schemas/FinalCheck",
             "default": "ai_interview"
@@ -349,6 +354,10 @@
               }
             ],
             "title": "Due At"
+          },
+          "evaluate_step": {
+            "title": "Evaluate Step",
+            "type": "boolean"
           },
           "final_check": {
             "$ref": "#/components/schemas/FinalCheck"
@@ -459,6 +468,7 @@
           "points",
           "test_runs_enabled",
           "question_help",
+          "evaluate_step",
           "previous_assignment_id",
           "published_at",
           "created_at",
@@ -493,6 +503,10 @@
               }
             ],
             "title": "Due At"
+          },
+          "evaluate_step": {
+            "title": "Evaluate Step",
+            "type": "boolean"
           },
           "final_check": {
             "$ref": "#/components/schemas/FinalCheck"
@@ -593,6 +607,7 @@
           "points",
           "test_runs_enabled",
           "question_help",
+          "evaluate_step",
           "previous_assignment_id",
           "published_at",
           "created_at",
@@ -727,6 +742,11 @@
               }
             ],
             "title": "Due At"
+          },
+          "evaluate_step": {
+            "default": true,
+            "title": "Evaluate Step",
+            "type": "boolean"
           },
           "final_check": {
             "$ref": "#/components/schemas/FinalCheck",
@@ -917,6 +937,7 @@
           },
           "file": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -932,6 +953,7 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           },
@@ -952,6 +974,7 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -966,6 +989,7 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -2687,6 +2711,17 @@
           "question_number": {
             "title": "Question Number",
             "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
           }
         },
         "required": [
@@ -2729,6 +2764,25 @@
           "answers"
         ],
         "title": "RevisionEntry",
+        "type": "object"
+      },
+      "RevisionFinish": {
+        "description": "Handing in the revision: why the student changed each answer they changed, by question.\nUnchanged answers need no reason.",
+        "properties": {
+          "reasons": {
+            "additionalProperties": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "default": {},
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Reasons",
+            "type": "object"
+          }
+        },
+        "title": "RevisionFinish",
         "type": "object"
       },
       "Role": {
@@ -3292,6 +3346,23 @@
             },
             "title": "Revision Answers",
             "type": "object"
+          },
+          "revision_reasons": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "format": "uuid"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Reasons"
           },
           "started_from_submission_id": {
             "anyOf": [
@@ -4139,6 +4210,55 @@
           }
         ],
         "summary": "Chat",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/ai/submissions/{submission_id}/feedback": {
+      "post": {
+        "description": "The tutor's first feedback on the attempt, right after it's handed in. Asking again\nreturns the same reply.",
+        "operationId": "first_feedback_ai_submissions__submission_id__feedback_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "First Feedback",
         "tags": [
           "ai"
         ]
@@ -6471,6 +6591,7 @@
     },
     "/submissions/{submission_id}/revision": {
       "post": {
+        "description": "Hand in the revision, with why each changed answer changed.",
         "operationId": "finish_revision_submissions__submission_id__revision_post",
         "parameters": [
           {
@@ -6484,6 +6605,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RevisionFinish"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -6570,6 +6708,55 @@
           }
         ],
         "summary": "Save Revision Answers",
+        "tags": [
+          "submissions"
+        ]
+      }
+    },
+    "/submissions/{submission_id}/revision/start": {
+      "post": {
+        "description": "Go from the feedback straight to revising, when the evaluate step is off.",
+        "operationId": "start_revision_submissions__submission_id__revision_start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Start Revision",
         "tags": [
           "submissions"
         ]

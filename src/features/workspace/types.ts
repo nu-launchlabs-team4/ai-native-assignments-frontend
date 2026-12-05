@@ -114,6 +114,8 @@ export interface WorkspaceAssignment {
   points: number | null;
   /** Whether the tutor explains the questions before the attempt (it can't see the work then). */
   questionHelp: boolean;
+  /** Whether the student says what they make of the feedback before revising (step 3). */
+  evaluateStep: boolean;
 }
 
 /** The student's answers, keyed by question id. */

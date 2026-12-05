@@ -28,6 +28,7 @@ describe("toUpdateBody", () => {
       "points",
       "test_runs_enabled",
       "question_help",
+      "evaluate_step",
       "previous_assignment_id",
       "questions",
     ]);

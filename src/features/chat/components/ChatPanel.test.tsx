@@ -261,3 +261,55 @@ describe("ChatPanel", () => {
     });
   });
 });
+
+describe("ChatPanel's first feedback", () => {
+  const SINCE = "2026-12-05T12:00:00Z";
+  const FEEDBACK: ChatMessage = {
+    id: "fb-1",
+    role: ChatRole.ASSISTANT,
+    content: "Question 1 returns 0 for every word.",
+    created_at: "2026-12-05T12:00:05Z",
+  };
+
+  async function renderAfterAttempt(props: Partial<Parameters<typeof ChatPanel>[0]> = {}) {
+    render(
+      <ChatPanel submissionId="sub-1" attemptSaved loadHistory={noHistory} feedbackSince={SINCE} {...props} />,
+    );
+    await act(async () => {});
+  }
+
+  it("asks for the tutor's feedback as soon as the attempt is in, and says when it's ready", async () => {
+    const request = vi.fn().mockResolvedValue(FEEDBACK);
+    const onFeedbackReady = vi.fn();
+    await renderAfterAttempt({ requestFirstFeedback: request, onFeedbackReady });
+
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Question 1 returns 0 for every word.")).toBeDefined();
+    expect(onFeedbackReady).toHaveBeenLastCalledWith(true);
+  });
+
+  it("doesn't ask again when the feedback is already in the conversation", async () => {
+    const request = vi.fn();
+    await renderAfterAttempt({ requestFirstFeedback: request, loadHistory: () => Promise.resolve([FEEDBACK]) });
+
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("offers to try again when the tutor can't answer", async () => {
+    const request = vi
+      .fn()
+      .mockRejectedValueOnce(new ApiError("The AI tutor is temporarily unavailable", 503, "unavailable", null))
+      .mockResolvedValueOnce(FEEDBACK);
+    const onFeedbackReady = vi.fn();
+    await renderAfterAttempt({ requestFirstFeedback: request, onFeedbackReady });
+
+    expect(screen.getByRole("alert").textContent).toContain("The AI tutor is temporarily unavailable");
+    expect(onFeedbackReady).toHaveBeenLastCalledWith(false);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Get feedback" }));
+    });
+
+    expect(screen.getByText("Question 1 returns 0 for every word.")).toBeDefined();
+    expect(onFeedbackReady).toHaveBeenLastCalledWith(true);
+  });
+});

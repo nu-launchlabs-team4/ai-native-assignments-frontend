@@ -167,12 +167,27 @@ export const mockSubmissionClient: SubmissionClient = {
     return update({ ...submission, revision_answers: { ...submission.revision_answers, ...answers } });
   },
 
-  async finishRevision(submissionId) {
+  async startRevision(submissionId) {
+    await delay();
+    const submission = getOwned(submissionId);
+    requireStep(submission, Step.FEEDBACK, Step.EVALUATE);
+    if (submission.assignment.evaluate_step) {
+      throw new ApiError("This assignment asks you to check the tutor's feedback before revising", 409, "conflict", null);
+    }
+    return update({ ...submission, revision_answers: { ...submission.attempt_answers }, current_step: Step.REVISE });
+  },
+
+  async finishRevision(submissionId, reasons) {
     await delay();
     const submission = getOwned(submissionId);
     requireStep(submission, Step.REVISE);
     requireEveryAnswered(submission, submission.revision_answers);
-    return update({ ...submission, current_step: Step.EXPLAIN });
+    return update({ ...submission, revision_reasons: { ...reasons }, current_step: Step.EXPLAIN });
+  },
+
+  async requestFirstFeedback() {
+    await delay();
+    return { ...SAMPLE_FEEDBACK, created_at: new Date().toISOString() };
   },
 
   async getChatHistory(submissionId) {

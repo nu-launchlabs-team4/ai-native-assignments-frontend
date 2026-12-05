@@ -96,11 +96,12 @@ describe("mockSubmissionClient", () => {
     await client.saveEvaluation(submission.id, { verdict: "correct", test_case: "x" });
     await client.saveRevisionAnswers(submission.id, { q3: "  " });
 
-    await expect(client.finishRevision(submission.id)).rejects.toMatchObject({ status: 422 });
+    await expect(client.finishRevision(submission.id, {})).rejects.toMatchObject({ status: 422 });
 
     await client.saveRevisionAnswers(submission.id, { q3: "5n+5" });
-    const explaining = await client.finishRevision(submission.id);
+    const explaining = await client.finishRevision(submission.id, { q3: "I had missed a step." });
     expect(explaining.current_step).toBe(Step.EXPLAIN);
+    expect(explaining.revision_reasons).toEqual({ q3: "I had missed a step." });
     await expect(client.saveRevisionAnswers(submission.id, { q3: "6" })).rejects.toMatchObject({ status: 409 });
   });
   it("submits the explanation in step 5, once, and offers three questions", async () => {
@@ -109,7 +110,7 @@ describe("mockSubmissionClient", () => {
     await expect(
       client.saveExplanation(submission.id, { interview_answers: [{ question: "q", answer: "a" }], ai_declaration: "d" }),
     ).rejects.toMatchObject({ status: 409 });
-    await client.finishRevision(submission.id);
+    await client.finishRevision(submission.id, {});
 
     expect(await client.getInterviewQuestions(submission.id)).toHaveLength(3);
     const body = { interview_answers: [{ question: "Why?", answer: "Because." }], ai_declaration: "Only the tutor." };

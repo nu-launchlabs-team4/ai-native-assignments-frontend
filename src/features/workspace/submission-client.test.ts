@@ -77,10 +77,19 @@ describe("apiSubmissionClient", () => {
     expect(apiFetch).toHaveBeenCalledWith("/submissions/s-1/explanation", { method: "POST", body });
   });
 
-  it("hands in the revision with POST", async () => {
-    await apiSubmissionClient.finishRevision("s-1");
+  it("hands in the revision with POST, with why each changed answer changed", async () => {
+    await apiSubmissionClient.finishRevision("s-1", { q1: "I missed the empty list." });
 
-    expect(apiFetch).toHaveBeenCalledWith("/submissions/s-1/revision", { method: "POST" });
+    expect(apiFetch).toHaveBeenCalledWith("/submissions/s-1/revision", {
+      method: "POST",
+      body: { reasons: { q1: "I missed the empty list." } },
+    });
+  });
+
+  it("goes straight to revising with POST", async () => {
+    await apiSubmissionClient.startRevision("s-1");
+
+    expect(apiFetch).toHaveBeenCalledWith("/submissions/s-1/revision/start", { method: "POST" });
   });
 });
 
